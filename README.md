@@ -132,13 +132,13 @@ The sidebar's **Settings** button (`#administration`) opens RAM's Administration
   ([Settings templates](https://www.figma.com/design/uNTCaDLpRs00HJFMOWXxP6/Design-system-library--Copy-?node-id=7966-19001)):
   the page label ("Rules"), then on Cultured the Daily booking job card and the list card (search, **Rule**, the list,
   "Count"). The job card is the SAM widget card (Syn `Card`): its name, the status pill and "..." in the header, and
-  `Property` tiles: When a booking (In progress, ends today), Then (End date → tomorrow), Not changed, Runs daily at.
+  `Property` tiles: When a booking (In progress, ends today), Then (End date → tomorrow), Not changed.
 - **Daily booking job** (one per organization, already running in RAM's admin) is that card, not a row: every
   day at its time (23:00 by default), a booking that **ends today** and is still **In progress** (green in the planner)
   gets its end date moved to tomorrow; it was not brought back, so it runs one more day. Completed, Planned and Reserved
   bookings are not changed (RAM's booking statuses: RESERVED, PLANNED, IN_PROGRESS, COMPLETED). Its header has the on / off
-  switch; its "Runs daily at" tile opens the drawer to change the time (the Create Rule drawer without Type). It has no
-  "..." menu and cannot be deleted.
+  switch (Mantis green when on); its tiles say when it applies, what it does and what it leaves. It has no "..." menu,
+  no run-time tile and cannot be deleted.
 - The row menus use Disable (stop circle) and Activate (check circle), as the SAM Notification Center does.
 - Rules are in memory (`src/data/rules.ts`: the Daily booking job and the 15 Figma rows) until the API exists.
 

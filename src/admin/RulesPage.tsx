@@ -34,10 +34,10 @@ function RuleStatus({ enabled }: { enabled: boolean }) {
 /**
  * The Daily booking job in the summary place of the general layout (Design system library "Settings templates",
  * 7966:19001), drawn with the SAM / RAM parts: a Syn Card (the SAM widget card) titled "Daily booking job", its on /
- * off Switch in the header, and Property tiles for what it does; the run time tile opens the drawer to change it.
+ * off Switch in the header, and Property tiles for what it does.
  * One per organization, so not a row.
  */
-function DailyJobCard({ job, onEdit, onToggle }: { job: ChargingRule; onEdit: () => void; onToggle: () => void }) {
+function DailyJobCard({ job, onToggle }: { job: ChargingRule; onToggle: () => void }) {
   return (
     <Card
       title={ruleTypes.daily.name}
@@ -59,12 +59,6 @@ function DailyJobCard({ job, onEdit, onToggle }: { job: ChargingRule; onEdit: ()
         <Property variant="tile" label="Not changed">
           <span className="ep-job-card__line">Completed, Planned, Reserved</span>
         </Property>
-        {/* The run time is the one thing to change here: the tile opens the drawer. */}
-        <button type="button" className="ep-job-card__edit" onClick={onEdit} aria-label={`Runs daily at ${job.time}. Change the time`}>
-          <Property variant="tile" label="Runs daily at">
-            <span className="ep-job-card__line">{job.time}<span className="ep-job-card__change">Change</span></span>
-          </Property>
-        </button>
       </div>
     </Card>
   );
@@ -106,7 +100,7 @@ export function RulesPage({ startEmpty }: { startEmpty?: boolean }) {
       </header>
 
       <div className="ep-rules__frame">
-        <DailyJobCard job={job} onEdit={() => setDrawer({ rule: job })} onToggle={() => setJob((j) => ({ ...j, enabled: !j.enabled }))} />
+        <DailyJobCard job={job} onToggle={() => setJob((j) => ({ ...j, enabled: !j.enabled }))} />
 
         <div className="ep-rules__body">
           <div className="ep-rules__bar">
