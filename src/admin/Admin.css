@@ -82,6 +82,8 @@
 .ep-job-card.syn-card { flex: none; }
 .ep-job-card .syn-card__actions { gap: var(--syn-space-16); }
 .ep-job-card__switch { display: inline-flex; align-items: center; gap: var(--syn-space-12); cursor: pointer; }
+/* On, the job's switch is Mantis green (owner's comment), not Syn's Dark Sienna; only here, so Syn is unchanged. */
+.ep-job-card__switch .syn-switch { --syn-action-toggle: var(--syn-status-success); }
 /* The run time tile is a button: it opens the drawer; "Change" shows on hover and focus. */
 .ep-job-card__edit { display: flex; padding: 0; border: 0; border-radius: var(--syn-radius-element); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .ep-job-card__edit > .syn-property { flex: 1; transition: background var(--syn-duration-fast); }
