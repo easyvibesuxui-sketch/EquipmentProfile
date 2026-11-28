@@ -78,16 +78,14 @@
   background: var(--syn-surface-muted);
 }
 
-/* Daily booking job: the Syn Card (SAM widget card), its on / off switch in the header, three Property tiles. */
+/* Daily booking job: the Syn Card (SAM widget card), its on / off switch in the header, one sentence. */
 .ep-job-card.syn-card { flex: none; }
 .ep-job-card .syn-card__actions { gap: var(--syn-space-16); }
 .ep-job-card__switch { display: inline-flex; align-items: center; gap: var(--syn-space-12); cursor: pointer; }
 /* On, the job's switch is Mantis green (owner's comment), not Syn's Dark Sienna; only here, so Syn is unchanged. */
 .ep-job-card__switch .syn-switch { --syn-action-toggle: var(--syn-status-success); }
-.ep-job-card__tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--syn-space-8); }
-.ep-job-card__line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-6); }
-.ep-job-card.is-off .syn-card__title, .ep-job-card.is-off .syn-property__value { color: var(--syn-text-disabled); }
-@media (max-width: 480px) { .ep-job-card__tiles { grid-template-columns: minmax(0, 1fr); } }
+.ep-job-card__text { margin: 0; color: var(--syn-text-primary); font: var(--syn-type-text-body-s-2); }
+.ep-job-card.is-off .syn-card__title, .ep-job-card.is-off .ep-job-card__text { color: var(--syn-text-disabled); }
 
 /* List card: white, 12px corners; toolbar, list, footer. */
 .ep-rules__body { display: flex; flex: 1; flex-direction: column; min-height: 0; border-radius: var(--syn-radius-widget); background: var(--syn-surface-default); }

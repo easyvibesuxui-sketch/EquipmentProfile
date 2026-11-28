@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, ColorDot, Icon, Property, Switch, TextField } from '@syn/design-system';
+import { Button, Card, ColorDot, Icon, Switch, TextField } from '@syn/design-system';
 import { ActionMenu, type MenuAction } from '../shared/ActionMenu';
 import { dotted } from '../shared/forms';
 import { currentAdmin, dailyJob, ruleTypes, sampleRules, type ChargingRule } from '../data/rules';
@@ -34,7 +34,7 @@ function RuleStatus({ enabled }: { enabled: boolean }) {
 /**
  * The Daily booking job in the summary place of the general layout (Design system library "Settings templates",
  * 7966:19001), drawn with the SAM / RAM parts: a Syn Card (the SAM widget card) titled "Daily booking job", its on /
- * off Switch in the header, and Property tiles for what it does.
+ * off Switch in the header, and one plain sentence saying what it does (owner's comment: simpler).
  * One per organization, so not a row.
  */
 function DailyJobCard({ job, onToggle }: { job: ChargingRule; onToggle: () => void }) {
@@ -49,17 +49,9 @@ function DailyJobCard({ job, onToggle }: { job: ChargingRule; onToggle: () => vo
         </label>
       )}
     >
-      <div className="ep-job-card__tiles">
-        <Property variant="tile" label="When a booking">
-          <span className="ep-job-card__line"><ColorDot color={job.enabled ? 'var(--syn-status-success)' : 'var(--syn-text-disabled)'} />is In progress and ends today</span>
-        </Property>
-        <Property variant="tile" label="Then">
-          <span className="ep-job-card__line">End date<Icon name="arrow" size={16} />tomorrow</span>
-        </Property>
-        <Property variant="tile" label="Not changed">
-          <span className="ep-job-card__line">Completed, Planned, Reserved</span>
-        </Property>
-      </div>
+      <p className="ep-job-card__text">
+        Every day, bookings that are still In progress on their end date are extended by one day.
+      </p>
     </Card>
   );
 }
