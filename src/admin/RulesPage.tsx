@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, ColorDot, Icon, Property, TextField } from '@syn/design-system';
+import { Button, Card, ColorDot, Icon, Property, Switch, TextField } from '@syn/design-system';
 import { ActionMenu, type MenuAction } from '../shared/ActionMenu';
 import { dotted } from '../shared/forms';
 import { currentAdmin, dailyJob, ruleTypes, sampleRules, type ChargingRule } from '../data/rules';
@@ -33,8 +33,9 @@ function RuleStatus({ enabled }: { enabled: boolean }) {
 
 /**
  * The Daily booking job in the summary place of the general layout (Design system library "Settings templates",
- * 7966:19001), drawn with the SAM / RAM parts: a Syn Card (the SAM widget card) titled "Daily booking job", the RAM
- * status pill and "..." in its header, and Property tiles for what it does. One per organization, so not a row.
+ * 7966:19001), drawn with the SAM / RAM parts: a Syn Card (the SAM widget card) titled "Daily booking job", its on /
+ * off Switch in the header, and Property tiles for what it does; the run time tile opens the drawer to change it.
+ * One per organization, so not a row.
  */
 function DailyJobCard({ job, onEdit, onToggle }: { job: ChargingRule; onEdit: () => void; onToggle: () => void }) {
   return (
@@ -42,13 +43,10 @@ function DailyJobCard({ job, onEdit, onToggle }: { job: ChargingRule; onEdit: ()
       title={ruleTypes.daily.name}
       className={job.enabled ? 'ep-job-card' : 'ep-job-card is-off'}
       actions={(
-        <>
-          <RuleStatus enabled={job.enabled} />
-          <ActionMenu
-            label="Daily booking job actions"
-            actions={[{ id: 'edit', label: 'Edit', icon: 'edit', onSelect: onEdit }, toggleAction(job.enabled, onToggle)]}
-          />
-        </>
+        <label className="ep-job-card__switch">
+          <span className={job.enabled ? 'ep-rule-status__value' : 'ep-rule-status__value is-off'} aria-hidden>{job.enabled ? 'Enabled' : 'Disabled'}</span>
+          <Switch label="Daily booking job: enabled" checked={job.enabled} onChange={onToggle} />
+        </label>
       )}
     >
       <div className="ep-job-card__tiles">
@@ -61,9 +59,12 @@ function DailyJobCard({ job, onEdit, onToggle }: { job: ChargingRule; onEdit: ()
         <Property variant="tile" label="Not changed">
           <span className="ep-job-card__line">Completed, Planned, Reserved</span>
         </Property>
-        <Property variant="tile" label="Runs daily at" icon="time">
-          <span className="ep-job-card__line">{job.time}</span>
-        </Property>
+        {/* The run time is the one thing to change here: the tile opens the drawer. */}
+        <button type="button" className="ep-job-card__edit" onClick={onEdit} aria-label={`Runs daily at ${job.time}. Change the time`}>
+          <Property variant="tile" label="Runs daily at">
+            <span className="ep-job-card__line">{job.time}<span className="ep-job-card__change">Change</span></span>
+          </Property>
+        </button>
       </div>
     </Card>
   );

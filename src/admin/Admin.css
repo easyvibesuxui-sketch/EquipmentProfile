@@ -81,7 +81,15 @@
 /* Daily booking job: the Syn Card (SAM widget card), the status pill and "..." in its header, four Property tiles. */
 .ep-job-card.syn-card { flex: none; }
 .ep-job-card .syn-card__actions { gap: var(--syn-space-16); }
-.ep-job-card .ep-menu { display: inline-flex; }
+.ep-job-card__switch { display: inline-flex; align-items: center; gap: var(--syn-space-12); cursor: pointer; }
+/* The run time tile is a button: it opens the drawer; "Change" shows on hover and focus. */
+.ep-job-card__edit { display: flex; padding: 0; border: 0; border-radius: var(--syn-radius-element); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ep-job-card__edit > .syn-property { flex: 1; transition: background var(--syn-duration-fast); }
+.ep-job-card__edit:hover > .syn-property { background: var(--syn-surface-muted); }
+.ep-job-card__edit:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
+.ep-job-card__change { margin-left: auto; color: var(--syn-text-muted); font: var(--syn-type-text-body-xs); opacity: 0; transition: opacity var(--syn-duration-fast); }
+.ep-job-card__edit:hover .ep-job-card__change, .ep-job-card__edit:focus-visible .ep-job-card__change { opacity: 1; }
+.ep-job-card__edit .ep-job-card__line { width: 100%; }
 .ep-job-card__tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--syn-space-8); }
 .ep-job-card__line { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-6); }
 .ep-job-card.is-off .syn-card__title, .ep-job-card.is-off .syn-property__value { color: var(--syn-text-disabled); }

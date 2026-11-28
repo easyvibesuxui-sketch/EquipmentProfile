@@ -122,7 +122,7 @@ export function RuleDrawer({ open, kind, rule, onClose, onSubmit }: {
             <p className="ep-rule-form__hint" id="ep-rule-hint">{type.hint}</p>
             <label className="ep-rule-form__label" htmlFor="ep-rule-time">Runs daily at</label>
             <TextField
-              id="ep-rule-time" label="Runs daily at" hideLabel size="md" placeholder="00:00" iconEnd="time"
+              id="ep-rule-time" label="Runs daily at" hideLabel size="md" placeholder="00:00"
               inputMode="numeric" autoComplete="off" maxLength={5} aria-describedby="ep-rule-hint"
               value={form.time} error={runError}
               onChange={(e) => { const v = e.currentTarget.value.replace(/[^\d:]/g, ''); setForm((f) => ({ ...f, time: v })); }}
@@ -140,7 +140,7 @@ export function RuleDrawer({ open, kind, rule, onClose, onSubmit }: {
                 <div key={i} className="ep-tiers__row">
                   <TextField
                     id={`ep-tier-time-${i}`} label={`${type.condition}, ${ordinal[i]} option`} hideLabel size="md" placeholder="00:00"
-                    iconEnd="time" inputMode="numeric" autoComplete="off" maxLength={5}
+                    inputMode="numeric" autoComplete="off" maxLength={5}
                     value={t.time} error={timeErrors[i]}
                     onChange={(e) => setTier(i, { time: e.currentTarget.value.replace(/[^\d:]/g, '') })}
                     onBlur={() => { touch(`t${i}`); const v = parseTime(t.time); if (v) setTier(i, { time: v }); }}

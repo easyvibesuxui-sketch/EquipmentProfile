@@ -123,7 +123,7 @@ The sidebar's **Settings** button (`#administration`) opens RAM's Administration
 - **Rule** opens *Create Rule*: Type (Pick up / Return), then three options, each a time and the share of the day
   charged (0%, 50% and 100% to start; the percentage is a field). Return: returned earlier than X → the return day is
   charged 0%, earlier than Y → 50%, earlier than Z → 100% (X < Y < Z; the earliest time that applies counts). Pick up:
-  the same with "later than" (X > Y > Z). Times are typed as `930`, `9:30` or `09:30`; an option out of order says so,
+  the same with "later than" (X > Y > Z). Times are typed as `930`, `9:30` or `09:30` (no clock icon anywhere); an option out of order says so,
   and Create stays off until all three are valid. Status is Enabled by default.
 - The list: Rule, Condition (the three times), Day charged (the three percentages), Status, Creator, Creation date.
   A disabled rule is greyed. Each row's "..." edits (Edit Rule, Update), disables or activates, or deletes it. Search
@@ -136,9 +136,9 @@ The sidebar's **Settings** button (`#administration`) opens RAM's Administration
 - **Daily booking job** (one per organization, already running in RAM's admin) is that card, not a row: every
   day at its time (23:00 by default), a booking that **ends today** and is still **In progress** (green in the planner)
   gets its end date moved to tomorrow; it was not brought back, so it runs one more day. Completed, Planned and Reserved
-  bookings are not changed (RAM's booking statuses: RESERVED, PLANNED, IN_PROGRESS, COMPLETED). Its "..." has Edit
-  (the Create Rule drawer without Type: the muted line says what it does; the time it runs and Status) and
-  Disable / Activate; it cannot be deleted.
+  bookings are not changed (RAM's booking statuses: RESERVED, PLANNED, IN_PROGRESS, COMPLETED). Its header has the on / off
+  switch; its "Runs daily at" tile opens the drawer to change the time (the Create Rule drawer without Type). It has no
+  "..." menu and cannot be deleted.
 - The row menus use Disable (stop circle) and Activate (check circle), as the SAM Notification Center does.
 - Rules are in memory (`src/data/rules.ts`: the Daily booking job and the 15 Figma rows) until the API exists.
 
