@@ -11,7 +11,9 @@ const todayIso = () => {
 };
 let nextId = 100;
 
-const condition = (r: ChargingRule) => `${ruleTypes[r.type].condition} ${r.time}`;
+/** "Later than 16:00 · 12:00 · 08:00" and, in its own column, "0% · 50% · 100%". */
+const condition = (r: ChargingRule) => `${ruleTypes[r.type].condition} ${r.tiers.map((t) => t.time).join(' · ')}`;
+const charged = (r: ChargingRule) => r.tiers.map((t) => `${t.percent}%`).join(' · ');
 const status = (r: ChargingRule) => (r.enabled ? 'Enabled' : 'Disabled');
 
 /** As in the SAM Notification Center: Disable is the stop circle, Activate the check circle. */
@@ -82,7 +84,7 @@ export function RulesPage({ startEmpty }: { startEmpty?: boolean }) {
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return rules;
-    return rules.filter((r) => [ruleTypes[r.type].name, condition(r), status(r), r.creator, dotted(r.created)]
+    return rules.filter((r) => [ruleTypes[r.type].name, condition(r), charged(r), status(r), r.creator, dotted(r.created)]
       .some((v) => v.toLowerCase().includes(q)));
   }, [rules, query]);
 
@@ -118,10 +120,16 @@ export function RulesPage({ startEmpty }: { startEmpty?: boolean }) {
 
           <div className="ep-rules__list" role="region" aria-label="Charging rules" tabIndex={shown.length ? 0 : -1}>
             <table className="ep-rules-table">
+              {/* Condition holds the three options, so it takes the most room. */}
+              <colgroup>
+                <col className="ep-col-rule" /><col className="ep-col-cond" /><col className="ep-col-pct" /><col className="ep-col-status" />
+                <col className="ep-col-creator" /><col className="ep-col-date" /><col className="ep-col-actions" />
+              </colgroup>
               <thead>
                 <tr>
                   <th scope="col"><span>Rule</span></th>
                   <th scope="col"><span>Condition</span></th>
+                  <th scope="col"><span>Day charged</span></th>
                   <th scope="col"><span>Status</span></th>
                   <th scope="col"><span>Creator</span></th>
                   <th scope="col"><span>Creation date</span></th>
@@ -134,6 +142,7 @@ export function RulesPage({ startEmpty }: { startEmpty?: boolean }) {
                     <tr key={r.id} className={r.enabled ? undefined : 'is-off'}>
                       <td className="ep-rules-table__rule"><span className="syn-title-text">{ruleTypes[r.type].name}</span></td>
                       <td title={condition(r)}>{condition(r)}</td>
+                      <td title={charged(r)}>{charged(r)}</td>
                       <td><RuleStatus enabled={r.enabled} /></td>
                       <td>{r.creator}</td>
                       <td>{dotted(r.created)}</td>

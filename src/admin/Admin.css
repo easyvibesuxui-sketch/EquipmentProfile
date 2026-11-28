@@ -130,7 +130,7 @@
 
 .ep-rules-table {
   width: 100%;
-  min-width: 880px;
+  min-width: 1000px;
   border-spacing: 0;
   table-layout: fixed;
   color: var(--syn-text-primary);
@@ -161,7 +161,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ep-rules-table th.ep-rules-table__actions { width: 88px; }
+.ep-rules-table .ep-col-rule { width: 11%; }
+.ep-rules-table .ep-col-cond { width: 25%; }
+.ep-rules-table .ep-col-pct { width: 15%; }
+.ep-rules-table .ep-col-status { width: 13%; }
+.ep-rules-table .ep-col-creator { width: 15%; }
+.ep-rules-table .ep-col-date { width: 11%; }
+.ep-rules-table .ep-col-actions { width: 88px; }
 
 /* Rows: 48px, 2px apart (8px under the header), white and Cultured in turn. */
 .ep-rules-table td {
@@ -219,6 +225,9 @@
 .ep-rule-form__hint { margin: 0; color: var(--syn-text-muted); font: var(--syn-type-text-body-xs); }
 .ep-rule-form__label { position: relative; top: var(--syn-title-offset); font: var(--syn-type-titles-title-5); }
 .ep-rule-form__field { width: min(320px, 100%); }
+/* Three options: the time ("Later than" / "Earlier than", 200px) and the day charged (120px, "%"), 8px apart. */
+.ep-tiers { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 120px); gap: var(--syn-space-8); align-items: start; }
+.ep-tiers__row { display: contents; }
 .ep-rule-form__status { padding-top: var(--syn-space-12); }
 .ep-rule-status {
   display: flex;

@@ -1,7 +1,10 @@
 /**
  * Charging rules (release policy) of Administration → Workflows → Rules (RAM Figma "Rules", "Create Rule Pick up",
- * "Create Rule Return"). A pick-up rule: when the equipment is picked up later than `time`, the pick-up day is not
- * charged. A return rule: when it is returned earlier than `time`, the return day is not charged.
+ * "Create Rule Return"), each with three options (`tiers`), a time and the share of the day charged:
+ * - Return: returned earlier than X → the return day is charged 0%, earlier than Y → 50%, earlier than Z → 100%
+ *   (X < Y < Z; the earliest time that applies counts).
+ * - Pick-up: picked up later than X → the pick-up day is charged 0%, later than Y → 50%, later than Z → 100%
+ *   (X > Y > Z; the latest time that applies counts).
  * The Daily booking job: every day at `time`, a booking that ends today and is still In progress (green in the planner)
  * gets its end date moved to tomorrow: it was not brought back today, so the rental runs one more day. Completed,
  * Planned and Reserved bookings are left alone.
@@ -13,11 +16,20 @@ export type RuleType = ChargingType | 'daily';
 export type RuleKind = 'charging' | 'daily';
 export const kindOf = (t: RuleType): RuleKind => (t === 'daily' ? 'daily' : 'charging');
 
+/** One option of a charging rule: before (return) or after (pick-up) `time`, `percent` of the day is charged. */
+export interface Tier { time: string; percent: number }
+
+/** The three options a charging rule has, in order. */
+export const TIER_COUNT = 3;
+export const defaultPercents = [0, 50, 100];
+
 export interface ChargingRule {
   id: string;
   type: RuleType;
-  /** "HH:MM", 24-hour. */
+  /** The Daily booking job's run time, "HH:MM" (24-hour); empty for a charging rule. */
   time: string;
+  /** A charging rule's three options; empty for the Daily booking job. */
+  tiers: Tier[];
   enabled: boolean;
   creator: string;
   /** ISO date (YYYY-MM-DD). */
@@ -29,22 +41,22 @@ export const ruleTypes: Record<RuleType, {
   name: string;
   /** On the Type switcher of the drawer. */
   option: string;
-  /** "Condition" column and the time field's label. */
+  /** "Condition" column and the time column's heading. */
   condition: string;
-  /** Muted line above the time field. */
+  /** Muted line above the options. */
   hint: string;
 }> = {
   pickup: {
     name: 'Pick-up',
     option: 'Pick up',
     condition: 'Later than',
-    hint: 'If equipment pick-up happens later than this time the pick up day is not charged',
+    hint: 'If equipment is picked up later than a time, the pick-up day is charged at its percentage. The latest time that applies counts.',
   },
   return: {
     name: 'Return',
     option: 'Return',
     condition: 'Earlier than',
-    hint: 'If equipment is returned earlier than this time, the return day is not charged.',
+    hint: 'If equipment is returned earlier than a time, the return day is charged at its percentage. The earliest time that applies counts.',
   },
   daily: {
     name: 'Daily booking job',
@@ -57,7 +69,13 @@ export const ruleTypes: Record<RuleType, {
 export const currentAdmin = 'Max Mustermann';
 
 /** The Daily booking job: one per organization, already running in RAM's admin; it sits in the card above the list. */
-export const dailyJob: ChargingRule = { id: 'daily', type: 'daily', time: '23:00', enabled: true, creator: currentAdmin, created: '2027-12-15' };
+export const dailyJob: ChargingRule = { id: 'daily', type: 'daily', time: '23:00', tiers: [], enabled: true, creator: currentAdmin, created: '2027-12-15' };
+
+/** Whether each time is past the one above: later for a return, earlier for a pick-up. */
+export const inOrder = (type: ChargingType, earlier: string, later: string) => (type === 'return' ? later > earlier : later < earlier);
+
+const pickupSets = [['16:00', '12:00', '08:00'], ['17:00', '14:00', '10:00'], ['18:00', '15:00', '12:00']];
+const returnSets = [['08:00', '12:00', '16:00'], ['09:00', '13:00', '17:00'], ['10:00', '14:00', '18:00']];
 
 /** The 15 rows of the Figma "Rules" frame: Pick-up and Return in turn, the 11th disabled. */
 export const sampleRules: ChargingRule[] = Array.from({ length: 15 }, (_, i) => {
@@ -65,7 +83,8 @@ export const sampleRules: ChargingRule[] = Array.from({ length: 15 }, (_, i) => 
   return {
     id: `r${i + 1}`,
     type,
-    time: type === 'pickup' ? ['12:00', '14:00', '16:00'][i % 3] : ['08:00', '09:00', '10:00'][i % 3],
+    time: '',
+    tiers: (type === 'pickup' ? pickupSets : returnSets)[i % 3].map((time, k) => ({ time, percent: defaultPercents[k] })),
     enabled: i !== 10,
     creator: currentAdmin,
     created: `2028-01-${String(i + 1).padStart(2, '0')}`,

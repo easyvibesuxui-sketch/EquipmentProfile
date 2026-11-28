@@ -120,11 +120,14 @@ The sidebar's **Settings** button (`#administration`) opens RAM's Administration
 - The top bar reads "Administration" with the RAM wordmark, no Create, and a menu button before the profile.
 - The secondary navigation groups the sections; only **Rules** is designed, the others say so
   (`#administration-<section>`). `#administration-rules-empty` opens the list empty ("List is empty").
-- **Rule** opens *Create Rule*: Type (Pick up / Return), the time ("Later than" for a pick-up: picked up later, the
-  pick-up day is not charged; "Earlier than" for a return: returned earlier, the return day is not charged), typed as
-  `930`, `9:30` or `09:30`, and Status (Enabled by default). Create stays off until the time is valid.
-- The list: Rule, Condition (with the time), Status, Creator, Creation date; a disabled rule is greyed. Each row's
-  "..." edits (Edit Rule, Update), enables or disables, or deletes it. *By Keyword* filters every column.
+- **Rule** opens *Create Rule*: Type (Pick up / Return), then three options, each a time and the share of the day
+  charged (0%, 50% and 100% to start; the percentage is a field). Return: returned earlier than X → the return day is
+  charged 0%, earlier than Y → 50%, earlier than Z → 100% (X < Y < Z; the earliest time that applies counts). Pick up:
+  the same with "later than" (X > Y > Z). Times are typed as `930`, `9:30` or `09:30`; an option out of order says so,
+  and Create stays off until all three are valid. Status is Enabled by default.
+- The list: Rule, Condition (the three times), Day charged (the three percentages), Status, Creator, Creation date.
+  A disabled rule is greyed. Each row's "..." edits (Edit Rule, Update), disables or activates, or deletes it. Search
+  filters every column.
 - The page follows the general layout of the Design system library
   ([Settings templates](https://www.figma.com/design/uNTCaDLpRs00HJFMOWXxP6/Design-system-library--Copy-?node-id=7966-19001)):
   the page label ("Rules"), then on Cultured the Daily booking job card and the list card (search, **Rule**, the list,
