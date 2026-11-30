@@ -15,3 +15,9 @@ html, body { margin: 0; background: var(--ep-page-bg); }
    button so it stays on the page. */
 .ep-tip-end .syn-tooltip__bubble--bottom { right: -6px; left: auto; max-width: none; white-space: nowrap; transform: none; }
 .ep-tip-end .syn-tooltip__bubble--bottom::after { right: 12px; left: auto; margin-left: 0; }
+
+/* Required fields: Syn labels are plain text, so the asterisk (Candy Apple) is drawn here. Give the field the class
+   ep-req and leave the * out of its label. */
+.ep-req .syn-field__label::after,
+.ep-req .syn-field__outer-label::after,
+.ep-req .syn-select__value.is-placeholder::after { content: ' *'; color: var(--syn-color-primary-candy-apple); }

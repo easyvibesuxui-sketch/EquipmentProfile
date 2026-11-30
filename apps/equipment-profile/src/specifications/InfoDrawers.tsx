@@ -51,7 +51,7 @@ export function EquipmentDetailsDrawer({ open, value, onClose, onUpdate }: {
           </Captioned>
           <Captioned caption="Select the Model of your equipment">
             <Select
-              label="Model name *" hideLabel={false} size="sm" placeholder="Choose" disabled={f.model === null}
+              label="Model name" className="ep-req" hideLabel={false} size="sm" placeholder="Choose" disabled={f.model === null}
               options={models.map((m) => ({ value: m, label: m }))} value={f.model ?? ''} onChange={(model) => set({ model })}
             />
             <Checkbox label="Information is unknown" checked={f.model === null} onChange={(e) => { const unknown = e.currentTarget.checked; set({ model: unknown ? null : '' }); }} />
@@ -66,7 +66,7 @@ export function EquipmentDetailsDrawer({ open, value, onClose, onUpdate }: {
           <Captioned caption="By default, the brand and model will be the system name of your equipment. You can change it if necessary" className="ep-specd__span2">
             <div className="ep-specd__two">
               <TextField
-                label="Listing title *" persistentLabel size="sm" value={f.title}
+                label="Listing title" className="ep-req" persistentLabel size="sm" value={f.title}
                 onChange={(e) => { const title = e.currentTarget.value; setTitleEdited(true); set({ title }); }}
               />
               <Select label="Category" hideLabel={false} size="sm" options={categories.map((c) => ({ value: c, label: c }))} value={f.category} onChange={(category) => set({ category })} />
@@ -97,7 +97,7 @@ export function MachineInfoDrawer({ open, value, onClose, onUpdate }: {
       <div className="ep-specd__body">
         <div className="ep-specd__three">
           <Captioned caption="Type Unique Identifier Number">
-            <TextField label="Inventory No. *" persistentLabel size="sm" value={f.inventory} onChange={field('inventory')} />
+            <TextField label="Inventory No." className="ep-req" persistentLabel size="sm" value={f.inventory} onChange={field('inventory')} />
           </Captioned>
           <Captioned caption="Type Unique Entity ID or TOID">
             <TextField label="UEID/TOID" persistentLabel size="sm" value={f.sameAsInventory ? f.inventory : f.ueid} disabled={f.sameAsInventory} onChange={field('ueid')} />

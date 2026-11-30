@@ -39,7 +39,7 @@ export function GeneralStep({ value: g, onChange, errors, photo }: StepProps<'ge
     <>
       <div className="ae-grid">
         <Captioned caption="Choose the type of your equipment">
-          <Select label="Asset type *" hideLabel={false} size="sm" options={assetTypes} value={g.assetType} error={errors.assetType} onChange={(assetType) => set({ assetType })} />
+          <Select label="Asset type" className="ep-req" hideLabel={false} size="sm" options={assetTypes} value={g.assetType} error={errors.assetType} onChange={(assetType) => set({ assetType })} />
         </Captioned>
         <Captioned caption="Start typing to select the manufacturer of your equipment">
           <Select
@@ -68,7 +68,7 @@ export function GeneralStep({ value: g, onChange, errors, photo }: StepProps<'ge
       <div className="ae-grid">
         <Captioned caption="By default, the manufacturer and model will be the system name of your equipment. You can change it if necessary">
           <TextField
-            label="Listing title *" size="sm" value={g.title} error={errors.title}
+            label="Listing title" className="ep-req" size="sm" value={g.title} error={errors.title}
             onChange={(e) => { const title = e.currentTarget.value; setTitleEdited(true); set({ title }); }}
           />
         </Captioned>
@@ -76,7 +76,7 @@ export function GeneralStep({ value: g, onChange, errors, photo }: StepProps<'ge
           <TextField label="Subtitle" size="sm" value={g.subtitle} onChange={(e) => { const subtitle = e.currentTarget.value; set({ subtitle }); }} />
         </Captioned>
         <Captioned caption="Choose the category that fits best">
-          <Select label="Category *" hideLabel={false} size="sm" options={options(categories)} value={g.category} error={errors.category} onChange={(category) => set({ category })} />
+          <Select label="Category" className="ep-req" hideLabel={false} size="sm" options={options(categories)} value={g.category} error={errors.category} onChange={(category) => set({ category })} />
         </Captioned>
       </div>
       <ListingPreview
@@ -94,7 +94,7 @@ export function SpecificStep({ value: s, onChange, errors }: StepProps<'specific
     <>
       <div className="ae-grid">
         <Captioned caption="Inventory number">
-          <TextField label="Inventory No. *" size="sm" value={s.inventoryNo} error={errors.inventoryNo} onChange={field(set, 'inventoryNo')} />
+          <TextField label="Inventory No." className="ep-req" size="sm" value={s.inventoryNo} error={errors.inventoryNo} onChange={field(set, 'inventoryNo')} />
         </Captioned>
         <Captioned caption="UEID / TOID">
           <TextField label="UEID / TOID" size="sm" value={s.ueid} onChange={field(set, 'ueid')} />
@@ -108,7 +108,7 @@ export function SpecificStep({ value: s, onChange, errors }: StepProps<'specific
       </div>
       <hr className="ae-rule" />
       <StepSection title="BGL information" subtitle="The BGL year and number load the BGL specifications of this equipment">
-        <BglEditor value={s.bgl} years={['2020', '2015', '2010']} onChange={(bgl) => set({ bgl })} className="ae-bgl" />
+        <BglEditor value={s.bgl} years={['2020', '2015', '2010']} onChange={(bgl) => set({ bgl })} className="ae-bgl" floatingLabel />
       </StepSection>
     </>
   );

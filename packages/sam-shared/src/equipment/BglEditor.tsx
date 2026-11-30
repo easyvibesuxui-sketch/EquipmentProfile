@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { EmptyState, Radio, RadioGroup, TextField } from '@syn/design-system';
+import { Icon, Radio, RadioGroup, TextField } from '@syn/design-system';
 import { BglSpecList } from './fields';
 import { bglLookup, type BglSpec } from './data';
 
@@ -12,10 +12,12 @@ export interface BglValue { year: string; number: string; specs: BglSpec[] }
  */
 export function BglEditor({
   value: form, onChange, years = ['2010', '2015', '2020'], yearCaption = 'Year of BGL-Version', numberCaption = 'Type in BGL number of equipment',
-  numberLabel = 'BGL Number', emptyText = 'The list is empty', className,
+  numberLabel = 'BGL Number', emptyText = 'The list is empty', className, floatingLabel,
 }: {
   value: BglValue; onChange: (v: BglValue) => void; years?: string[]; yearCaption?: string; numberCaption?: string; numberLabel?: string;
   emptyText?: string; className?: string;
+  /** Syn's floating label on the BGL number (an empty form) instead of the fixed one. */
+  floatingLabel?: boolean;
 }) {
   const [loading, setLoading] = useState(false);
   const latest = useRef(form);
@@ -39,13 +41,21 @@ export function BglEditor({
         </div>
         <div className="ep-specd__field">
           <span className="ep-specd__caption">{numberCaption}</span>
-          <TextField label={numberLabel} persistentLabel size="sm" value={form.number} onChange={(e) => { const number = e.currentTarget.value; onChange({ ...form, number }); }} />
+          <TextField label={numberLabel} persistentLabel={!floatingLabel} size="sm" value={form.number} onChange={(e) => { const number = e.currentTarget.value; onChange({ ...form, number }); }} />
         </div>
       </div>
-      <section className={form.specs.length ? 'ep-specd__well is-filled' : 'ep-specd__well'} aria-label="BGL Specifications" aria-busy={loading}>
-        <p className="ep-specd__well-head"><span className="syn-title-text">BGL Specifications</span> <span className="ep-specd__count">Count {form.specs.length}</span></p>
-        {loading ? <p className="ep-specd__loading" role="status">Loading BGL specifications…</p>
-          : form.specs.length ? <BglSpecList specs={form.specs} /> : <EmptyState icon="empty-state">{emptyText}</EmptyState>}
+      {/* SAM's "BGL Specifications" box: a white box with the title and count, the lines below it, or a Smoke panel
+          with "The list is empty" and its picture. */}
+      <section className="ep-bgl-box" aria-label="BGL Specifications" aria-busy={loading}>
+        <p className="ep-bgl-box__head"><span className="syn-title-text">BGL Specifications</span> <span className="ep-specd__count">Count {form.specs.length}</span></p>
+        {loading ? <p className="ep-bgl-box__body ep-specd__loading" role="status">Loading BGL specifications…</p>
+          : form.specs.length ? <div className="ep-bgl-box__body"><BglSpecList specs={form.specs} /></div>
+            : (
+              <div className="ep-bgl-box__body is-empty">
+                <p className="ep-bgl-box__empty">{emptyText}</p>
+                <Icon name="empty-state" size={64} className="ep-bgl-box__icon" />
+              </div>
+            )}
       </section>
     </div>
   );

@@ -70,7 +70,7 @@ export function TrackerDrawer({ open, onClose }: { open: boolean; onClose: () =>
             <span className="ep-tracker__label" aria-hidden>Responsible Person</span>
             <Select label="Responsible Person" options={people} placeholder="Select a person" />
           </div>
-          <TextField label="Action by *" labelPosition="outside" size="md" name="actionBy" required defaultValue="Max Mustermann" />
+          <TextField label="Action by" className="ep-req" labelPosition="outside" size="md" name="actionBy" required defaultValue="Max Mustermann" />
           <div className="ep-tracker__field">
             <span className="ep-tracker__label">Installation Images</span>
             <input

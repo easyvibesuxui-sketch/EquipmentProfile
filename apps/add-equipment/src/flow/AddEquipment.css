@@ -42,11 +42,12 @@
 
 /* The shared editors, without their drawer padding. */
 .ae-techspecs, .ae-bgl { padding: 0; }
-.ae-techspecs .ep-specd__well, .ae-bgl .ep-specd__well { min-height: 220px; }
-.ae-bgl .ep-specd__bgl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ae-bgl .ep-specd__bgl .syn-field { max-width: none; }
-/* Fifty BGL lines scroll inside the well instead of making the step very long. */
-.ae-bgl .ep-specd__well.is-filled { max-height: 380px; overflow-y: auto; }
+.ae-techspecs .ep-specd__well { min-height: 220px; }
+/* SAM: the BGL year on the left half, the BGL number from the middle. */
+.ae-bgl .ep-specd__bgl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ae-bgl .ep-specd__bgl .syn-field { max-width: 480px; }
+/* Fifty BGL lines scroll inside the box instead of making the step very long. */
+.ae-bgl .ep-bgl-box__body { max-height: 360px; }
 
 /* Upload groups: name, hint, Upload, the count, the pictures (104px, 8px corners, a bin each). */
 .ae-images, .ae-docs { display: flex; flex-direction: column; align-items: flex-start; gap: var(--syn-space-8); }
@@ -106,7 +107,6 @@ label.ae-upload:focus-within { outline: 1px solid var(--syn-border-strong); outl
 }
 @media (max-width: 1100px) {
   .ae-grid, .ae-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ae-bgl .ep-specd__bgl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
   .ae-grid, .ae-overview, .ae-grid--docs, .ae-bgl .ep-specd__bgl { grid-template-columns: minmax(0, 1fr); }
