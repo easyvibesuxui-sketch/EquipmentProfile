@@ -448,8 +448,9 @@ scenes.maintenance = scene('Maintenance preview', Array.from({ length: 4 }, (_, 
   const signalBg = layer('Signal bg', [group('Bars', ...[0, 1, 2, 3].map((i) => rect(dx + 70 + i * 12, 128 - (10 + i * 8) / 2, 8, 10 + i * 8, 3)), fill(C.ground))], fadeIn(4));
   const device = layer('Device', [
     groupT('Led', tr({ o: anim([[30, 100], [40, 30], [50, 100], [60, 30], [70, 100], [80, 30], [90, 100]]) }), circle(dx, dy - 46, 5), fill(C.mantis)),
-    group('Screen', rect(dx, dy + 12, 70, 56, 8), fill(hex('#3A3F41'))),
-    group('Device', rect(dx, dy, 104, 148, 18), fill(C.ink)),
+    // Outline only (owner): the tracker and its screen drawn as lines.
+    group('Screen', rect(dx, dy + 12, 70, 56, 8), stroke(C.silver, 2)),
+    group('Device', rect(dx, dy, 104, 148, 18), stroke(C.silver, 2)),
   ], enter(2, 0, 12));
   scenes.telemetry = scene('Telemetry preview', [
     ...signal, signalBg, device, ...infoRows(5, { x0: 236, y0: 84, gap: 44, start: 10 }), title(110),
