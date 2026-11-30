@@ -9,10 +9,12 @@ import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 const W = 560; const H = 320; const FR = 30;
 const RAD = 4; // every corner in the previews (owner: 4 px)
 // Syn's own images (Figma exports in vendor/syn-design-system/assets): default images and file-format icons.
-const synAsset = (path, w, h, round = false) => {
+/** A Syn SVG as a Lottie image asset; a default image drawn at `drawn` px gets 4 px corners at that size. */
+const synAsset = (path, w, h, drawn = 0) => {
   let svg = readFileSync(`vendor/syn-design-system/assets/${path}.svg`, 'utf8');
-  if (round) svg = svg.replace(/<rect width="56" height="56"( rx="[\d.]+")?/, '<rect width="56" height="56" rx="1.4"');
-  return { id: path, w, h, u: '', p: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, e: 1 };
+  const rx = drawn ? +(RAD * 56 / drawn).toFixed(2) : 0;
+  if (drawn) svg = svg.replace(/<rect width="56" height="56"( rx="[\d.]+")?/, `<rect width="56" height="56" rx="${rx}"`);
+  return { id: drawn ? `${path}@${drawn}` : path, w, h, u: '', p: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, e: 1 };
 };
 const PAD = 28; const R = W - PAD; // content edges
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).concat(1);
@@ -195,7 +197,7 @@ scenes['specific-machine-information'] = scene('Specific machine information pre
 
 {
   // Equipment details: Syn's default equipment image beside its type, make, model and year.
-  const machine = image('Equipment image', synAsset('default-images/equipment', 56, 56, true), 28, 80, 160 / 56, {
+  const machine = image('Equipment image', synAsset('default-images/equipment', 56, 56, 160), 28, 80, 160 / 56, {
     o: anim([[2, 0], [12, 100]]),
   });
   scenes['equipment-details'] = scene('Equipment details preview', [
@@ -454,24 +456,35 @@ scenes.maintenance = scene('Maintenance preview', Array.from({ length: 4 }, (_, 
   ], { op: 90, loop: [30, 90] });
 }
 
-// ---- Connected entities: the Dependance card, the entity's row highlighted --------------------------------------
+// ---- Connected entities: the Dependance card with Syn's default images, the entity's row highlighted --------------
 {
+  const pics = ['equipment', 'truck', 'person', 'inventory', 'category'];
+  const AV = 32;
   const rows = Array.from({ length: 5 }, (_, i) => {
-    const y = 82 + i * 48; const hl = i === 2;
-    return layer(`Row ${i + 1}`, [
-      group('Head', circle(PAD + 22, y - 3, 5), fill(hl ? C.white : C.silver)),
-      group('Avatar', circle(PAD + 22, y, 15), fill(hl ? C.brand : C.ground)),
-      group('Name', ...bar(PAD + 50, y - 7, [150, 120, 170, 110, 136][i], C.text)),
-      group('Role', ...bar(PAD + 50, y + 9, [90, 104, 80, 96, 72][i], C.soft, 8)),
-      group('Value', ...barR(R - 12, y, [60, 76, 64, 52, 70][i], C.text, 8)),
-    ], enter(6 + i * 4, 0, 10));
-  });
-  const highlight = layer('Highlight', [group('Highlight', rect(W / 2, 178, R - PAD + 8, 44, 12), fill(C.ground))], {
-    o: anim([[28, 0], [36, 100]]),
-  });
-  scenes.connected = scene('Connected entity preview', [
-    ...rows, pulse(PAD + 22, 178, 15, 36, C.brand, 40, 2), highlight, title(130),
-  ], { op: 76, loop: [36, 76] });
+    const y = 82 + i * 48; const t = 6 + i * 4;
+    return [
+      image(`Image ${i + 1}`, synAsset(`default-images/${pics[i]}`, 56, 56, AV), PAD + 6, y - AV / 2, AV / 56, {
+        o: anim([[t, 0], [t + 7, 100]]), p: anim([[t, [PAD + 6, y - AV / 2 + 10, 0]], [t + 10, [PAD + 6, y - AV / 2, 0]]]),
+      }),
+      layer(`Row ${i + 1}`, [
+        group('Name', ...bar(PAD + 50, y - 7, [150, 120, 170, 110, 136][i], C.text)),
+        group('Role', ...bar(PAD + 50, y + 9, [90, 104, 80, 96, 72][i], C.soft, 8)),
+        group('Value', ...barR(R - 12, y, [60, 76, 64, 52, 70][i], C.text, 8)),
+      ], enter(t, 0, 10)),
+    ];
+  }).flat();
+  const y2 = 178;
+  const highlight = layer('Highlight', [
+    group('Frame', rect(PAD + 22, y2, AV + 4, AV + 4, RAD), stroke(C.brand, 2)),
+    group('Highlight', rect(W / 2, y2, R - PAD + 8, 44, RAD), fill(C.ground)),
+  ], { o: anim([[28, 0], [36, 100]]) });
+  // The ring sits on top of the images; the row background under them.
+  const frame = layer('Selected', [group('Frame', rect(PAD + 22, y2, AV + 4, AV + 4, RAD), stroke(C.brand, 2))], { o: anim([[28, 0], [36, 100]]) });
+  const pulseSq = layer('Pulse', [groupT('Ring', tr({
+    p: v([PAD + 22, y2]), s: anim([[36, [100, 100]], [76, [180, 180]]]), o: anim([[35, 0], [36, 70], [76, 0]]),
+  }), rect(0, 0, AV + 4, AV + 4, RAD), stroke(C.brand, 2))]);
+  highlight.shapes.shift();
+  scenes.connected = scene('Connected entity preview', [frame, pulseSq, ...rows, highlight, title(130)], { op: 76, loop: [36, 76] });
 }
 
 mkdirSync('src/widgets/previews', { recursive: true });
