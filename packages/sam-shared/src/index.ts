@@ -12,4 +12,6 @@ export {
   DateRangePicker, MONTHS, addDays, daysBetween, formatDay, sameDay, type DateRange,
 } from './forms/DateRangePicker';
 export { Captioned, YearField, NumberField, isNumber, stepValue, BglSpecList, ListingPreview } from './equipment/fields';
+export { TechSpecsEditor, type SpecParam, type Dimensions } from './equipment/TechSpecsEditor';
+export { BglEditor, type BglValue } from './equipment/BglEditor';
 export * from './equipment/data';
