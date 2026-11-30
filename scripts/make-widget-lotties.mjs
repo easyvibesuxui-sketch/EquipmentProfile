@@ -4,9 +4,16 @@
 // Markers: "intro" plays once; "loop", where a scene has one, then repeats. With reduced motion the player shows a
 // still frame (the end of the intro, or just inside the loop).
 // Run: node scripts/make-widget-lotties.mjs
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 
 const W = 560; const H = 320; const FR = 30;
+const RAD = 4; // every corner in the previews (owner: 4 px)
+// Syn's own images (Figma exports in vendor/syn-design-system/assets): default images and file-format icons.
+const synAsset = (path, w, h, round = false) => {
+  let svg = readFileSync(`vendor/syn-design-system/assets/${path}.svg`, 'utf8');
+  if (round) svg = svg.replace(/<rect width="56" height="56"( rx="[\d.]+")?/, '<rect width="56" height="56" rx="1.4"');
+  return { id: path, w, h, u: '', p: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`, e: 1 };
+};
 const PAD = 28; const R = W - PAD; // content edges
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).concat(1);
 const C = {
@@ -33,7 +40,7 @@ const stroke = (c, w, o = 100, dash) => ({
   ...(dash ? { d: [{ n: 'd', nm: 'dash', v: v(dash[0]) }, { n: 'g', nm: 'gap', v: v(dash[1]) }, { n: 'o', nm: 'offset', v: v(0) }] } : {}),
 });
 const trim = (e, s = v(0)) => ({ ty: 'tm', s, e, o: v(0), m: 1 });
-const rect = (x, y, w, h, r = 0) => ({ ty: 'rc', d: 1, p: v([x, y]), s: v([w, h]), r: v(r) });
+const rect = (x, y, w, h, r = 0) => ({ ty: 'rc', d: 1, p: v([x, y]), s: v([w, h]), r: v(Math.min(r, RAD)) });
 const ellipse = (x, y, w, h) => ({ ty: 'el', d: 1, p: v([x, y]), s: v([w, h]) });
 const circle = (x, y, r) => ellipse(x, y, r * 2, r * 2);
 const curve = (pts) => {
@@ -54,17 +61,20 @@ const halfArc = (cx, cy, r) => {
 const group = (nm, ...it) => ({ ty: 'gr', nm, it: [...it, tr()] });
 const groupT = (nm, t, ...it) => ({ ty: 'gr', nm, it: [...it, t] });
 const layer = (nm, shapes, ks = {}) => ({ nm, shapes, ks });
+/** An image layer showing a Syn asset, its top-left corner at (x, y), scaled by s. */
+const image = (nm, asset, x, y, s = 1, ks = {}) => ({ nm, image: asset, ks: { p: v([x, y, 0]), s: v([s * 100, s * 100, 100]), ...ks } });
 /** A scene: layers listed top first; a white card under them. */
 const scene = (nm, layers, { op, loop } = {}) => {
   const all = [...layers, layer('Card', [group('Card', rect(W / 2, H / 2, W, H), fill(C.white))])];
   const end = loop ? loop[0] : op - 1;
+  const assets = [...new Map(all.filter((l) => l.image).map((l) => [l.image.id, l.image])).values()];
   return {
-    v: '5.7.4', fr: FR, ip: 0, op, w: W, h: H, nm, ddd: 0, assets: [],
+    v: '5.7.4', fr: FR, ip: 0, op, w: W, h: H, nm, ddd: 0, assets,
     markers: [{ tm: 0, cm: 'intro', dr: end }, ...(loop ? [{ tm: loop[0], cm: 'loop', dr: loop[1] - loop[0] }] : [])],
     layers: all.map((l, n) => ({
-      ddd: 0, ind: n + 1, ty: 4, nm: l.nm, sr: 1, ao: 0, ip: 0, op, st: 0, bm: 0,
+      ddd: 0, ind: n + 1, ty: l.image ? 2 : 4, nm: l.nm, sr: 1, ao: 0, ip: 0, op, st: 0, bm: 0,
       ks: { o: v(100), r: v(0), p: v([0, 0, 0]), a: v([0, 0, 0]), s: v([100, 100, 100]), ...l.ks },
-      shapes: l.shapes,
+      ...(l.image ? { refId: l.image.id } : { shapes: l.shapes }),
     })),
   };
 };
@@ -113,12 +123,10 @@ const infoRows = (n, { x0 = PAD, x1 = R, y0 = 80, gap = 36, start = 6, step = 4,
     return layer(`Row ${i + 1}`, shapes, enter(start + i * step));
   });
 
-/** A file icon (folded corner) with a coloured label strip. */
-const fileIcon = (x, y, c) => [
-  group('Strip', rect(x, y + 5, 16, 7, 2), fill(c)),
-  group('Fold', poly([[x + 4, y - 14], [x + 11, y - 7], [x + 4, y - 7]]), fill(C.soft)),
-  group('Page', poly([[x - 11, y - 14], [x + 4, y - 14], [x + 11, y - 7], [x + 11, y + 14], [x - 11, y + 14]]), fill(C.ground)),
-];
+/** A Syn file-format icon (24 x 28), centred on (x, y). */
+const fileIcon = (x, y, format, t, dx = 0) => image(`File icon ${format}`, synAsset(`file-formats/${format}`, 24, 28), x - 12, y - 14, 1, {
+  o: anim([[t, 0], [t + 7, 100]]), p: anim([[t, [x - 12 + dx, y - 14, 0]], [t + 12, [x - 12, y - 14, 0]]]),
+});
 
 const scenes = {};
 
@@ -186,21 +194,12 @@ scenes['specific-machine-information'] = scene('Specific machine information pre
 ], { op: 44 });
 
 {
-  // Equipment details: an excavator outline beside its type, make, model and year.
-  const ex = 108; const gy = 236;
-  const machine = layer('Machine', [
-    group('Wheels', circle(ex - 34, gy - 12, 6), circle(ex, gy - 12, 6), circle(ex + 34, gy - 12, 6), fill(C.ground)),
-    group('Tracks', rect(ex, gy - 12, 112, 24, 12), fill(C.silver)),
-    group('Window', rect(ex - 22, gy - 74, 20, 16, 3), fill(C.ground)),
-    group('Cab', rect(ex - 22, gy - 70, 34, 32, 5), fill(C.silver)),
-    group('Body', rect(ex - 4, gy - 40, 92, 30, 5), fill(C.silver)),
-    group('Bucket', poly([[ex + 66, gy - 50], [ex + 84, gy - 38], [ex + 70, gy - 26], [ex + 58, gy - 38]]), fill(C.silver)),
-    group('Arm', poly([[ex + 58, gy - 104], [ex + 74, gy - 50], [ex + 64, gy - 46], [ex + 50, gy - 98]]), fill(C.silver)),
-    group('Boom', poly([[ex + 20, gy - 50], [ex + 54, gy - 108], [ex + 64, gy - 100], [ex + 32, gy - 44]]), fill(C.silver)),
-  ], enter(4, -12, 0, 14));
-  const frame = layer('Image', [group('Image', rect(108, 180, 160, 200, 12), fill(C.smoke))], fadeIn(0));
+  // Equipment details: Syn's default equipment image beside its type, make, model and year.
+  const machine = image('Equipment image', synAsset('default-images/equipment', 56, 56, true), 28, 80, 160 / 56, {
+    o: anim([[2, 0], [12, 100]]),
+  });
   scenes['equipment-details'] = scene('Equipment details preview', [
-    machine, ...infoRows(4, { x0: 212, y0: 104, gap: 50, start: 10 }), frame, title(140),
+    machine, ...infoRows(4, { x0: 212, y0: 104, gap: 50, start: 10 }), title(140),
   ], { op: 44 });
 }
 
@@ -343,13 +342,12 @@ const chartFrame = (top, base, lines = 3) => layer('Grid', [
 }
 
 // ---- Documents ------------------------------------------------------------------------------------------------------
-const fileRow = (y, i, c, t, dx, line = false) => layer(`File ${i + 1}`, [
+const fileRow = (y, i, format, t, dx, line = false) => [fileIcon(PAD + 14, y, format, t, dx), layer(`File ${i + 1}`, [
   ...(line ? [divider(y + 29)] : []),
-  ...fileIcon(PAD + 14, y, c),
   group('Name', ...bar(PAD + 42, y - 7, [176, 140, 196, 152][i % 4], C.text)),
   group('Meta', ...bar(PAD + 42, y + 9, [92, 76, 104, 84][i % 4], C.soft, 8)),
   group('Date', ...barR(R, y - 7, 60, C.soft, 8)),
-], enter(t, dx, 0, 12));
+], enter(t, dx, 0, 12))];
 
 {
   const arrow = layer('Arrow', [group('Arrow', poly([[0, 12], [0, -10]], false), poly([[-8, -2], [0, -10], [8, -2]], false), stroke(C.silver, 3))], {
@@ -357,7 +355,7 @@ const fileRow = (y, i, c, t, dx, line = false) => layer(`File ${i + 1}`, [
     o: anim([[8, 0], [14, 100]]),
   });
   scenes['technical-documents'] = scene('Technical documents preview', [
-    fileRow(226, 0, C.brand, 18, -16), fileRow(278, 1, C.amber, 24, -16),
+    ...fileRow(226, 0, 'pdf', 18, -16), ...fileRow(278, 1, 'doc', 24, -16),
     arrow,
     layer('Drop', [group('Hint', ...bar(W / 2 - 60, 146, 120, C.soft, 8)), group('Drop', rect(W / 2, 124, R - PAD, 108, 12), stroke(C.silver, 1.5, 100, [6, 5]), fill(C.smoke))], fadeIn(0)),
     title(170),
@@ -365,7 +363,7 @@ const fileRow = (y, i, c, t, dx, line = false) => layer(`File ${i + 1}`, [
 }
 
 scenes['other-documents'] = scene('Other documents preview', [
-  ...[C.brand, C.amber, C.silver, C.brand].map((c, i) => fileRow(88 + i * 58, i, c, 6 + i * 5, 20, i < 3)),
+  ...['pdf', 'doc', 'exl', 'jpg'].flatMap((f, i) => fileRow(88 + i * 58, i, f, 6 + i * 5, 20, i < 3)),
   title(140),
 ], { op: 40 });
 
