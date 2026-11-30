@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button, Card, ColorDot, Icon, Switch, TextField } from '@syn/design-system';
 import { ActionMenu, type MenuAction } from '../shared/ActionMenu';
+import { CardArt } from '../shared/CardArt';
 import { dotted } from '../shared/forms';
 import { currentAdmin, dailyJob, ruleTypes, sampleRules, type ChargingRule } from '../data/rules';
 import { RuleDrawer, type RuleForm } from './RuleDrawer';
@@ -49,8 +50,8 @@ function DailyJobCard({ job, onToggle }: { job: ChargingRule; onToggle: () => vo
         </label>
       )}
     >
-      {/* Decorative: a large faint repeat arrow behind the content, the job runs every day (owner's comments). */}
-      <Icon name="refresh-change" size={96} className="ep-job-card__art" />
+      {/* Card background icon (owner's rule): centred, 64px, Cultured, whole, not rotated. */}
+      <CardArt name="daily-schedule" className="ep-job-card__art" />
       <p className="ep-job-card__text">
         Every day, bookings that are still In progress on their end date are extended by one day.
       </p>
