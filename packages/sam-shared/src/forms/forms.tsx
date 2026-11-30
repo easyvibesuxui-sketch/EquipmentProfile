@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Icon, IconButton } from '@syn/design-system';
+import { Icon, IconButton, type IconName } from '@syn/design-system';
 import { MONTHS, addDays, sameDay } from './DateRangePicker';
 import './forms.css';
 
@@ -164,13 +164,21 @@ export function DateField({ id, value, onChange, labelledBy }: { id: string; val
 }
 
 export interface PickedFile { name: string; size: string }
-const sizeOf = (bytes: number) => (bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+/** "256 KB", "1.4 MB". */
+export const fileSizeText = (bytes: number) => (bytes >= 1_048_576 ? `${(bytes / 1_048_576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
+const sizeOf = fileSizeText;
+const FORMAT_ICONS: Record<string, IconName> = {
+  pdf: 'file-formats-pdf', png: 'file-formats-png', jpg: 'file-formats-jpg', jpeg: 'file-formats-jpg', svg: 'file-formats-svg',
+  doc: 'file-formats-doc', docx: 'file-formats-doc', xls: 'file-formats-xls', xlsx: 'file-formats-xls', csv: 'file-formats-xls',
+};
+/** Syn's file-format icon for a file name (PDF, PNG, JPG, SVG, DOC, XLS; grey for anything else). */
+export const fileIconFor = (name: string): IconName => FORMAT_ICONS[name.split('.').pop()?.toLowerCase() ?? ''] ?? 'file-formats-gray';
 
 /** Figma "Drag and drop" with a file: the PDF icon, its name and size, and the bin. */
 export function FileRow({ file, onRemove, className }: { file: PickedFile; onRemove?: () => void; className?: string }) {
   return (
     <div className={className ? `ep-file ${className}` : 'ep-file'}>
-      <Icon name="file-formats-pdf" size={24} className="ep-file__icon" />
+      <Icon name={fileIconFor(file.name)} size={24} className="ep-file__icon" />
       <span className="ep-file__text">
         <span className="ep-file__name">{file.name}</span>
         <span className="ep-file__size">{file.size}</span>
@@ -184,8 +192,10 @@ export function FileRow({ file, onRemove, className }: { file: PickedFile; onRem
  * Figma "Drag and drop" (Default, Hover, Clicked): a dashed slot with "Upload file" and a hint. Click or drop a
  * file; the slot then shows the file with a bin to take it away.
  */
-export function UploadField({ file, onChange, hint = 'PDF, JPG or PNG', label = 'Upload file', className, labelledBy }: {
+export function UploadField({ file, onChange, hint = 'PDF, JPG or PNG', label = 'Upload file', className, labelledBy, accept = '.pdf,.jpg,.jpeg,.png' }: {
   file: PickedFile | null; onChange: (f: PickedFile | null) => void; hint?: string; label?: string; className?: string; labelledBy?: string;
+  /** File types the picker offers. */
+  accept?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
@@ -199,7 +209,7 @@ export function UploadField({ file, onChange, hint = 'PDF, JPG or PNG', label = 
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files?.[0]); }}
     >
-      <input ref={input} id={inputId} type="file" accept=".pdf,.jpg,.jpeg,.png" className="ep-upload__input" onChange={(e) => take(e.currentTarget.files?.[0])} tabIndex={-1} />
+      <input ref={input} id={inputId} type="file" accept={accept} className="ep-upload__input" onChange={(e) => take(e.currentTarget.files?.[0])} tabIndex={-1} />
       <button type="button" className="ep-upload__button" aria-labelledby={labelledBy ? `${labelledBy} ${inputId}-t` : undefined} onClick={() => input.current?.click()}>
         <Icon name="file-upload" size={20} className="ep-upload__icon" />
         <span className="ep-upload__text" id={`${inputId}-t`}>

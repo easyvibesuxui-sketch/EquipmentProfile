@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DASHCAM_PLAY_EVENT } from './shared/dashcamBus';
 import { AppShell } from '@sam/shared';
+
+/** The top bar's Create opens the Add Equipment app (a folder below on the site; set VITE_ADD_EQUIPMENT_URL elsewhere). */
+const ADD_EQUIPMENT_URL: string = import.meta.env.VITE_ADD_EQUIPMENT_URL ?? './add-equipment/';
 import { ProfileHeader } from './profile/ProfileHeader';
 import { ProfileTabs } from './profile/ProfileTabs';
 import { OverviewTab } from './overview/OverviewTab';
@@ -104,7 +107,7 @@ export function App() {
   };
 
   return (
-    <AppShell module="Fleet" current="planner">
+    <AppShell module="Fleet" current="planner" onCreate={() => { window.location.href = ADD_EQUIPMENT_URL; }}>
       <div className={editing ? 'ep-profile is-editing' : 'ep-profile'}>
         <ProfileHeader />
         {draft ? (

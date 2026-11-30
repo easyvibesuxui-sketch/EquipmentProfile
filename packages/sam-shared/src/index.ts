@@ -2,10 +2,12 @@
  * @sam/shared: code the SAM apps share (layout, form fields, equipment fields and demo data). Built on the Syn
  * design system (vendor/syn-design-system); anything that belongs to the design system itself goes to Syn, not here.
  */
+import './styles/base.css';
+
 export { AppShell, MaskIcon, type AppShellProps } from './layout/AppShell';
 export { PanelDrawer } from './forms/PanelDrawer';
 export {
-  FormSection, ChoiceSwitch, DateField, FileRow, UploadField, isoOf, dateOf, dotted,
+  FormSection, ChoiceSwitch, DateField, FileRow, UploadField, fileIconFor, fileSizeText, isoOf, dateOf, dotted,
   type ChoiceOption, type PickedFile,
 } from './forms/forms';
 export {

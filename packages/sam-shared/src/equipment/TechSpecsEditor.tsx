@@ -19,8 +19,10 @@ let seq = 0;
  * Technical specifications: the dimensions (weight in Kg or Ton, length, width and height in m), then every
  * parameter as a card (its value with arrows, its unit, the bin). LECTURA syncs them; + adds a parameter.
  */
-export function TechSpecsEditor({ dims: d, params: list, onDims, onParams, className }: {
+export function TechSpecsEditor({ dims: d, params: list, onDims, onParams, className, floatingLabels }: {
   dims: Dimensions; params: SpecParam[]; onDims: (d: Dimensions) => void; onParams: (p: SpecParam[]) => void; className?: string;
+  /** Floating labels on the dimension fields (an empty form, e.g. Add Equipment). */
+  floatingLabels?: boolean;
 }) {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState({ label: '', value: '', unit: '' });
@@ -46,7 +48,7 @@ export function TechSpecsEditor({ dims: d, params: list, onDims, onParams, class
       <div className="ep-specd__dims">
         <span className="ep-specd__caption">Enter Dimensions of equipment</span>
         <div className="ep-specd__weight">
-          <NumberField label="Weight" value={d.weight} onChange={(weight) => setD((x) => ({ ...x, weight }))} />
+          <NumberField floatingLabel={floatingLabels} label="Weight" value={d.weight} onChange={(weight) => setD((x) => ({ ...x, weight }))} />
           <div className="ep-specd__units" role="radiogroup" aria-label="Weight unit">
             {(['kg', 't'] as const).map((u) => (
               <button
@@ -63,9 +65,9 @@ export function TechSpecsEditor({ dims: d, params: list, onDims, onParams, class
           </div>
         </div>
         <div className="ep-specd__lwh">
-          <NumberField label="Length" value={d.length} unit="m" onChange={(length) => setD((x) => ({ ...x, length }))} />
-          <NumberField label="Width" value={d.width} unit="m" onChange={(width) => setD((x) => ({ ...x, width }))} />
-          <NumberField label="Height" value={d.height} unit="m" onChange={(height) => setD((x) => ({ ...x, height }))} />
+          <NumberField floatingLabel={floatingLabels} label="Length" value={d.length} unit="m" onChange={(length) => setD((x) => ({ ...x, length }))} />
+          <NumberField floatingLabel={floatingLabels} label="Width" value={d.width} unit="m" onChange={(width) => setD((x) => ({ ...x, width }))} />
+          <NumberField floatingLabel={floatingLabels} label="Height" value={d.height} unit="m" onChange={(height) => setD((x) => ({ ...x, height }))} />
         </div>
       </div>
 

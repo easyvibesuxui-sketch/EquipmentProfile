@@ -17,7 +17,9 @@ export function Captioned({ caption, children, className }: { caption: string; c
 
 const YEARS_PER_PAGE = 12;
 /** Production year: the year with the calendar icon; it opens a grid of years (Syn "Years"), twelve a page. */
-export function YearField({ label, value, onChange, disabled }: { label: string; value: string | null; onChange: (y: string) => void; disabled?: boolean }) {
+export function YearField({ label, value, onChange, disabled, required = true }: {
+  label: string; value: string | null; onChange: (y: string) => void; disabled?: boolean; required?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const thisYear = new Date().getFullYear();
   const [last, setLast] = useState(thisYear);
@@ -37,7 +39,7 @@ export function YearField({ label, value, onChange, disabled }: { label: string;
     <div ref={root} className="ep-year" onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); e.preventDefault(); setOpen(false); } }}>
       <button type="button" className="ep-year__field" disabled={disabled} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span className="ep-year__text">
-          <span className="ep-year__label">{label} <span className="ep-form-section__req">*</span></span>
+          <span className="ep-year__label">{label}{required && <> <span className="ep-form-section__req">*</span></>}</span>
           <span className="ep-year__value">{value ?? (disabled ? 'Unknown' : 'Select year')}</span>
         </span>
         <Icon name="calendar" size={16} />
@@ -72,13 +74,15 @@ export const stepValue = (v: string, step: number) => {
 };
 
 /** A number with its label inside, an optional unit and the up / down arrows on the right (Figma field "Weight 160"). */
-export function NumberField({ label, value, onChange, unit, hideLabel, className }: {
+export function NumberField({ label, value, onChange, unit, hideLabel, className, floatingLabel }: {
   label: string; value: string; onChange: (v: string) => void; unit?: string; hideLabel?: boolean; className?: string;
+  /** Syn's floating label (the label is the placeholder until there is a value) instead of the fixed one. */
+  floatingLabel?: boolean;
 }) {
   const steppable = isNumber(value);
   return (
     <TextField
-      label={label} hideLabel={hideLabel} persistentLabel={!hideLabel} size="sm" value={value} inputMode="decimal"
+      label={label} hideLabel={hideLabel} persistentLabel={!hideLabel && !floatingLabel} size="sm" value={value} inputMode="decimal"
       className={className ? `ep-num ${className}` : 'ep-num'}
       onChange={(e) => onChange(e.currentTarget.value)}
       onKeyDown={(e) => {
