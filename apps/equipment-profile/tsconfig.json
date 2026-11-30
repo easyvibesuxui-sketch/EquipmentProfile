@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@syn/design-system": ["../../vendor/syn-design-system/src/index.ts"],
+      "@sam/shared": ["../../packages/sam-shared/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts", "../../vite.shared.ts"]
+}
