@@ -9,7 +9,6 @@ import {
 } from '../overview/moreWidgets';
 import { TelemetryHero, TrackerWidget } from '../telemetry/TelemetryTab';
 import { LottiePreview } from './previews/LottiePreview';
-import locationLottie from './previews/current-location.json';
 
 export type WidgetCategory = 'overview' | 'specifications' | 'documents' | 'connected' | 'telemetry';
 
@@ -46,8 +45,8 @@ export interface WidgetDef {
   /** The smallest the widget may be: boxes across (a box is 3 of the 12 columns) by rows of 213px. */
   minSize: MinSize;
   /**
-   * What Manage Widgets previews instead of the live widget: the same for every user (no one's own data). For now
-   * only Current location (a Lottie animation); the others preview the live widget.
+   * What Manage Widgets previews instead of the live widget: a Lottie animation, the same for every user (no one's
+   * own data). Without one, the preview shows the live widget.
    */
   preview?: () => ReactNode;
 }
@@ -96,14 +95,39 @@ const connectedLabels: Record<ConnectedId, string> = {
 const connectedOrder: ConnectedId[] = ['primary', 'linked', 'inventory', 'crew', 'person', 'warehouse', 'operator', 'assigning', 'tag'];
 const connectedOn = new Set<ConnectedId>(['primary', 'linked', 'inventory', 'crew', 'person']);
 
+/** The preview animations (src/widgets/previews/*.json, made by scripts/make-widget-lotties.mjs), loaded on demand. */
+const lotties = import.meta.glob<unknown>('./previews/*.json', { import: 'default' });
+const lottie = (file: string, label: string) => () => <LottiePreview load={lotties[`./previews/${file}.json`]} label={`Animated example: ${label}`} />;
+const labels: Record<string, string> = {
+  'technical-specifications': 'a list of technical values appears row by row',
+  'current-location': "a map where a pin drops on the equipment's position and pulses",
+  'specific-machine-information': 'identifiers of a machine appear row by row',
+  'checkins-charging': 'check-ins and charging sessions appear one after another',
+  'recent-actions': 'a timeline of changes draws, the newest one pulses',
+  'operating-hours': 'daily bars of working and idle hours grow, weekends shaded',
+  'operation-hours-by-hour': 'a week of 24-hour rows fills with the hours worked',
+  'distance-travelled': 'daily distance bars grow and one long trip stands out',
+  'equipment-details': 'a machine appears beside its type, make, model and year',
+  'calculation-type': 'the calculation type and its rates appear',
+  'bgl-information': 'the BGL number and year appear, then the list of specs',
+  'technical-documents': 'an upload area with a moving arrow, then two files',
+  'other-documents': 'files slide in one after another',
+  'technical-checks': 'checks appear with their results; one is due',
+  workshop: 'an order moves through the workshop columns',
+  maintenance: 'maintenance progress bars fill; one is due',
+  'telemetry-dashboard': 'a gauge fills beside live values',
+  telemetry: 'a tracker sends a signal beside its data',
+};
+
 /** Every widget the Overview can show, in the default order of the page. */
 const widgetList: Array<Omit<WidgetDef, 'minSize'>> = [
   { id: 'technical-specifications', category: 'specifications', label: 'Technical specifications', size: half3, defaultOn: true, description: 'Key technical data: displacement, lifting capacity and height, dimensions, speed and power.', render: () => <SpecificationsWidget /> },
-  { id: 'current-location', category: 'overview', label: 'Current location', size: { span: 6, fit: 'wide' }, defaultOn: true, description: 'Map with the last known position of the equipment.', render: () => <LocationWidget />, preview: () => <LottiePreview data={locationLottie} label="Animated example: a map where a pin drops on the equipment's position and pulses" /> },
+  { id: 'current-location', category: 'overview', label: 'Current location', size: { span: 6, fit: 'wide' }, defaultOn: true, description: 'Map with the last known position of the equipment.', render: () => <LocationWidget /> },
   { id: 'specific-machine-information', category: 'specifications', label: 'Specific machine information', size: half3, defaultOn: true, description: 'Identifiers of this machine: inventory number, UEID, serial number, number plate and VIN.', render: () => <IdentificationsWidget /> },
   ...connectedOrder.map((id): Omit<WidgetDef, 'minSize'> => ({
     id: `connected-${id}`, category: 'connected', label: connectedLabels[id], size: half3, defaultOn: connectedOn.has(id),
     description: `The ${connectedLabels[id].toLowerCase()} row of the Dependance card.`,
+    preview: lottie('connected', `the Dependance card, the ${connectedLabels[id].toLowerCase()} row highlighted`),
   })),
   { id: 'checkins-charging', category: 'overview', label: 'Checkins and charging', size: { span: 5, fit: 'wide' }, defaultOn: true, description: 'Check-ins to projects and warehouses, and charging sessions.', render: () => <CheckInsWidget /> },
   { id: 'recent-actions', category: 'overview', label: 'Recent actions from History', size: { span: 4, fit: 'half' }, defaultOn: true, description: 'The latest changes to this equipment: what changed, who changed it and when.', render: () => <HistoryWidget /> },
@@ -122,7 +146,11 @@ const widgetList: Array<Omit<WidgetDef, 'minSize'>> = [
   { id: 'telemetry', category: 'telemetry', label: 'Telemetry', size: { span: 8, fit: 'wide' }, defaultOn: false, description: 'The tracker on this equipment and its latest data.', render: () => <div className="ep-telemetry"><TrackerWidget /></div> },
 ];
 
-export const widgets: WidgetDef[] = widgetList.map((w) => ({ ...w, minSize: w.category === 'connected' ? dependanceMin : minSizes[w.id] }));
+export const widgets: WidgetDef[] = widgetList.map((w) => ({
+  ...w,
+  minSize: w.category === 'connected' ? dependanceMin : minSizes[w.id],
+  preview: w.preview ?? (labels[w.id] ? lottie(w.id, labels[w.id]) : undefined),
+}));
 
 export const widgetById = new Map(widgets.map((w) => [w.id, w]));
 
