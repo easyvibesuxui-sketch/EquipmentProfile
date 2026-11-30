@@ -79,11 +79,7 @@
 }
 
 /* Daily booking job: the Syn Card (SAM widget card), its on / off switch in the header, one sentence. */
-.ep-job-card.syn-card { position: relative; flex: none; overflow: hidden; }
-/* Card background icon (owner's rule, README "Card background icon"): in the middle of the card, across and down,
-   64px, Cultured, whole (not cropped) and not rotated; the content sits above it. */
-.ep-job-card__art { position: absolute; top: 50%; left: 50%; color: var(--syn-surface-muted); transform: translate(-50%, -50%); pointer-events: none; }
-.ep-job-card > :not(.ep-job-card__art) { position: relative; z-index: 1; }
+.ep-job-card.syn-card { flex: none; }
 .ep-job-card .syn-card__actions { gap: var(--syn-space-16); }
 .ep-job-card__switch { display: inline-flex; align-items: center; gap: var(--syn-space-12); cursor: pointer; }
 /* On, the job's switch is Mantis green (owner's comment), not Syn's Dark Sienna; only here, so Syn is unchanged. */

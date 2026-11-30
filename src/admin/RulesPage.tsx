@@ -42,6 +42,7 @@ function DailyJobCard({ job, onToggle }: { job: ChargingRule; onToggle: () => vo
   return (
     <Card
       title={ruleTypes.daily.name}
+      art={<CardArt name="daily-schedule" />}
       className={job.enabled ? 'ep-job-card' : 'ep-job-card is-off'}
       actions={(
         <label className="ep-job-card__switch">
@@ -50,8 +51,6 @@ function DailyJobCard({ job, onToggle }: { job: ChargingRule; onToggle: () => vo
         </label>
       )}
     >
-      {/* Card background icon (owner's rule): centred, 64px, Cultured, whole, not rotated. */}
-      <CardArt name="daily-schedule" className="ep-job-card__art" />
       <p className="ep-job-card__text">
         Every day, bookings that are still In progress on their end date are extended by one day.
       </p>

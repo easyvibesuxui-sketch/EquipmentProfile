@@ -1,7 +1,7 @@
 /**
- * Decorative icons for the background of a summary card (owner's rule, see README "Card background icon"): drawn
- * in currentColor so the card sets the colour (Cultured), hidden from screen readers. App-level for now; Syn has no
- * such icons yet, so they could move there later.
+ * Icons for a card's background, passed to Syn Card's `art` (Syn places them by the rule "Card background icon":
+ * centred, 64px, Cultured, whole, not rotated). Drawn in currentColor; app-level because Syn has no such icons yet,
+ * so they could move into Syn's icon set later.
  */
 export type CardArtName = 'daily-schedule';
 

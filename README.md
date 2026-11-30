@@ -49,7 +49,8 @@ opens its drawer:
 
 Rule (owner's, "Card background icon"): a summary card may carry one decorative line icon in its background. It sits
 in the middle of the card, across and down, about 64px in an 80px card, in Cultured (#F1F1F1), whole (never cropped)
-and not rotated; the card's content sits above it and screen readers skip it (`src/shared/CardArt.tsx`).
+and not rotated; the card's content sits above it and screen readers skip it. It is Syn `Card`'s `art` prop (the
+rule is in Syn's docs and in CLAUDE.md); the app's own icons for it are in `src/shared/CardArt.tsx`.
 
 Rule (in Syn): a widget's open chevron (`syn-card__open`) shows only while the card is hovered or has focus;
 touch screens always show it.
