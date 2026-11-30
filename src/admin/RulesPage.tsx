@@ -49,6 +49,8 @@ function DailyJobCard({ job, onToggle }: { job: ChargingRule; onToggle: () => vo
         </label>
       )}
     >
+      {/* Decorative: a large faint calendar behind the content (owner's comment). */}
+      <Icon name="calendar" size={96} className="ep-job-card__art" />
       <p className="ep-job-card__text">
         Every day, bookings that are still In progress on their end date are extended by one day.
       </p>
