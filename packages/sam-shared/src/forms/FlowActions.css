@@ -1,0 +1,11 @@
+/* Figma "Buttons large" text style: 48px tall, icon then the label in the title font (12/15), underlined. */
+.ep-flow-action {
+  display: inline-flex; align-items: center; gap: var(--syn-space-8); min-height: 48px; padding: 0; border: 0;
+  background: none; color: var(--syn-color-black-eerie-black); font: var(--syn-type-titles-title-5); cursor: pointer;
+}
+.ep-flow-action__label { position: relative; top: var(--syn-title-offset); text-decoration: underline; text-underline-offset: 3px; }
+.ep-flow-action:hover .ep-flow-action__label { text-decoration-thickness: 2px; }
+.ep-flow-action:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
+.ep-long-arrow { flex: none; }
+/* The long arrow inside a Syn Button (Next →). */
+.syn-button .ep-long-arrow { margin-left: var(--syn-space-8); vertical-align: middle; }

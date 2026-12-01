@@ -6,6 +6,7 @@ import './styles/base.css';
 
 export { AppShell, MaskIcon, type AppShellProps } from './layout/AppShell';
 export { PanelDrawer } from './forms/PanelDrawer';
+export { FlowTextAction, LongArrow } from './forms/FlowActions';
 export {
   FormSection, ChoiceSwitch, DateField, FileRow, UploadField, fileIconFor, fileSizeText, isoOf, dateOf, dotted,
   type ChoiceOption, type PickedFile,

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button, Dialog, IconButton, Notification } from '@syn/design-system';
+import { FlowTextAction, LongArrow } from '@sam/shared';
 import { CompanyStep, GeneralStep, ImagesStep, SpecificStep, TechnicalStep, TrackingStep } from '../steps/Steps';
 import { Overview } from './Overview';
 import { emptyEquipment, steps, validate, type NewEquipment, type StepErrors, type StepId } from './model';
@@ -115,10 +116,10 @@ export function AddEquipment() {
             </form>
             <div className="ae-bar">
               {step === 0
-                ? <Button variant="text" size="md" iconStart="x-in-circle" onClick={leave}>Discard</Button>
-                : <Button variant="text" size="md" iconStart="back" onClick={() => go(step - 1)}>Back</Button>}
-              <Button size="md" iconEnd={step < steps.length - 1 ? 'next' : undefined} className="ae-bar__main" onClick={next}>
-                {step < steps.length - 1 ? 'Next' : 'Submit'}
+                ? <FlowTextAction kind="discard" onClick={leave}>Discard</FlowTextAction>
+                : <FlowTextAction kind="back" onClick={() => go(step - 1)}>Back</FlowTextAction>}
+              <Button size="md" className="ae-bar__main" onClick={next}>
+                {step < steps.length - 1 ? <>Next<LongArrow direction="right" /></> : 'Submit'}
               </Button>
             </div>
           </>
@@ -139,7 +140,7 @@ export function AddEquipment() {
               <Overview value={eq} onEdit={(s) => go(steps.findIndex((x) => x.id === s))} />
             </div>
             <div className="ae-bar">
-              <Button variant="text" size="md" iconStart="back" onClick={() => setView('steps')}>Back</Button>
+              <FlowTextAction kind="back" onClick={() => setView('steps')}>Back</FlowTextAction>
               <Button size="md" iconStart="save" className="ae-bar__main" onClick={save}>Save</Button>
             </div>
           </>
@@ -151,7 +152,7 @@ export function AddEquipment() {
               Inventory No. {eq.specific.inventoryNo}. You can open its equipment profile now.
             </Notification>
             <div className="ae-saved__actions">
-              <Button size="md" iconEnd="next" onClick={() => { window.location.href = PROFILE_URL; }} data-focus-start>Open equipment profile</Button>
+              <Button size="md" onClick={() => { window.location.href = PROFILE_URL; }} data-focus-start>Open equipment profile<LongArrow direction="right" /></Button>
               <Button variant="secondary" size="md" iconStart="plus-in-circle" onClick={reset}>Add another equipment</Button>
             </div>
           </div>
