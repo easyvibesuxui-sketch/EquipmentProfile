@@ -22,7 +22,7 @@ export interface NewEquipment {
   technical: { dims: Dimensions; params: SpecParam[]; descriptionEn: PickedFile | null; descriptionDe: PickedFile | null; otherDocs: PickedFile[] };
   tracking: { tracker: string; imei: string; tagId: string; installation: PickedImage[] };
   images: { profile: PickedImage | null; equipment: PickedImage[]; typeplate: PickedImage[]; qr: PickedImage[]; other: PickedImage[] };
-  company: { responsible: string; assigning: string; warehouse: string };
+  company: { responsible: string; assigning: string; warehouse: string; costCenter: string };
 }
 
 export const emptyEquipment = (): NewEquipment => ({
@@ -31,7 +31,7 @@ export const emptyEquipment = (): NewEquipment => ({
   technical: { dims: { weight: '', weightUnit: 'kg', length: '', width: '', height: '' }, params: [], descriptionEn: null, descriptionDe: null, otherDocs: [] },
   tracking: { tracker: '', imei: '', tagId: '', installation: [] },
   images: { profile: null, equipment: [], typeplate: [], qr: [], other: [] },
-  company: { responsible: '', assigning: '', warehouse: '' },
+  company: { responsible: '', assigning: '', warehouse: '', costCenter: '' },
 });
 
 export type StepId = keyof NewEquipment;

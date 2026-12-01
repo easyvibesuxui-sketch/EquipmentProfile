@@ -5,7 +5,7 @@ import {
   systemTitle,
 } from '@sam/shared';
 import defaultEquipment from '@syn/assets/default-images/equipment.svg';
-import { assetTypes, assignments, months, people, trackers, warehouses } from '../data/options';
+import { assetTypes, assignments, costCenters, months, people, trackers, warehouses } from '../data/options';
 import { ImageUpload } from '../flow/ImageUpload';
 import type { GeneralInfo, NewEquipment, StepErrors } from '../flow/model';
 
@@ -194,7 +194,7 @@ export function ImagesStep({ value: im, onChange }: StepProps<'images'>) {
   );
 }
 
-/** 6. Company information: who is responsible for the equipment, what it is assigned to and where it is kept. */
+/** 6. Company information: who is responsible for the equipment, what it is assigned to, where it is kept and its cost center. */
 export function CompanyStep({ value: c, onChange }: StepProps<'company'>) {
   const set = (patch: Partial<NewEquipment['company']>) => onChange({ ...c, ...patch });
   const clear = (key: keyof NewEquipment['company']) => (c[key] ? () => set({ [key]: '' }) : undefined);
@@ -208,6 +208,9 @@ export function CompanyStep({ value: c, onChange }: StepProps<'company'>) {
       </Captioned>
       <Captioned caption="Warehouse">
         <Select label="Warehouse" hideLabel={false} size="sm" options={warehouses} value={c.warehouse} onChange={(warehouse) => set({ warehouse })} onClear={clear('warehouse')} />
+      </Captioned>
+      <Captioned caption="Cost center the equipment is booked to">
+        <Select label="Cost center" hideLabel={false} size="sm" options={costCenters} value={c.costCenter} onChange={(costCenter) => set({ costCenter })} onClear={clear('costCenter')} />
       </Captioned>
     </div>
   );

@@ -9,3 +9,4 @@ export const trackers = opts(['syniotec ONE', 'syniotec DASHCAM', 'Teltonika FMB
 export const people = opts(['Max Mustermann', 'Anna Schmidt', 'Lukas Weber', 'Sophie Becker', 'Jonas Fischer']);
 export const assignments = opts(['Project Bremen Hafen', 'Project A7 Bridge', 'Rental pool', 'Workshop']);
 export const warehouses = opts(['Bremen Main Depot', 'Hamburg North', 'Hannover Yard', 'Berlin South']);
+export const costCenters = opts(['1000 Construction', '2000 Rental', '3000 Workshop', '4000 Transport', '5000 Administration']);

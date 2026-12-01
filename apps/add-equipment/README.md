@@ -14,7 +14,7 @@ steps and fields from today's SAM screens; components from Syn and `@sam/shared`
    LECTURA), then the technical descriptions (EN, DE) and other documents with Syn's file-format icons.
 4. **Tracking information**: tracker, IMEI, TAG ID, installation images.
 5. **Equipment images**: profile photo (one), equipment, type plate, QR code and other images.
-6. **Company information**: responsible person, assigning, warehouse.
+6. **Company information**: responsible person, assigning, warehouse, cost center.
 
 Next checks the step's required fields (*) and points to the first missing one; tabs go back to any step reached.
 Submit (last step) or Preview opens the **Overview**: a card per step, "Not indicated" where empty, a pencil back to the

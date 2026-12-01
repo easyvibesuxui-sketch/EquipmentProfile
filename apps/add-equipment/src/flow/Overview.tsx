@@ -128,6 +128,7 @@ export function Overview({ value: e, onEdit }: { value: NewEquipment; onEdit: (i
           {text('Responsible person', c.responsible)}
           {text('Assigning', c.assigning)}
           {text('Warehouse', c.warehouse)}
+          {text('Cost center', c.costCenter)}
         </dl>
       </StepCard>
     </div>
