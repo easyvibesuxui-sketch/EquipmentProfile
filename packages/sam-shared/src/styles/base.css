@@ -1,0 +1,23 @@
+/* Constants every SAM app shares (the shell and shared fields use them). Everything else comes from the Syn tokens. */
+:root {
+  --ep-page-bg: var(--syn-surface-muted);
+  --ep-sidebar-width: 64px;
+  /* Figma draws the sidebar buttons with 6px corners; Syn has no 6px radius token. */
+  --ep-radius-nav: 6px;
+  /* Figma side panel ("Mail Notifications" drawer) corner; Syn's record drawer uses 48px. */
+  --ep-radius-panel: 24px;
+  --ep-nav-ink: var(--syn-text-muted);
+}
+
+html, body { margin: 0; background: var(--ep-page-bg); }
+
+/* Tooltips open below their button; at a right edge (chevrons, gears, bins) the bubble is right-aligned to the
+   button so it stays on the page. */
+.ep-tip-end .syn-tooltip__bubble--bottom { right: -6px; left: auto; max-width: none; white-space: nowrap; transform: none; }
+.ep-tip-end .syn-tooltip__bubble--bottom::after { right: 12px; left: auto; margin-left: 0; }
+
+/* Required fields: Syn labels are plain text, so the asterisk (Candy Apple) is drawn here. Give the field the class
+   ep-req and leave the * out of its label. */
+.ep-req .syn-field__label::after,
+.ep-req .syn-field__outer-label::after,
+.ep-req .syn-select__value.is-placeholder::after { content: ' *'; color: var(--syn-color-primary-candy-apple); }

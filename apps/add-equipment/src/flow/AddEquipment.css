@@ -1,0 +1,116 @@
+/* Add Equipment (RAM Figma "Add Equipment"): the page label with Preview and close, a white panel with the step
+   tabs, the step (1308px wide, centred, fields in three columns) and the Back / Next bar. */
+.ae-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.ae-page { display: flex; flex-direction: column; min-height: calc(100dvh - var(--syn-size-control-lg) - var(--syn-space-56)); scroll-margin-top: var(--syn-space-16); }
+.ae-page__label { display: flex; align-items: center; justify-content: space-between; gap: var(--syn-space-16); min-height: 44px; }
+.ae-page__title { position: relative; top: var(--syn-title-offset); margin: 0; font: var(--syn-type-titles-title-3); }
+.ae-page__actions { display: flex; align-items: center; gap: var(--syn-space-16); }
+.ae-page__preview { min-width: 96px; }
+
+.ae-panel { display: flex; flex: 1; flex-direction: column; min-width: 0; border-radius: var(--syn-radius-widget); background: var(--syn-surface-default); }
+
+/* Step tabs: six equal tabs; done and current ones underlined in Candy Apple, later ones muted. */
+.ae-steps { overflow-x: auto; border-bottom: 1px solid var(--syn-border-muted); scrollbar-width: none; }
+.ae-steps__list { display: grid; grid-template-columns: repeat(6, minmax(176px, 1fr)); margin: 0; padding: 0 var(--syn-space-12); list-style: none; }
+.ae-steps__item { position: relative; }
+.ae-steps__item + .ae-steps__item::before { content: ''; position: absolute; top: 16px; left: 0; width: 1px; height: 16px; background: var(--syn-border-muted); }
+.ae-steps__tab {
+  width: 100%; height: 48px; padding: 0 var(--syn-space-12); border: 0; border-bottom: 2px solid transparent; background: none;
+  color: var(--syn-text-muted); font: var(--syn-type-titles-title-5); text-align: left; white-space: nowrap; cursor: pointer;
+}
+.ae-steps__tab.is-reached { border-bottom-color: var(--syn-color-primary-candy-apple); color: var(--syn-text-primary); }
+.ae-steps__tab.is-current { font-weight: 600; }
+.ae-steps__tab:disabled { cursor: default; }
+.ae-steps__tab:not(:disabled):hover { background: var(--syn-surface-muted); }
+.ae-steps__tab:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: -3px; }
+
+/* The step: a title, then its fields. */
+.ae-body { display: flex; flex: 1; flex-direction: column; gap: var(--syn-space-24); box-sizing: border-box; width: 100%; max-width: calc(1308px + 2 * var(--syn-space-24)); margin: 0 auto; padding: var(--syn-space-32) var(--syn-space-24) var(--syn-space-40); }
+.ae-head { display: flex; flex-direction: column; gap: var(--syn-space-8); }
+.ae-head__title { margin: 0; font: var(--syn-type-titles-title-3); outline: none; }
+.ae-head__subtitle { margin: 0; color: var(--syn-text-muted); font: var(--syn-type-text-body-s); }
+.ae-head--sub .ae-head__title { font: var(--syn-type-titles-title-4); }
+.ae-section { display: flex; flex-direction: column; gap: var(--syn-space-24); }
+.ae-subhead { margin: 0; font: var(--syn-type-titles-title-5); }
+.ae-rule { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--syn-border-muted); }
+.ae-stack { display: flex; flex-direction: column; gap: var(--syn-space-32); }
+
+.ae-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--syn-space-24); align-items: start; }
+.ae-grid .ep-specd__caption { min-height: 15px; }
+.ae-grid--docs { grid-template-columns: repeat(2, minmax(0, 340px)); }
+
+/* The shared editors, without their drawer padding. */
+.ae-techspecs, .ae-bgl { padding: 0; }
+.ae-techspecs .ep-specd__well { min-height: 220px; }
+/* SAM: the BGL year on the left half, the BGL number from the middle. */
+.ae-bgl .ep-specd__bgl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ae-bgl .ep-specd__bgl .syn-field { max-width: 480px; }
+/* Fifty BGL lines scroll inside the box instead of making the step very long. */
+.ae-bgl .ep-bgl-box__body { max-height: 360px; }
+
+/* Upload groups: name, hint, Upload, the count, the pictures (104px, 8px corners, a bin each). */
+.ae-images, .ae-docs { display: flex; flex-direction: column; align-items: flex-start; gap: var(--syn-space-8); }
+.ae-images__title { margin: 0; font: var(--syn-type-titles-title-5); }
+.ae-images__hint { margin: 0 0 var(--syn-space-4); color: var(--syn-text-muted); font: var(--syn-type-text-caption-1); }
+.ae-images__count { margin: 0; color: var(--syn-text-muted); font: var(--syn-type-text-body-xs); }
+.ae-upload { min-width: 140px; }
+label.ae-upload { cursor: pointer; }
+label.ae-upload:focus-within { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
+.ae-images__grid { display: flex; flex-wrap: wrap; gap: var(--syn-space-12); margin: var(--syn-space-4) 0 0; padding: 0; list-style: none; }
+.ae-images__tile { position: relative; width: 104px; height: 104px; overflow: hidden; border: 1px solid var(--syn-border-muted); border-radius: var(--syn-radius-element); background: var(--syn-surface-muted); }
+.ae-images__tile img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ae-images__remove { position: absolute; top: var(--syn-space-4); right: var(--syn-space-4); border-radius: var(--syn-radius-full); background: var(--syn-surface-default); }
+.ae-docs__list { display: flex; flex-direction: column; gap: var(--syn-space-8); width: min(100%, 340px); margin: 0; padding: 0; list-style: none; }
+
+/* Bottom bar: Discard / Back on the left, Next / Submit / Save on the right; it stays in view on long steps. */
+.ae-bar {
+  position: sticky; z-index: 3; bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--syn-space-16);
+  padding: var(--syn-space-12) var(--syn-space-24); border-top: 1px solid var(--syn-border-muted);
+  border-radius: 0 0 var(--syn-radius-widget) var(--syn-radius-widget); background: var(--syn-surface-default);
+}
+.ae-bar__main { min-width: 168px; }
+
+/* Overview: a card per step, three columns. */
+.ae-body--overview { max-width: none; }
+.ae-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--syn-space-24); align-items: stretch; }
+.ae-card { min-width: 0; }
+.ae-card__photo { display: block; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--syn-radius-element); background: var(--syn-color-grey-cultured); }
+.ae-card__photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ae-card__photo.has-photo img { object-fit: cover; }
+.ae-card__name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--syn-space-12); }
+.ae-card__title { margin: 0; font: var(--syn-type-titles-title-3); overflow-wrap: anywhere; }
+.ae-card__category, .ae-card__line { margin: 0; color: var(--syn-text-muted); font: var(--syn-type-text-body-xs); text-align: right; }
+.ae-card__line { text-align: left; }
+.ae-card__group { margin: var(--syn-space-4) 0 0; font: var(--syn-type-titles-title-6); }
+.ae-card .is-empty { color: var(--syn-text-muted); }
+.ae-rows { display: flex; flex-direction: column; gap: var(--syn-space-16); margin: 0; font: var(--syn-type-text-body-s); }
+.ae-rows__row { display: flex; align-items: center; justify-content: space-between; gap: var(--syn-space-16); min-height: 24px; }
+.ae-rows__row dt { color: var(--syn-text-muted); }
+.ae-rows__row dd { display: flex; align-items: center; min-width: 0; margin: 0; text-align: right; overflow-wrap: anywhere; }
+.ae-rows__row dd.is-empty { color: var(--syn-text-muted); }
+.ae-count { display: inline-flex; align-items: center; gap: var(--syn-space-6); }
+.ae-thumbs { display: inline-flex; align-items: center; gap: var(--syn-space-4); margin-right: var(--syn-space-4); }
+.ae-thumbs img { width: 24px; height: 24px; border-radius: var(--syn-radius-xs); object-fit: cover; }
+.ae-thumbs__more { color: var(--syn-text-muted); font: var(--syn-type-text-caption-1); }
+.ae-file-value { display: inline-flex; align-items: center; gap: var(--syn-space-6); min-width: 0; }
+.ae-file-value > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Saved. */
+.ae-body--saved { align-items: flex-start; justify-content: center; max-width: 720px; }
+.ae-saved__actions { display: flex; flex-wrap: wrap; gap: var(--syn-space-16); }
+
+/* Narrower than six full names: the tabs keep their names and scroll sideways; the current one is scrolled into view. */
+@media (max-width: 1360px) {
+  .ae-steps__list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; }
+  .ae-steps__tab { padding: 0 var(--syn-space-16); }
+}
+@media (max-width: 1100px) {
+  .ae-grid, .ae-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .ae-grid, .ae-overview, .ae-grid--docs, .ae-bgl .ep-specd__bgl { grid-template-columns: minmax(0, 1fr); }
+  .ae-body { padding: var(--syn-space-24) var(--syn-space-16) var(--syn-space-32); }
+  .ae-bar { padding: var(--syn-space-8) var(--syn-space-16); }
+  .ae-bar__main { min-width: 0; }
+}
