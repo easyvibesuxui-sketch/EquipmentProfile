@@ -291,3 +291,6 @@
 .td-pick__menu.td-status__menu .wk-menu__item[aria-checked='true'] { font: var(--syn-type-text-body-s); }
 /* Classic dropdown: the label at the start, the chevron pushed to the right end of the pill. */
 .td-status > .syn-icon:last-child { margin-left: auto; }
+/* Chips never wrap: the date and time stay on one line when the clear X shows (and in narrow grid cells). */
+.td-due, .td-pick, .td-pick__value { white-space: nowrap; }
+.td-pick { flex-wrap: nowrap; max-width: none; }
