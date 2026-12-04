@@ -256,8 +256,15 @@
   .td-drawer .syn-drawer__header-start { gap: var(--syn-space-8); }
   .td-complete { padding: 0 var(--syn-space-4); }
   .td-complete__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .td-id { white-space: nowrap; }
+  .td-id { flex: none; white-space: nowrap; }
   .td-drawer .syn-drawer__header-actions { gap: 0; }
+  /* The type name gives way first (ellipsis), so it never runs under Share, More and Close. */
+  .td-drawer .syn-drawer__header-start { flex: 1 1 auto; overflow: hidden; }
+  .td-type-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+}
+/* Narrow phones (320px): no room for the type name; the header colour and the icon in the id pill still show the type. */
+@media (max-width: 360px) {
+  .td-type-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
 /* Checklist rows (13018:12956): white, an Eerie Black border on hover; the text edits in place. Could move to Syn's ChecklistItem. */
