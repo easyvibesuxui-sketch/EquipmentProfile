@@ -587,13 +587,14 @@
 .wk-table.is-archived { min-width: 900px; }
 
 /*
- * Ticket types (Figma 17285:54832, 17285:70832, 17285:72036). The colours are not final in Figma, so they live here
- * once: the drawer header takes --wk-type, the chips a light tint of it. Candidates for Syn tokens once agreed.
+ * Ticket types (Figma 17285:54832, 17285:70832, 17285:72036). Chosen by the owner (variant A): teal, plum and indigo,
+ * cool hues that no priority, status or due colour uses. --wk-type fills the drawer header and the create-card icon
+ * (white text on all three passes 4.5:1); --wk-type-tint is the chip. Candidates for Syn tokens once agreed.
  */
-.is-damage { --wk-type: #ffca88; --wk-type-ink: var(--syn-color-black-eerie-black); }
-.is-maintenance { --wk-type: #de7272; --wk-type-ink: var(--syn-color-white-white); }
-.is-inspection { --wk-type: #9391c7; --wk-type-ink: var(--syn-color-white-white); }
-.wk-type { border-color: transparent; background: color-mix(in srgb, var(--wk-type) 55%, var(--syn-color-white-white)); color: var(--syn-color-black-eerie-black); }
+.is-maintenance { --wk-type: #1f7a70; --wk-type-tint: #d2ebe7; --wk-type-ink: var(--syn-color-white-white); }
+.is-damage { --wk-type: #8e3f78; --wk-type-tint: #efdbe9; --wk-type-ink: var(--syn-color-white-white); }
+.is-inspection { --wk-type: #4f55b8; --wk-type-tint: #e0e1f5; --wk-type-ink: var(--syn-color-white-white); }
+.wk-type { border-color: transparent; background: var(--wk-type-tint); color: var(--syn-color-black-eerie-black); }
 .wk-line__note.is-soon { color: var(--syn-color-secondary-amber); }
 
 /* Create ticket (Figma 17285:54832): three type cards. */
