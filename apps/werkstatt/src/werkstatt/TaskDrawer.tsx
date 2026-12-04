@@ -247,15 +247,15 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
   const missing = creating && !t.title.trim();
   const type = ticketType(t.type);
   const statusMenu = (
-    // Figma 3140:10483, now right of the title (17285:55262): the statuses with their dots; Archived archives the ticket.
+    // Figma 3140:10483, now right of the title (17285:55262): the board's statuses with their dots. Archiving is only in
+    // the "..." menu (owner's call), so an archived ticket shows "Archived" here but the menu offers no Archived choice.
     <MenuButton
       label={`Status: ${ro ? 'Archived' : columns.find((c) => c.id === t.column)?.label}. Change`} className={`td-status is-${ro ? 'archived' : t.column}`}
       align="end" check={false} className2="td-pick__menu"
-      choices={[...columns.map((c) => ({ value: c.id, label: c.label, dot: c.color })), ...(creating ? [] : [{ value: 'archived', label: 'Archived', dot: 'var(--syn-color-white-white)' }])]}
+      choices={columns.map((c) => ({ value: c.id, label: c.label, dot: c.color }))}
       value={ro ? 'archived' : t.column}
       onChange={(v) => {
         if (ro) return;
-        if (v === 'archived') { onArchive?.(t); return; }
         const done = columns.find((c) => c.id === v)?.done;
         if (done && !t.done && t.type === 'maintenance' && !creating && onResolve) { onResolve(t, v); return; }
         setDraft({ ...t, column: v, done: done ?? t.done });
