@@ -193,9 +193,9 @@ const conditionChoices: Array<{ value: Condition; label: string; icon: IconName 
 const priorityChoices: Array<{ value: Priority; label: string; icon: IconName; tone: string }> = [...priorities].reverse().map((p) => ({
   ...p, icon: ({ low: 'down', medium: 'medium', high: 'up', blocker: 'critical' } as const)[p.value], tone: `is-${p.value}`,
 }));
-/** Figma 986:14094: Yes, No, Don’t know with radio circles (Don’t know is the cards' "Not relevant"). */
+/** Figma 986:14094: Yes, No and the third choice with radio circles; the owner chose "Not relevant" for it everywhere (menu and cards). */
 const insuranceChoices: Array<{ value: Insurance; label: string }> = [
-  { value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'not-relevant', label: 'Don’t know' },
+  { value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }, { value: 'not-relevant', label: insuranceLabel['not-relevant'] },
 ];
 const personChoices = people.map((p) => ({ value: p.initials, label: p.name }));
 
