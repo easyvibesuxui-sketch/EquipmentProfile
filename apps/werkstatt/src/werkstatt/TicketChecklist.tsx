@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Button, Checklist, ChecklistItem, ProgressBar, Tag } from '@syn/design-system';
+import { Button, Checklist, ChecklistItem, IconButton, ProgressBar, Tag } from '@syn/design-system';
 import { ActionMenu } from '@sam/shared';
 
 export interface CheckItem {
@@ -10,14 +10,24 @@ export interface CheckItem {
   people?: Array<[string, string]>;
 }
 
+/** "Due Date 01.01.2048", or a relative due such as "End of Week" (Figma 18043:64618) with its date after it. */
+function dueLabel(due?: string) {
+  if (!due) return 'Due Date';
+  const m = due.match(/^(\D*?)\s*(\d[\d.]*)?$/);
+  const word = m?.[1] || (m?.[2] ? 'Due Date' : due);
+  return m?.[1] ? <span className="td-check__due">{word}{m[2] && <span className="td-check__date">{m[2]}</span>}</span> : <>{word}{m?.[2] && <span className="td-check__date">{m[2]}</span>}</>;
+}
+
 /**
  * The ticket's checklist (Figma 13018:12956 states, 13018:12992 menu): white rows that take an Eerie Black border on
  * hover; a click on the text edits it in place (Enter or leaving keeps it, Escape drops it, an empty one goes away);
  * "..." duplicates or deletes; Add New starts an empty row in edit. The checkbox ticks it.
+ * A named checklist (Figma 18043:64603, several per ticket) has its title and a red + that adds a row instead of
+ * Add New; `startEditing` opens a new checklist with its first row in edit.
  */
-export function TicketChecklist({ initial, title }: { initial: CheckItem[]; title?: string }) {
-  const [items, setItems] = useState(initial);
-  const [editing, setEditing] = useState<string | null>(null);
+export function TicketChecklist({ initial, title, startEditing }: { initial: CheckItem[]; title?: string; startEditing?: boolean }) {
+  const [items, setItems] = useState(() => (startEditing ? [...initial, { id: 'c-first', text: '', done: false }] : initial));
+  const [editing, setEditing] = useState<string | null>(startEditing ? 'c-first' : null);
   const [text, setText] = useState('');
   const root = useRef<HTMLDivElement>(null);
   const done = items.filter((i) => i.done).length;
@@ -72,10 +82,15 @@ export function TicketChecklist({ initial, title }: { initial: CheckItem[]; titl
         if (editing && li && !li.contains(e.relatedTarget as Node)) commit();
       }}
     >
-      {title && <h4 className="td-check__title">{title}</h4>}
+      {title && (
+        <div className="td-check__head">
+          <h4 className="td-check__title">{title}</h4>
+          <IconButton icon="plus-in-circle" label={`Add an item to ${title}`} className="td-add" onClick={add} />
+        </div>
+      )}
       {items.length > 0 && <ProgressBar label={`${done}/${items.length}`} value={(done / items.length) * 100} title="Checklist progress" />}
       {items.length === 0 ? (
-        <p className="td-check__empty">No List added</p>
+        !title && <p className="td-check__empty">No List added</p>
       ) : (
         <Checklist className="td-check__list">
           {items.map((item) => (
@@ -94,7 +109,7 @@ export function TicketChecklist({ initial, title }: { initial: CheckItem[]; titl
                   { id: 'delete', label: 'Delete', icon: 'trash-bin', onSelect: () => setItems((list) => list.filter((i) => i.id !== item.id)) },
                 ]} />}
                 assignee={<Tag variant="soft" muted icon="person">Assignee</Tag>}
-                due={<Tag variant="soft" muted={!item.due} icon="calendar">Due Date{item.due && <span className="td-check__date">{item.due}</span>}</Tag>}
+                due={<Tag variant="soft" muted={!item.due} icon="calendar">{dueLabel(item.due)}</Tag>}
                 extra={item.people?.length ? item.people.map(([n, c], k) => <Tag key={`${n}-${k}`} color={c} shape="rounded">{n}</Tag>) : undefined}
               >
                 {item.text}
@@ -102,7 +117,7 @@ export function TicketChecklist({ initial, title }: { initial: CheckItem[]; titl
           ))}
         </Checklist>
       )}
-      <div className="td-check__add"><Button variant="secondary" size="sm" iconStart="plus" className="td-add-new" onClick={add}>Add New</Button></div>
+      {!title && <div className="td-check__add"><Button variant="secondary" size="sm" iconStart="plus" className="td-add-new" onClick={add}>Add New</Button></div>}
     </div>
   );
 }

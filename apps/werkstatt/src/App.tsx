@@ -2,25 +2,29 @@ import { useEffect, useState } from 'react';
 import { AppShell, appLinks } from '@sam/shared';
 import { WerkstattPage } from './werkstatt/WerkstattPage';
 
-/** `#empty` shows the "No Board Yet" state (Figma 1459:10561); replace with a real check once the API exists. */
-function useEmptyDemo() {
-  const read = () => window.location.hash === '#empty';
-  const [empty, setEmpty] = useState(read);
+/**
+ * `#empty` shows the "No Board Yet" state (Figma 1459:10561), `#denied` opens a board without access (14555:21401);
+ * replace with real checks once the API exists.
+ */
+function useHash() {
+  const read = () => window.location.hash;
+  const [hash, setHash] = useState(read);
   useEffect(() => {
-    const on = () => setEmpty(read());
+    const on = () => setHash(read());
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return empty;
+  return hash;
 }
 
-/** `empty` overrides the hash check (the preview build routes on its own hashes). */
-export function App({ empty: emptyProp }: { empty?: boolean } = {}) {
-  const emptyHash = useEmptyDemo();
-  const empty = emptyProp ?? emptyHash;
+/** `empty` and `denied` override the hash checks (the preview build routes on its own hashes). */
+export function App({ empty: emptyProp, denied: deniedProp }: { empty?: boolean; denied?: boolean } = {}) {
+  const hash = useHash();
+  const empty = emptyProp ?? hash === '#empty';
+  const denied = deniedProp ?? hash === '#denied';
   return (
     <AppShell module="Werkstatt" current="werkstatt" links={appLinks}>
-      <WerkstattPage key={String(empty)} startEmpty={empty} />
+      <WerkstattPage key={`${empty}-${denied}`} startEmpty={empty} startDenied={denied} />
     </AppShell>
   );
 }

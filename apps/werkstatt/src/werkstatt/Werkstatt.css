@@ -613,14 +613,42 @@
 .wk-create-type__text { color: var(--syn-text-muted); font: var(--syn-type-text-body-xs-2); }
 @media (max-width: 640px) { .wk-create-types { grid-template-columns: 1fr; } }
 
-/* Resolve Maintenance (Figma 17285:69082). */
-.wk-resolve-dialog__field { margin-top: var(--syn-space-8); }
-.wk-resolve-dialog .syn-dialog__actions { flex-direction: column; align-items: stretch; }
 .wk-create-dialog { width: min(720px, calc(100vw - 32px)); max-width: none; }
-.wk-resolve-dialog .syn-dialog__actions { flex-direction: column; align-items: center; }
-.wk-resolve-dialog .syn-dialog__actions > .syn-button { flex: none; width: 100%; max-width: 360px; }
+
+/* "Mark as completed" (Figma 17968:17381 / 29319 / 28140): left-aligned body on Smoke, the pink warning, the white
+   interval card and the info line; the actions on white. Maintenance stacks its two full-width buttons. */
+.wk-complete-dialog .syn-dialog__panel { gap: 0; }
+.wk-complete-dialog .syn-dialog__header { background: var(--syn-color-white-white); }
+.wk-complete-dialog .syn-dialog__body { align-items: stretch; gap: var(--syn-space-16); padding: var(--syn-space-16) var(--syn-space-20); text-align: left; }
+.wk-complete-dialog .syn-dialog__actions { border-top: 1px solid var(--syn-color-grey-cultured); background: var(--syn-color-white-white); }
+.wk-complete-dialog.is-maintenance .syn-dialog__actions { flex-direction: column; align-items: stretch; }
+.wk-complete-dialog.is-maintenance .syn-dialog__actions > .syn-button { flex: none; width: 100%; }
+.wk-complete-dialog:not(.is-maintenance) .syn-dialog__actions { justify-content: space-between; }
+.wk-complete-dialog:not(.is-maintenance) .syn-dialog__actions > .syn-button { flex: 0 1 190px; }
+.wk-complete-warning {
+  display: flex; flex-direction: column; gap: var(--syn-space-8); padding: var(--syn-space-12);
+  border-radius: var(--syn-radius-element); background: color-mix(in srgb, var(--syn-color-error-vermilion) 10%, var(--syn-color-white-white));
+}
+.wk-complete-warning__title { display: flex; align-items: center; gap: var(--syn-space-8); margin: 0; color: var(--syn-text-primary); font: var(--syn-type-text-body-s); }
+.wk-complete-warning__title .syn-icon { flex: none; color: var(--syn-color-error-vermilion); }
+.wk-complete-warning__text { margin: 0; color: var(--syn-text-primary); font: var(--syn-type-text-caption-2); }
+.wk-complete-interval__label { font: var(--syn-type-titles-title-6); }
+.wk-complete-interval { display: flex; flex-direction: column; gap: var(--syn-space-8); padding: var(--syn-space-12); border-radius: var(--syn-radius-element); background: var(--syn-color-white-white); }
+.wk-complete-info { display: flex; align-items: flex-start; gap: var(--syn-space-8); margin: 0; color: var(--syn-text-primary); font: var(--syn-type-text-body-s-2); }
+.wk-complete-info .syn-icon { flex: none; margin-top: 2px; }
 /* Phone: the type cards become rows (icon left, name and line right). */
 @media (max-width: 640px) {
   .wk-create-type { display: grid; grid-template-columns: 40px 1fr; column-gap: var(--syn-space-12); row-gap: var(--syn-space-4); padding: var(--syn-space-12); }
   .wk-create-type__icon { grid-row: span 2; }
 }
+
+/* Access denied (Figma 14555:21401): the empty toolbar strip, then the pink road signs and the message centred. */
+.wk-denied { --wk-denied-fill: color-mix(in srgb, var(--syn-color-error-vermilion) 12%, var(--syn-color-white-white)); display: flex; flex-direction: column; }
+.wk-denied__toolbar { min-height: 48px; }
+.wk-denied__body { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--syn-space-12); min-height: 420px; padding: var(--syn-space-32) var(--syn-space-16); text-align: center; }
+.wk-denied__art { margin-bottom: var(--syn-space-12); color: color-mix(in srgb, var(--syn-color-error-vermilion) 45%, var(--syn-color-white-white)); }
+.wk-denied__title { margin: 0; font: var(--syn-type-titles-title-5); }
+.wk-denied__text { margin: 0; color: var(--syn-text-muted); font: var(--syn-type-text-caption-2); }
+/* Phone: the long "Only resolve this…" label wraps inside its button. */
+.wk-complete-dialog .syn-dialog__actions > .syn-button { height: auto; min-height: 48px; white-space: normal; text-align: center; }
+@media (max-width: 640px) { .wk-complete-dialog .syn-dialog__actions { padding: var(--syn-space-16); } }

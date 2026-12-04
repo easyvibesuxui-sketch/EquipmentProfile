@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  Button, Card, ColorDot, Comment, CommentEditor, CommentReply, Drawer, DrawerRow, EmptyState,
+  Button, Card, ColorDot, Drawer, DrawerRow, EmptyState,
   FileItem, Grid, GridItem, Icon, IconButton, Property, Section, Segmented, Select, Table, Tag, TextField,
   Thumbnail, Value, type IconName,
 } from '@syn/design-system';
 import { ActionMenu, ChoiceSwitch, DateField, FormSection, UploadField, isoOf } from '@sam/shared';
 import {
-  inspectionKinds, people, personName, ticketType, type Board, type Column, type InspectionResult, type Task,
+  hasWorkHours, inspectionKinds, people, personName, ticketType, workRows, type Board, type Column, type InspectionResult,
+  type Task, type WorkHour,
 } from '../data/werkstatt';
 import { MenuButton } from './MenuButton';
 import { TicketProps, TicketTitle } from './TicketFields';
-import { TicketChecklist } from './TicketChecklist';
+import { TicketChecklist, type CheckItem } from './TicketChecklist';
+import { TicketActivityLog, TicketComments } from './TicketActivity';
 import photo1 from '../assets/werkstatt/damage-1.jpg';
 import photo2 from '../assets/werkstatt/damage-2.jpg';
 import photo3 from '../assets/werkstatt/damage-3.jpg';
@@ -33,6 +35,24 @@ const resources = [
   { date: '02.01.2016', name: 'Cable', amount: 15, unit: 'Meter', price: 25, file: true },
   { date: '03.01.2016', name: 'Duct', amount: 10, unit: 'Meter', price: 30, file: true },
   { date: '04.01.2016', name: 'Connector', amount: 8, unit: 'Unit', price: 50, file: true },
+];
+
+const longCheck = 'This procedure outlines the necessary steps to inspect electrical wiring, ensuring safety and compliance with regulations. It serves as a reference to prevent oversights and guarantee thoroughness in the inspection process.';
+const roofCheck = 'Conducting a roofing material assessment involves evaluating the condition and suitability of various materials. It is essential for making informed decisions on repairs or replacements, maintaining safety and functionality.';
+/** Figma 18043:64603 / 64618 / 64633: the ticket's named checklists. */
+const demoChecklists: Array<{ id: string; title: string; items: CheckItem[]; fresh?: boolean }> = [
+  { id: 'cl1', title: 'Hydraulic pipe problem', items: [
+    { id: 'h1', text: 'Check the hydraulic hoses for leaks and cracks.', done: false, due: '01.01.2048' },
+    { id: 'h2', text: 'A checklist is an organized list of tasks, steps, or items you need to do, verify, or remember. It acts as an easy-to-read guide to make sure you complete a job perfectly and do not forget any important', done: false },
+  ] },
+  { id: 'cl2', title: 'Electrical wiring inspection', items: [
+    { id: 'e1', text: longCheck, done: false, due: 'End of Week' },
+    { id: 'e2', text: longCheck, done: true, due: 'End of Week' },
+  ] },
+  { id: 'cl3', title: 'Roofing material assessment', items: [
+    { id: 'r1', text: roofCheck, done: false, due: 'Next Month' },
+    { id: 'r2', text: roofCheck, done: false, due: 'Next Month 01.01.2048', people: crew },
+  ] },
 ];
 
 function Photos({ side }: { side: string }) {
@@ -88,32 +108,35 @@ function EquipmentCard({ task }: { task: Task }) {
   );
 }
 
-interface Hours { id: number; user: string; hours: number }
-
-/** Figma "Working Hours" (17028:16890): who spent how long, a row to add more, and the total. */
-function WorkingHours({ initial }: { initial: number }) {
-  const [rows, setRows] = useState<Hours[]>([{ id: 1, user: 'M.M', hours: initial }, { id: 2, user: 'A.S', hours: 4 }]);
-  const [adding, setAdding] = useState(true);
+/**
+ * Figma "Working Hours" (17028:16890, empty 18043:64648): a line on what it is for with the add button, who spent how
+ * long, the row to add more, and the total. The rows are the ticket's own (`workHours`), so Update keeps them and
+ * "Mark as completed" knows whether any were added.
+ */
+function WorkingHours({ rows, onChange, readOnly }: { rows: WorkHour[]; onChange: (rows: WorkHour[]) => void; readOnly?: boolean }) {
+  const [adding, setAdding] = useState(false);
   const [user, setUser] = useState('M.M');
   const [hours, setHours] = useState('8');
   const total = rows.reduce((s, r) => s + r.hours, 0);
   const save = () => {
     const h = Number(hours.replace(',', '.'));
     if (!user || !Number.isFinite(h) || h <= 0) return;
-    setRows((r) => [...r, { id: Date.now(), user, hours: h }]);
+    onChange([...rows, { id: Date.now(), user, hours: h }]);
     setHours('8'); setAdding(false);
   };
   return (
-    <Section
-      title="Working Hours" collapsible className="td-hours"
-      actions={<IconButton icon="plus-in-circle" label="Add working hours" className="td-add" onClick={() => setAdding(true)} />}
-    >
+    <Section title="Working Hours" collapsible className="td-hours">
+      <div className="td-hours__intro">
+        <p className="td-hours__text">Who worked on this ticket and how many hours.</p>
+        {!readOnly && <IconButton icon="plus-in-circle" label="Add working hours" className="td-add td-hours__add" onClick={() => setAdding(true)} />}
+      </div>
+      {rows.length === 0 && !adding ? <p className="td-nothing td-hours__empty">Nothing yet</p> : (
       <ul className="td-hours__list">
         {rows.map((r) => (
           <li key={r.id} className="td-hours__row">
             <Property label="User">{personName(r.user)}</Property>
             <Property label="Spend Hours">{r.hours} H</Property>
-            <ActionMenu label={`${personName(r.user)}, ${r.hours} hours: actions`} compact actions={[{ id: 'delete', label: 'Delete', icon: 'trash-bin', onSelect: () => setRows((x) => x.filter((y) => y.id !== r.id)) }]} />
+            {!readOnly && <ActionMenu label={`${personName(r.user)}, ${r.hours} hours: actions`} compact actions={[{ id: 'delete', label: 'Delete', icon: 'trash-bin', onSelect: () => onChange(rows.filter((y) => y.id !== r.id)) }]} />}
           </li>
         ))}
         {adding && (
@@ -131,6 +154,7 @@ function WorkingHours({ initial }: { initial: number }) {
           </li>
         )}
       </ul>
+      )}
       <p className="td-total">Total Working hours <strong>{total}</strong> Hours</p>
     </Section>
   );
@@ -220,7 +244,7 @@ function MovePanel({ task, boards, onMove, onClose }: {
 
 export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, onSave, onRestore, boards = [], onArchive, onDuplicate, onMove, onDelete, onResolve }: {
   boards?: Board[];
-  /** Maintenance only: marking it done (or moving it to a done column) asks first (Figma 17285:69082). */
+  /** Marking it done (or moving it to a done column) asks first for maintenance and without working hours (17968:17381). */
   onResolve?: (t: Task, column?: string) => void;
   onArchive?: (t: Task) => void;
   onDuplicate?: (t: Task) => void;
@@ -236,16 +260,19 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
 }) {
   const [draft, setDraft] = useState<Task | null>(task);
   const [view, setView] = useState('comments');
-  const [comment, setComment] = useState('');
   const [tried, setTried] = useState(false);
   const [moving, setMoving] = useState(false);
+  const [checklists, setChecklists] = useState(demoChecklists);
   useEffect(() => { if (task) { setDraft(task); setTried(false); setMoving(false); } }, [task]);
+  useEffect(() => { setChecklists(demoChecklists); }, [task?.id]);
   const t = draft ?? task;
   if (!t) return <Drawer open={false} onClose={onClose} label="Ticket" />;
   const creating = mode === 'create';
   const ro = mode === 'archived';
   const missing = creating && !t.title.trim();
   const type = ticketType(t.type);
+  // Completing asks first (Figma "Mark as completed") for maintenance and for a ticket without working hours.
+  const asks = !t.done && !creating && !!onResolve && (t.type === 'maintenance' || !hasWorkHours(t));
   const statusMenu = (
     // Figma 3140:10483, now right of the title (17285:55262): the board's statuses with their dots. Archiving is only in
     // the "..." menu (owner's call), so an archived ticket shows "Archived" here but the menu offers no Archived choice.
@@ -257,7 +284,7 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
       onChange={(v) => {
         if (ro) return;
         const done = columns.find((c) => c.id === v)?.done;
-        if (done && !t.done && t.type === 'maintenance' && !creating && onResolve) { onResolve(t, v); return; }
+        if (done && asks) { onResolve?.(t, v); return; }
         setDraft({ ...t, column: v, done: done ?? t.done });
       }}
     >
@@ -276,7 +303,7 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
       headerStart={<>
         {/* Figma 17285:55245 / 17156:71368 / 17285:56542: Mark complete, the type name and the ticket id with the type icon, on the type colour. */}
         <CompleteToggle done={t.done} disabled={ro} onToggle={() => {
-          if (!t.done && t.type === 'maintenance' && !creating && onResolve) onResolve(t);
+          if (asks) onResolve?.(t);
           else setDraft({ ...t, done: !t.done });
         }} />
         <span className="td-type-name">{type.label}</span>
@@ -403,18 +430,17 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
       </Section>
       )}
 
-      <Section title="Checklist" collapsible actions={<IconButton icon="plus-in-circle" label="Add checklist" className="td-add" />}>
-        <Card title="Roofing material assessment" actions={<More label="Checklist actions" />} className="td-checklist">
-          <TicketChecklist initial={[
-            { id: 'c1', text: 'A checklist is an organized list of tasks, steps, or items you need to do, verify, or remember. It acts as an easy-to-read guide to make sure you complete a job perfectly and do not forget any important', done: false },
-            { id: 'c2', text: 'Conducting a roofing material assessment involves evaluating the condition and suitability of various materials. It is essential for making informed decisions on repairs or replacements, maintaining safety and functionality.', done: true, due: '01.01.2048' },
-            { id: 'c3', text: 'Conducting a roofing material assessment involves evaluating the condition and suitability of various materials.', done: false, due: '01.01.2048', people: crew },
-          ]} />
-        </Card>
+      {/* Figma 18043:64595: several named checklists, each with its progress and a + that adds a row. */}
+      <Section title="Checklist" collapsible actions={ro ? undefined : <IconButton icon="plus-in-circle" label="Add checklist" className="td-add" onClick={() => setChecklists((l) => [...l, { id: `cl-${Date.now()}`, title: `Checklist ${l.length + 1}`, items: [], fresh: true }])} />}>
+        <div className="td-checklists">
+          {checklists.map((c) => (
+            <div key={c.id} className="td-checklist"><TicketChecklist title={c.title} initial={c.items} startEditing={c.fresh} /></div>
+          ))}
+        </div>
       </Section>
 
-      {/* Working Hours: Maintenance and Technical inspection (Damage counts its cost in Resources). */}
-      {!ro && t.type !== 'damage' && <WorkingHours initial={t.hours ?? 8} />}
+      {/* Working Hours: every type (the damage ticket 18043:64648 has them too). */}
+      <WorkingHours rows={workRows(t)} readOnly={ro} onChange={(rows) => setDraft({ ...t, workHours: rows, hours: rows.reduce((n, r) => n + r.hours, 0) || undefined })} />
 
       {t.type !== 'inspection' && (
       <Section title="Resources" collapsible>
@@ -444,36 +470,7 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
       {t.type !== 'inspection' && (
       <div className="td-activity">
         <Segmented label="Show" value={view} onChange={setView} options={[{ value: 'comments', label: 'Comments' }, { value: 'activity', label: 'Activity' }]} />
-        {view === 'comments' ? (
-          <div className="td-comments">
-            <Comment
-              author={personName('M.M')} date="11.01.2025" time="12:23"
-              actions={<IconButton icon="attach" label="Attach a file" variant="outline" />}
-              editor={<CommentEditor label="Write a comment" value={comment} onChange={(e) => setComment(e.target.value)} onDiscard={() => setComment('')} onSave={() => setComment('')} autoFocus={false} />}
-            />
-            <Comment
-              author={personName('M.M')} date="11.01.2025" time="12:23" actions={<More label="Comment actions" />}
-              footer={<><Tag color="var(--syn-color-secondary-amber)">PDF</Tag><Button size="xs" shape="pill" className="td-reply">Reply</Button></>}
-            >
-              “The only way to solve the problem is to code for the hardware directly—just make sure that it's clearly commented”
-            </Comment>
-            <Comment
-              author="Anna Schmidt" date="12.01.2025" time="09:45" actions={<More label="Comment actions" />}
-              footer={<Button size="xs" shape="pill" className="td-reply">Reply</Button>}
-              replies={<CommentReply end={<Tag variant="soft" onClick={none}>12 Replies</Tag>}>The only way to solve the problem is to …</CommentReply>}
-            >
-              “Iterating through the data structure helps in optimizing the retrieval process—efficiency is key”
-            </Comment>
-            <Comment
-              author="Lukas Müller" date="13.01.2025" time="14:15"
-              footer={<><Tag color="var(--syn-color-secondary-amber)">PDF</Tag><Button size="xs" shape="pill" className="td-reply">Reply</Button></>}
-            >
-              “User feedback is crucial for the next version—listening to the audience shapes our direction”
-            </Comment>
-          </div>
-        ) : (
-          <EmptyState icon="history">No activity yet</EmptyState>
-        )}
+        {view === 'comments' ? <TicketComments /> : <TicketActivityLog />}
       </div>
       )}
         </>

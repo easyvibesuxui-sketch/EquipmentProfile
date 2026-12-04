@@ -5,7 +5,7 @@ import {
 import { notifications, type MenuAction } from '@sam/shared';
 import {
   boards as allBoards, incomingTask, initialArchive, initialTasks, personName, priorities,
-  blankTask, ticketTypes, type ArchivedItem, type Board, type Task, type TicketType,
+  blankTask, hasWorkHours, ticketTypes, type ArchivedItem, type Board, type Task, type TicketType,
 } from '../data/werkstatt';
 import { TaskCard } from './TaskCard';
 import { ArchivePanel } from './ArchivePanel';
@@ -13,7 +13,8 @@ import { activeFilters, FiltersDialog, noFilters, type BoardFilters } from './Fi
 import { MenuButton } from './MenuButton';
 import { ListView } from './ListView';
 import { TaskDrawer } from './TaskDrawer';
-import { CreateTicketDialog, ResolveMaintenanceDialog } from './TicketTypeDialogs';
+import { CreateTicketDialog, MarkCompletedDialog } from './TicketTypeDialogs';
+import { AccessDenied } from './AccessDenied';
 import './Werkstatt.css';
 
 /** Figma "Sort by" (963:11801): Creation date or Due date; until one is chosen the cards keep their manual order. */
@@ -60,11 +61,12 @@ function dropIndex(list: HTMLElement, y: number) {
  * The Werkstatt (workshop) board, Figma "Equipment Database" (946:13850), "Werkstatt full" (8757:17722, six
  * columns) and "WK" (17013:52604). Header: the board name with its switcher, Add Task and the Archived panel.
  * Toolbar: Filters, Search, Priority and Sort by. Columns hold the ticket cards; cards drag between and within
- * columns (or Alt + Left/Right). Board / List switches the view. `#empty` shows "No Board Yet" (1459:10561).
+ * columns (or Alt + Left/Right). Board / List switches the view. `#empty` shows "No Board Yet" (1459:10561); a board
+ * the user may not open (Hamburg in the mock, `#denied`) shows "Access denied" (14555:21401).
  */
-export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
+export function WerkstattPage({ startEmpty, startDenied }: { startEmpty?: boolean; startDenied?: boolean }) {
   const [boards, setBoards] = useState<Board[]>(startEmpty ? [] : allBoards);
-  const [boardId, setBoardId] = useState(allBoards[0].id);
+  const [boardId, setBoardId] = useState((startDenied ? allBoards.find((b) => b.denied) : undefined)?.id ?? allBoards[0].id);
   const board = boards.find((b) => b.id === boardId) ?? boards[0];
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [archive, setArchive] = useState<ArchivedItem[]>(initialArchive);
@@ -74,7 +76,7 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
   const [typeFilter, setTypeFilter] = useState('');
   // Add Task first asks for the ticket type (Figma 17285:54832); the column it was asked from waits here.
   const [creatingIn, setCreatingIn] = useState<string | undefined | null>(null);
-  // A maintenance ticket being marked done waits for the Resolve dialog (Figma 17285:69082).
+  // A ticket being marked done that needs a decision waits for "Mark as completed" (Figma 17968:17381).
   const [resolving, setResolving] = useState<{ task: Task; column?: string } | null>(null);
   const [sort, setSort] = useState<Sort>('manual');
   const [filters, setFilters] = useState<BoardFilters>(noFilters);
@@ -94,7 +96,7 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
 
   // A colleague adds a ticket a moment after the board opens: it lands in Initial and the toast tells who.
   useEffect(() => {
-    if (!board) return undefined;
+    if (!board || board.denied) return undefined;
     const t = window.setTimeout(() => {
       setTasks((list) => (list.some((x) => x.id === incomingTask.id) ? list : [incomingTask, ...list]));
       setToast({ title: incomingTask.title, by: incomingTask.createdBy, at: incomingTask.createdAt, ticket: incomingTask.ticket });
@@ -119,14 +121,15 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
 
   const update = (id: string, patch: Partial<Task>) => setTasks((list) => list.map((t) => (t.id === id ? { ...t, ...patch } : t)));
   const columnOf = (id: string) => board?.columns.find((c) => c.id === id);
-  const needsResolve = (t: Task) => t.type === 'maintenance' && !t.done;
-  /** Ticking a ticket done; a maintenance ticket asks first whether to schedule the next one. */
+  /** Completing asks first for maintenance (the next one) and for a ticket without working hours. */
+  const needsResolve = (t: Task) => !t.done && (t.type === 'maintenance' || !hasWorkHours(t));
+  /** Ticking a ticket done; see `needsResolve`. */
   const toggleDone = (t: Task) => (needsResolve(t) ? setResolving({ task: t }) : update(t.id, { done: !t.done }));
   const resolve = (createNext: boolean, interval: number) => {
     if (!resolving || !board) return;
     const { task, column } = resolving;
     const doneColumn = column ?? task.column;
-    const next: Task | null = createNext ? {
+    const next: Task | null = createNext && task.type === 'maintenance' ? {
       ...blankTask(`t-${Date.now()}`, `DR-${12458 + tasks.length + archive.length}`, board.columns[0].id, 'maintenance'),
       title: task.title, equipment: task.equipment, location: task.location, assignee: task.assignee,
       board: task.board ?? board.id, intervalHours: interval, hoursLeft: interval,
@@ -136,7 +139,7 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
       return next ? [next, ...rest] : rest;
     });
     if (next) setToast({ title: next.title, by: next.createdBy, at: next.createdAt, ticket: next.ticket });
-    setAnnounce(createNext ? `${task.title} resolved, the next one is due in ${interval} h` : `${task.title} resolved`);
+    setAnnounce(next ? `${task.title} resolved, the next one is due in ${interval} h` : `${task.title} completed`);
     setResolving(null);
   };
 
@@ -272,7 +275,7 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
             <Icon name="werkstatt" size={16} /><Icon name="down" size={14} />
           </MenuButton>
         </div>
-        <div className="wk-head__actions">
+        {!board.denied && <div className="wk-head__actions">
           <Button size="xs" iconStart="plus-in-circle" className="wk-head__add" onClick={() => addTask()}>Add Task</Button>
           <div className="wk-archive-anchor">
             <button
@@ -289,9 +292,10 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
               />
             )}
           </div>
-        </div>
+        </div>}
       </div>
 
+      {board.denied ? <AccessDenied board={board.name} /> : <>
       <div className="wk-board-frame">
         <div className="wk-toolbar">
           <div className="wk-toolbar__filters">
@@ -376,6 +380,7 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
           ]}
         />
       </div>
+      </>}
 
       {toast && (
         <div className="wk-toast">
@@ -400,7 +405,22 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
         onClose={() => setFiltersOpen(false)}
       />
       <CreateTicketDialog open={creatingIn !== null} onClose={() => setCreatingIn(null)} onPick={createOfType} />
-      <ResolveMaintenanceDialog task={resolving?.task ?? null} onClose={() => setResolving(null)} onResolve={resolve} />
+      <MarkCompletedDialog
+        task={resolving?.task ?? null} hasHours={!!resolving && hasWorkHours(resolving.task)}
+        onClose={() => setResolving(null)} onResolve={resolve}
+        onAddHours={() => {
+          // Back to the ticket, its Working Hours in view with the add row open.
+          if (!resolving) return;
+          const id = resolving.task.id;
+          setResolving(null);
+          if (openId !== id || drawerMode !== 'edit') setOpenId(id);
+          window.setTimeout(() => {
+            const hours = document.querySelector<HTMLElement>('.td-drawer .td-hours');
+            hours?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            hours?.querySelector<HTMLButtonElement>('.td-hours__add')?.click();
+          }, 350);
+        }}
+      />
       <TaskDrawer
         onResolve={(t, column) => setResolving({ task: t, column })}
         task={openTask} columns={board.columns} mode={drawerMode}

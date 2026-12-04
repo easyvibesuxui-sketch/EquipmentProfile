@@ -60,7 +60,10 @@ export interface Task {
   tookDays?: number;
   location?: { name: string; city: string; kind: 'project' | 'warehouse' };
   insurance?: Insurance;
+  /** Total working hours (the card's clock chip); the sum of `workHours`. */
   hours?: number;
+  /** The Working Hours lines; a ticket with none asks before it is marked completed (Figma 17968:17381). */
+  workHours?: WorkHour[];
   priority?: Priority;
   condition?: Condition;
   /** Tag names (see `tagCatalog` for their colours); the card shows one bookmark per tag. */
@@ -85,7 +88,11 @@ export interface Task {
   inspection?: InspectionResult;
 }
 
-export interface Board { id: string; name: string; columns: Column[] }
+/** `denied`: the user may not open this board (Figma "Access denied", 14555:21401). */
+export interface Board { id: string; name: string; columns: Column[]; denied?: boolean }
+
+/** One line of a ticket's Working Hours (Figma 17028:16890): who spent how long. */
+export interface WorkHour { id: number; user: string; hours: number }
 
 export const priorities: Array<{ value: Priority; label: string }> = [
   { value: 'blocker', label: 'Blocker' },
@@ -131,7 +138,12 @@ const columns: Column[] = [
 export const boards: Board[] = [
   { id: 'bremen', name: 'Bremen Board', columns },
   { id: 'berlin', name: 'Berlin Board', columns },
+  { id: 'hamburg', name: 'Hamburg Board', columns, denied: true },
 ];
+
+/** The ticket's Working Hours lines: its own, or one line of its total for the mock tickets that only carry `hours`. */
+export const workRows = (t: Task): WorkHour[] => t.workHours ?? (t.hours ? [{ id: 1, user: t.assignee ?? 'M.M', hours: t.hours }] : []);
+export const hasWorkHours = (t: Task) => workRows(t).some((r) => r.hours > 0);
 
 /** A date `days` from today at 16:45, so the due labels (Tomorrow, Due Today, Overdue …) stay live. */
 const at = (days: number, h = 16, m = 45) => {

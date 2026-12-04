@@ -44,8 +44,20 @@
 .td-attachments { background: var(--syn-surface-subtle); }
 .td-rating { display: inline-flex; align-items: center; gap: var(--syn-space-4); }
 .td-rating .syn-icon { color: var(--syn-color-secondary-amber); }
-.td-checklist { border: 1px solid var(--syn-border-default); box-shadow: none; }
-.td-checklist .syn-card__header { min-height: 40px; margin: 0 calc(var(--syn-space-12) * -1); padding: 0 var(--syn-space-12) var(--syn-space-12); border-bottom: 1px solid var(--syn-border-default); }
+/* Checklists (Figma 18043:64595): one white card per named checklist, its title and red + over a hairline. */
+.td-checklists { display: flex; flex-direction: column; gap: var(--syn-space-12); }
+.td-checklist { padding: var(--syn-space-8); border: 1px solid var(--syn-border-default); border-radius: var(--syn-radius-element); background: var(--syn-surface-subtle); }
+.td-check__head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--syn-space-12);
+  min-height: 40px; margin: calc(var(--syn-space-8) * -1) calc(var(--syn-space-8) * -1) 0; padding: var(--syn-space-4) var(--syn-space-8);
+  border-bottom: 1px solid var(--syn-border-default); border-radius: var(--syn-radius-element) var(--syn-radius-element) 0 0; background: var(--syn-color-white-white);
+}
+.td-check__due { color: var(--syn-text-primary); }
+
+/* Working Hours (18043:64648): the line on what it is for with the red +, "Nothing yet" when empty. */
+.td-hours__intro { display: flex; align-items: center; justify-content: space-between; gap: var(--syn-space-12); margin-bottom: var(--syn-space-8); }
+.td-hours__text { margin: 0; color: var(--syn-text-muted); font: var(--syn-type-text-body-s-2); }
+.td-hours__empty { padding: var(--syn-space-8) 0 var(--syn-space-12); }
 
 /* Working Hours: rows on white, the add row with User and Spend Hours, Save (Amber) and Discard. */
 .td-hours__list { display: flex; flex-direction: column; gap: var(--syn-space-8); margin: 0; padding: 0; list-style: none; }
@@ -314,4 +326,77 @@
   /* "Due date (Working Hours)": the hint drops under "Due date" as one piece instead of splitting into a column. */
   .td-nowrap-label .syn-property__label { flex-wrap: wrap; column-gap: var(--syn-space-4); white-space: nowrap; }
   .td-nowrap-label .syn-property__label .wk-muted { white-space: nowrap; }
+}
+
+/* Comments (3176:12057): "See more" under the list; a reply's editor sits on the thread line. */
+.td-see-more { align-self: flex-start; margin-left: var(--syn-space-32); }
+.td-reply-editor .syn-comment-reply__content { flex: 1; min-width: 0; }
+
+/* Activity (3176:12059): one entry per change, a hairline between them. Marks: blue + added, black pencil edited,
+   red − deleted. Old values muted, an arrow, new values in red. */
+.td-act { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.td-act__entry { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: var(--syn-space-12); padding: var(--syn-space-16) 0; border-bottom: 1px solid var(--syn-border-default); }
+.td-act__mark {
+  display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%;
+  border: 2px solid var(--syn-color-white-white); outline: 1px solid var(--syn-border-default);
+  background: var(--syn-color-black-eerie-black); color: var(--syn-color-white-white);
+}
+.td-act__entry.is-add .td-act__mark { background: var(--syn-status-info); }
+.td-act__entry.is-delete .td-act__mark { background: var(--syn-color-error-vermilion); }
+.td-act__main { display: flex; flex-direction: column; gap: var(--syn-space-4); min-width: 0; }
+.td-act__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--syn-space-12); margin: 0; font: var(--syn-type-titles-title-5); }
+.td-act__by { color: var(--syn-text-muted); }
+.td-act__when, .td-act__part { margin: 0; color: var(--syn-text-muted); font: var(--syn-type-text-body-s-2); }
+.td-act__when span { margin-left: var(--syn-space-4); }
+.td-act__body { display: flex; flex-direction: column; gap: var(--syn-space-4); margin-top: var(--syn-space-4); }
+.td-act__change { display: flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-8); margin: 0; font: var(--syn-type-text-body-s-2); }
+.td-act__label, .td-act__from { color: var(--syn-text-muted); }
+.td-act__to, .td-act__to-none { color: var(--syn-color-primary-candy-apple); }
+.td-act__gap { display: inline-block; width: var(--syn-space-12); }
+.td-act__arrow { flex: none; color: var(--syn-text-primary); }
+.td-act__none { display: inline-flex; align-items: center; gap: var(--syn-space-4); flex: none; color: var(--syn-text-muted); font: var(--syn-type-text-body-s-2); }
+.td-act__none.is-big, .td-act__to-none { font: var(--syn-type-titles-title-5); }
+.td-act__to-none { display: inline-flex; align-items: center; gap: var(--syn-space-4); flex: none; }
+.td-act__row { display: flex; align-items: center; gap: var(--syn-space-8); }
+.td-act__row > :last-child { flex: 1; min-width: 0; }
+.td-act__pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--syn-space-8); align-items: start; }
+.td-act__pair.has-arrow { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; }
+
+/* A checklist item as a small card; the checked box Eerie Black, a changed one red. */
+.td-act-group { display: flex; flex-direction: column; gap: var(--syn-space-8); align-self: stretch; padding: var(--syn-space-8); border: 1px solid var(--syn-border-default); border-radius: var(--syn-radius-element); background: var(--syn-color-white-white); }
+.td-act-group__title { margin: 0; font: var(--syn-type-titles-title-6); }
+.td-act-group__title.is-new { color: var(--syn-color-primary-candy-apple); }
+.td-act-check { display: flex; flex-direction: column; gap: var(--syn-space-8); min-width: 0; padding: var(--syn-space-8); border: 1px solid var(--syn-border-default); border-radius: var(--syn-radius-element); background: var(--syn-color-white-white); }
+.td-act-check__text { display: flex; align-items: center; gap: var(--syn-space-8); min-width: 0; margin: 0; font: var(--syn-type-text-body-s-2); }
+.td-act-check__text.is-new .td-act-check__line { color: var(--syn-color-primary-candy-apple); }
+.td-act-check__line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-act-check__box { display: grid; place-items: center; flex: none; width: 18px; height: 18px; box-sizing: border-box; border: 1.5px solid var(--syn-color-black-eerie-black); border-radius: 2px; }
+.td-act-check__box.is-done { background: var(--syn-color-black-eerie-black); color: var(--syn-color-white-white); }
+.td-act-check__box.is-new { outline: 1.5px solid var(--syn-color-primary-candy-apple); outline-offset: 1px; }
+.td-act-check__meta { display: flex; justify-content: space-between; gap: var(--syn-space-8); }
+
+/* A Resources row: the old one grey and struck through, the new one white with its changed values red. */
+.td-act__res-list { display: flex; flex-direction: column; gap: var(--syn-space-8); }
+.td-act__res-change { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--syn-space-8); }
+.td-act__res-change.is-removed { grid-template-columns: minmax(0, 1fr) auto; }
+.td-act-res {
+  display: grid; grid-template-columns: 1.2fr 1fr 1fr 0.9fr 0.9fr 56px; align-items: center; gap: var(--syn-space-8);
+  min-width: 0; min-height: 32px; padding: 0 var(--syn-space-12); box-sizing: border-box;
+  border: 1px solid var(--syn-border-default); border-radius: var(--syn-radius-element); background: var(--syn-color-white-white);
+  font: var(--syn-type-text-caption-2);
+}
+.td-act-res__cell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-act-res__unit { color: var(--syn-text-muted); }
+.td-act-res .is-new { color: var(--syn-color-primary-candy-apple); }
+.td-act-res.is-old { border-color: transparent; background: var(--syn-surface-muted); }
+/* An edited row strikes its old values; a removed row strikes all of it. */
+.td-act-res.is-old .td-act-res__cell:nth-child(n+3):nth-child(-n+5),
+.is-removed .td-act-res.is-old .td-act-res__cell:not(:last-child) { color: var(--syn-text-muted); text-decoration: line-through; }
+.td-act-res__add { color: var(--syn-text-muted); }
+
+@media (max-width: 639px) {
+  .td-act__pair, .td-act__pair.has-arrow, .td-act__res-change, .td-act__res-change.is-removed { grid-template-columns: minmax(0, 1fr); }
+  .td-act__pair.has-arrow > .td-act__arrow, .td-act__res-change > .td-act__arrow { transform: rotate(90deg); justify-self: center; }
+  .td-act__row { flex-direction: column; align-items: stretch; }
+  .td-act-res { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--syn-space-4); padding: var(--syn-space-8) var(--syn-space-12); }
 }
