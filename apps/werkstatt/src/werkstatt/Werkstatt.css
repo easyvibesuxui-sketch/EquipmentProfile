@@ -619,3 +619,8 @@
 .wk-create-dialog { width: min(720px, calc(100vw - 32px)); max-width: none; }
 .wk-resolve-dialog .syn-dialog__actions { flex-direction: column; align-items: center; }
 .wk-resolve-dialog .syn-dialog__actions > .syn-button { flex: none; width: 100%; max-width: 360px; }
+/* Phone: the type cards become rows (icon left, name and line right). */
+@media (max-width: 640px) {
+  .wk-create-type { display: grid; grid-template-columns: 40px 1fr; column-gap: var(--syn-space-12); row-gap: var(--syn-space-4); padding: var(--syn-space-12); }
+  .wk-create-type__icon { grid-row: span 2; }
+}

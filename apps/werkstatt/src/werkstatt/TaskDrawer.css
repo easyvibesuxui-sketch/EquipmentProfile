@@ -294,3 +294,24 @@
 /* Chips never wrap: the date and time stay on one line when the clear X shows (and in narrow grid cells). */
 .td-due, .td-pick, .td-pick__value { white-space: nowrap; }
 .td-pick { flex-wrap: nowrap; max-width: none; }
+
+/* Phone (≤639px). */
+@media (max-width: 639px) {
+  /* The date picker would run past the drawer's right edge and scroll it sideways: centre it on the screen. */
+  .td-pick__calendar { position: fixed; top: 50%; left: 50%; z-index: 60; transform: translate(-50%, -50%); }
+  .td-pick__calendar .ep-date__panel { position: static; top: auto; }
+  .syn-drawer__body { overflow-x: clip; }
+  /* Create: Name and Additional information take the full width. */
+  .td-title > :first-child, .td-title__main, .td-create { width: 100%; max-width: none; }
+  /* Long property labels ("Due date (Working Hours)") wrap instead of running off the screen. */
+  .td-nowrap-label .syn-property__label, .td-nowrap-label [class*='label'] { white-space: normal; }
+  /* Equipment facts: an even two-column grid, no dividers, so wrapped rows line up. */
+  .td-equipment__facts dl { display: grid; grid-template-columns: 1fr 1fr; gap: var(--syn-space-16) var(--syn-space-12); width: 100%; }
+  .td-equipment__fact, .td-equipment__fact:first-child { padding: 0; border-right: 0; min-width: 0; }
+  .td-equipment__fact dd { white-space: normal; }
+}
+@media (max-width: 639px) {
+  /* "Due date (Working Hours)": the hint drops under "Due date" as one piece instead of splitting into a column. */
+  .td-nowrap-label .syn-property__label { flex-wrap: wrap; column-gap: var(--syn-space-4); white-space: nowrap; }
+  .td-nowrap-label .syn-property__label .wk-muted { white-space: nowrap; }
+}
