@@ -652,3 +652,8 @@
 /* Phone: the long "Only resolve this…" label wraps inside its button. */
 .wk-complete-dialog .syn-dialog__actions > .syn-button { height: auto; min-height: 48px; white-space: normal; text-align: center; }
 @media (max-width: 640px) { .wk-complete-dialog .syn-dialog__actions { padding: var(--syn-space-16); } }
+/* Narrow phones: Yes and "I will Add first" stack full width, so the label stays on one line. */
+@media (max-width: 360px) {
+  .wk-complete-dialog:not(.is-maintenance) .syn-dialog__actions { flex-direction: column; align-items: stretch; }
+  .wk-complete-dialog:not(.is-maintenance) .syn-dialog__actions > .syn-button { flex: none; width: 100%; }
+}
