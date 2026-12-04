@@ -13,7 +13,7 @@ export function CreateTicketDialog({ open, onClose, onPick }: { open: boolean; o
         {ticketTypes.map((t) => (
           <li key={t.value}>
             <button type="button" className={`wk-create-type is-${t.value}`} onClick={() => onPick(t.value)}>
-              <span className="wk-create-type__icon" aria-hidden><Icon name={t.icon} size={24} /></span>
+              <span className="wk-create-type__icon" aria-hidden><Icon name={t.icon} size={32} /></span>
               <span className="wk-create-type__name">{t.label}</span>
               <span className="wk-create-type__text">{t.text}</span>
             </button>
