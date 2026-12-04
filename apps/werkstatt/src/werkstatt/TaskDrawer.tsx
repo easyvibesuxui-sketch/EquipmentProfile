@@ -251,7 +251,7 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
     // the "..." menu (owner's call), so an archived ticket shows "Archived" here but the menu offers no Archived choice.
     <MenuButton
       label={`Status: ${ro ? 'Archived' : columns.find((c) => c.id === t.column)?.label}. Change`} className={`td-status is-${ro ? 'archived' : t.column}`}
-      align="end" check={false} className2="td-pick__menu"
+      align="start" check={false} className2="td-pick__menu td-status__menu"
       choices={columns.map((c) => ({ value: c.id, label: c.label, dot: c.color }))}
       value={ro ? 'archived' : t.column}
       onChange={(v) => {

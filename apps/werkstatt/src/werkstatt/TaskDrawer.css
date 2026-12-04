@@ -268,7 +268,7 @@
 .td-type-name { position: relative; top: var(--syn-title-offset); font: var(--syn-type-titles-title-5); white-space: nowrap; }
 .td-drawer .td-id {
   padding: var(--syn-space-2) var(--syn-space-8); border: 1px solid currentColor; border-radius: 999px;
-  background: color-mix(in srgb, var(--syn-color-white-white) 25%, transparent);
+  background: none; /* Figma: outline only, no fill */
 }
 .td-title__status { flex: none; }
 .td-hours-left__note { color: var(--syn-color-secondary-amber); }
@@ -280,3 +280,12 @@
 .td-inspection__file { grid-column: 1 / -1; }
 @media (max-width: 640px) { .td-inspection__grid { grid-template-columns: 1fr; } }
 .td-nowrap-label .syn-property__label, .td-nowrap-label [class*='label'] { white-space: nowrap; }
+
+/* Status is a dropdown (Syn rule, foundations "Attached elements"): its list opens 2px under the field from the
+   field's left corner, as wide as the field. */
+.wk-menu__panel.td-status__menu { top: calc(100% + var(--syn-space-2)); left: 0; right: auto; width: 100%; min-width: 0; }
+.td-status__menu .wk-menu__item { font: var(--syn-type-text-body-s-2, var(--syn-type-text-body-xs-2)); min-height: 32px; }
+.td-status__menu .wk-menu__item[aria-checked='true'] { font: var(--syn-type-text-body-s, var(--syn-type-text-body-xs)); }
+.wk-menu__panel.td-status__menu { padding: var(--syn-space-4); }
+.td-pick__menu.td-status__menu .wk-menu__item { gap: var(--syn-space-6); padding-inline: var(--syn-space-8); white-space: nowrap; font: var(--syn-type-text-body-s-2); }
+.td-pick__menu.td-status__menu .wk-menu__item[aria-checked='true'] { font: var(--syn-type-text-body-s); }
