@@ -289,3 +289,5 @@
 .wk-menu__panel.td-status__menu { padding: var(--syn-space-4); }
 .td-pick__menu.td-status__menu .wk-menu__item { gap: var(--syn-space-6); padding-inline: var(--syn-space-8); white-space: nowrap; font: var(--syn-type-text-body-s-2); }
 .td-pick__menu.td-status__menu .wk-menu__item[aria-checked='true'] { font: var(--syn-type-text-body-s); }
+/* Classic dropdown: the label at the start, the chevron pushed to the right end of the pill. */
+.td-status > .syn-icon:last-child { margin-left: auto; }
