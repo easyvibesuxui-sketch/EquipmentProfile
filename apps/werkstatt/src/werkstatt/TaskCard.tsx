@@ -2,7 +2,7 @@ import type { DragEvent, KeyboardEvent } from 'react';
 import { Icon, type IconName } from '@syn/design-system';
 import { ActionMenu, type MenuAction } from '@sam/shared';
 import {
-  cardDate, conditions, dueState, insuranceLabel, personName, priorities, tagColor, type Condition, type Priority, type Task,
+  cardDate, conditions, dueState, insuranceLabel, personName, priorities, tagColor, ticketType, type Condition, type Priority, type Task, type TicketType,
 } from '../data/werkstatt';
 
 const priorityIcon: Record<Priority, IconName> = { blocker: 'critical', high: 'up', medium: 'medium', low: 'down' };
@@ -25,6 +25,17 @@ export function ConditionChip({ value }: { value: Condition }) {
     <span className={`wk-chip wk-condition is-${value}`}>
       {icon && <Icon name={icon} size={14} />}
       <span className="syn-title-text">{conditions.find((c) => c.value === value)?.label}</span>
+    </span>
+  );
+}
+
+/** Figma 17285:70832: the ticket type chip (Damage, Maintenance, Technical inspection), tinted with its type colour. */
+export function TypeChip({ value }: { value: TicketType }) {
+  const t = ticketType(value);
+  return (
+    <span className={`wk-chip wk-type is-${value}`}>
+      <Icon name={t.icon} size={14} />
+      <span className="syn-title-text">{t.label}</span>
     </span>
   );
 }
@@ -142,6 +153,13 @@ export function TaskCard({ task, actions, onOpen, onToggleDone, dragging, onDrag
             <span className="wk-sr"> insurance case</span>
           </p>
         )}
+        {task.type === 'maintenance' && task.hoursLeft !== undefined && (
+          <p className="wk-line">
+            <Icon name="maintenance" size={14} />
+            <span className="wk-line__text">{task.hoursLeft} h <span className={task.hoursLeft <= 24 ? 'wk-line__note is-soon' : 'wk-muted'}>Left</span></span>
+            <span className="wk-sr"> working hours until the service</span>
+          </p>
+        )}
         {task.hours !== undefined && (
           <p className="wk-line">
             <Icon name="time" size={14} />
@@ -149,12 +167,11 @@ export function TaskCard({ task, actions, onOpen, onToggleDone, dragging, onDrag
             <span className="wk-sr"> worked</span>
           </p>
         )}
-        {(task.priority || task.condition) && (
-          <div className="wk-card__chips">
+        <div className="wk-card__chips">
+            <TypeChip value={task.type} />
             {task.priority && <PriorityChip value={task.priority} />}
             {task.condition && <ConditionChip value={task.condition} />}
-          </div>
-        )}
+        </div>
         {task.tags && task.tags.length > 0 && (
           <ul className="wk-card__tags" aria-label="Tags">
             {task.tags.map((name) => <li key={name} style={{ color: tagColor(name) }} title={name}><Icon name="tagbookmark-filled" size={20} /><span className="wk-sr">{name}</span></li>)}
@@ -164,7 +181,7 @@ export function TaskCard({ task, actions, onOpen, onToggleDone, dragging, onDrag
 
       <footer className="wk-card__footer">
         <Assignee initials={task.assignee} others={task.collaborators} />
-        <span className="wk-card__ticket"><Icon name="settings" size={16} />{task.ticket}</span>
+        <span className="wk-card__ticket"><Icon name={ticketType(task.type).icon} size={16} />{task.ticket}</span>
         <span className="wk-card__counts">
           <span><Icon name="attach" size={16} />{task.attachments}<span className="wk-sr"> attachments</span></span>
           <span><Icon name="comment" size={16} />{task.comments}<span className="wk-sr"> comments</span></span>

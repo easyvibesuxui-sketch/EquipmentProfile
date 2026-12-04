@@ -159,6 +159,33 @@ function DuePick({ task, onChange, readOnly }: { task: Task; onChange: (iso: str
   );
 }
 
+/**
+ * Maintenance "Due date (Working Hours)" (17156:71392): the working hours left until the service, "12 h Left" with
+ * Left in Amber; a click edits the number in place.
+ */
+function HoursLeft({ task, onChange, readOnly }: { task: Task; onChange: (v: number | undefined) => void; readOnly?: boolean }) {
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState('');
+  const left = task.hoursLeft;
+  const chip = <span className="td-due td-hours-left">{left ?? '—'} <span className="wk-muted">h</span> <span className="td-hours-left__note">Left</span></span>;
+  if (readOnly) return chip;
+  if (editing) {
+    const commit = () => { const n = Number(text.replace(',', '.')); onChange(text.trim() && Number.isFinite(n) && n >= 0 ? n : undefined); setEditing(false); };
+    return (
+      <TextField
+        label="Working hours left" hideLabel size="xs" suffix="h" inputMode="decimal" autoFocus value={text} className="td-hours-left__field"
+        onChange={(e) => setText(e.target.value)} onBlur={commit}
+        onKeyDown={(e) => { if (e.key === 'Enter') commit(); if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); setEditing(false); } }}
+      />
+    );
+  }
+  return (
+    <button type="button" className="td-pick__value" aria-label={`Working hours left: ${left ?? 'not set'}. Change`} onClick={() => { setText(left === undefined ? '' : String(left)); setEditing(true); }}>
+      {chip}
+    </button>
+  );
+}
+
 /** Figma 986:13778 and 986:13905: each choice with its glyph; priorities from Low to Blocker. */
 const conditionChoices: Array<{ value: Condition; label: string; icon: IconName }> = conditions.map((c) => ({
   ...c, icon: ({ 'can-work': 'check-in-circle', 'cant-work': 'cant-work', destroyed: 'stop-in-circle' } as const)[c.value],
@@ -204,7 +231,7 @@ export function TicketTitle({ task, onChange, mode, archived }: {
   );
 }
 
-/** Condition, Priority, Insurance case, Due date and Assignee, then the Collaborators and Tags lines. */
+/** The type's head fields (see PropertiesRow) and Assignee, then the Collaborators and Tags lines. */
 export function TicketProps({ task, onChange, readOnly }: { task: Task; onChange: (t: Task) => void; readOnly?: boolean }) {
   return <PropertiesRow task={task} set={(patch) => onChange({ ...task, ...patch })} ro={!!readOnly} collaborators={task.collaborators ?? []} tags={task.tags ?? []} />;
 }
@@ -217,11 +244,17 @@ function PropertiesRow({ task, set, ro, collaborators, tags }: {
   return (
     <div className="td-props">
       <div className="td-props__row">
+        {/* Damage (17285:56542): Condition, Priority, Insurance case, Due date. Maintenance (17156:71392): Priority and
+            the working hours left. Technical inspection (17285:55267): Priority and Due date. */}
         <Grid gap={24} className="td-props__grid">
-          <GridItem span={3} spanSm={6}><Property label="Condition" icon="maintenance"><Pick label="Condition" readOnly={ro} value={task.condition} choices={conditionChoices} onChange={(v) => set({ condition: v })} render={(v) => <ConditionChip value={v} />} /></Property></GridItem>
-          <GridItem span={3} spanSm={6}><Property label="Priority" icon="up"><Pick label="Priority" readOnly={ro} value={task.priority} choices={priorityChoices} onChange={(v) => set({ priority: v })} render={(v) => <PriorityChip value={v} />} /></Property></GridItem>
-          <GridItem span={3} spanSm={6}><Property label="Insurance case" icon="insurance"><Pick label="Insurance case" readOnly={ro} value={task.insurance} choices={insuranceChoices} radio onChange={(v) => set({ insurance: v })} render={(v) => <strong className="td-strong">{insuranceLabel[v]}</strong>} /></Property></GridItem>
-          <GridItem span={3} spanSm={6}><Property label="Due date" icon="calendar"><DuePick task={task} readOnly={ro} onChange={(v) => set({ due: v })} /></Property></GridItem>
+          {task.type === 'damage' && <GridItem span={3} spanSm={6}><Property label="Condition" icon="maintenance"><Pick label="Condition" readOnly={ro} value={task.condition} choices={conditionChoices} onChange={(v) => set({ condition: v })} render={(v) => <ConditionChip value={v} />} /></Property></GridItem>}
+          <GridItem span={task.type === 'damage' ? 3 : 2} spanSm={6}><Property label="Priority" icon="up"><Pick label="Priority" readOnly={ro} value={task.priority} choices={priorityChoices} onChange={(v) => set({ priority: v })} render={(v) => <PriorityChip value={v} />} /></Property></GridItem>
+          {task.type === 'damage' && <GridItem span={3} spanSm={6}><Property label="Insurance case" icon="insurance"><Pick label="Insurance case" readOnly={ro} value={task.insurance} choices={insuranceChoices} radio onChange={(v) => set({ insurance: v })} render={(v) => <strong className="td-strong">{insuranceLabel[v]}</strong>} /></Property></GridItem>}
+          {task.type === 'maintenance' ? (
+            <GridItem span={4} spanSm={6}><Property className="td-nowrap-label" label={<>Due date <span className="wk-muted">(Working Hours)</span></>} icon="calendar"><HoursLeft task={task} readOnly={ro} onChange={(v) => set({ hoursLeft: v })} /></Property></GridItem>
+          ) : (
+            <GridItem span={3} spanSm={6}><Property label="Due date" icon="calendar"><DuePick task={task} readOnly={ro} onChange={(v) => set({ due: v })} /></Property></GridItem>
+          )}
         </Grid>
         <Property label="Assignee" icon="person" className="td-end">
           <AssigneePick

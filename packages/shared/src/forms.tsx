@@ -54,7 +54,7 @@ export function ChoiceSwitch<T extends string>({ options, value, onChange, label
           type="button"
           role="radio"
           aria-checked={o.value === value}
-          tabIndex={o.value === value ? 0 : -1}
+          tabIndex={o.value === value || (i === 0 && !options.some((x) => x.value === value)) ? 0 : -1}
           className={`ep-choice__option${tones?.[o.value] ? ` is-${tones[o.value]}` : ''}`}
           onClick={() => onChange(o.value)}
           onKeyDown={(e) => onKey(e, i)}

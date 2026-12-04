@@ -258,3 +258,25 @@
 .td-check .syn-checklist-item:not(.is-editing) .syn-choice__label { cursor: text; }
 .td-check .syn-checklist-item.is-editing .syn-checklist-item__editor textarea { border: 1.5px solid var(--syn-border-strong); }
 .td-check__date { margin-left: var(--syn-space-8); color: var(--syn-text-primary); }
+
+/* Ticket types (Figma 17285:55241 inspection, 17156:71364 maintenance, 17285:56542 damage): the drawer header takes
+   the type colour (defined once in Werkstatt.css, not final), with the type name and the ticket id pill. */
+.td-drawer[class*='is-'] .syn-drawer__header { background: var(--wk-type, transparent); color: var(--wk-type-ink, inherit); }
+.td-drawer.is-archived .syn-drawer__header { background: var(--wk-type); }
+.td-drawer .syn-drawer__header .syn-icon-button,
+.td-drawer .syn-drawer__header .td-id { color: inherit; }
+.td-type-name { position: relative; top: var(--syn-title-offset); font: var(--syn-type-titles-title-5); white-space: nowrap; }
+.td-drawer .td-id {
+  padding: var(--syn-space-2) var(--syn-space-8); border: 1px solid currentColor; border-radius: 999px;
+  background: color-mix(in srgb, var(--syn-color-white-white) 25%, transparent);
+}
+.td-title__status { flex: none; }
+.td-hours-left__note { color: var(--syn-color-secondary-amber); }
+.td-hours-left { cursor: pointer; }
+
+/* Inspection result card: two columns, the file across both. */
+.td-inspection { margin-top: var(--syn-space-16); }
+.td-inspection__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--syn-space-16) var(--syn-space-24); }
+.td-inspection__file { grid-column: 1 / -1; }
+@media (max-width: 640px) { .td-inspection__grid { grid-template-columns: 1fr; } }
+.td-nowrap-label .syn-property__label, .td-nowrap-label [class*='label'] { white-space: nowrap; }

@@ -4,8 +4,10 @@ import {
   FileItem, Grid, GridItem, Icon, IconButton, Property, Section, Segmented, Select, Table, Tag, TextField,
   Thumbnail, Value, type IconName,
 } from '@syn/design-system';
-import { ActionMenu } from '@sam/shared';
-import { people, personName, type Board, type Column, type Task } from '../data/werkstatt';
+import { ActionMenu, ChoiceSwitch, DateField, FormSection, UploadField, isoOf } from '@sam/shared';
+import {
+  inspectionKinds, people, personName, ticketType, type Board, type Column, type InspectionResult, type Task,
+} from '../data/werkstatt';
 import { MenuButton } from './MenuButton';
 import { TicketProps, TicketTitle } from './TicketFields';
 import { TicketChecklist } from './TicketChecklist';
@@ -134,6 +136,40 @@ function WorkingHours({ initial }: { initial: number }) {
   );
 }
 
+/**
+ * Technical inspection "Inspection result" (17285:55339): the inspection type, Successfully / Failed, the last and the
+ * next inspection (required) and the report file. The same fields as the Equipment Profile's inspection form.
+ */
+function InspectionResultCard({ value, onChange, readOnly }: { value: InspectionResult; onChange: (v: InspectionResult) => void; readOnly?: boolean }) {
+  const set = (patch: Partial<InspectionResult>) => onChange({ ...value, ...patch });
+  const day = (iso?: string) => (iso ? isoOf(new Date(iso)) : '');
+  const iso = (d: string) => (d ? new Date(`${d}T12:00:00`).toISOString() : undefined);
+  return (
+    <Card title="Inspection result" className="td-inspection">
+      <div className={readOnly ? 'td-inspection__grid is-readonly' : 'td-inspection__grid'}>
+        <FormSection label="Tech inspection type" required labelId="td-insp-kind">
+          <Select label="Tech inspection type" hideLabel size="sm" placeholder="E.G. Annual safety inspection" className="ep-field-320" value={value.kind ?? ''} onChange={(v) => set({ kind: v || undefined })} options={inspectionKinds.map((k) => ({ value: k, label: k }))} />
+        </FormSection>
+        <FormSection label="Status" labelId="td-insp-status">
+          <ChoiceSwitch
+            labelledBy="td-insp-status" value={(value.status ?? '') as 'success' | 'failed'} onChange={(v) => set({ status: v })}
+            options={[{ value: 'success', label: 'Successfully' }, { value: 'failed', label: 'Failed' }]} tones={{ success: 'success', failed: 'pending' }}
+          />
+        </FormSection>
+        <FormSection label="Last tech inspection" required labelId="td-insp-last">
+          <DateField id="td-insp-last-field" labelledBy="td-insp-last" value={day(value.last)} onChange={(d) => set({ last: iso(d) })} />
+        </FormSection>
+        <FormSection label="Next tech inspection" required labelId="td-insp-next">
+          <DateField id="td-insp-next-field" labelledBy="td-insp-next" value={day(value.next)} onChange={(d) => set({ next: iso(d) })} />
+        </FormSection>
+        <FormSection label="File" labelId="td-insp-file" className="td-inspection__file">
+          <UploadField labelledBy="td-insp-file" className="ep-field-320" file={value.file ? { name: value.file, size: '256 MB' } : null} onChange={(f) => set({ file: f?.name })} />
+        </FormSection>
+      </div>
+    </Card>
+  );
+}
+
 /** Figma "Mark complete" (946:15885): a dashed round box and the label; done, the Mantis "Completed" pill. */
 function CompleteToggle({ done, onToggle, disabled }: { done: boolean; onToggle: () => void; disabled?: boolean }) {
   return (
@@ -182,8 +218,10 @@ function MovePanel({ task, boards, onMove, onClose }: {
   );
 }
 
-export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, onSave, onRestore, boards = [], onArchive, onDuplicate, onMove, onDelete }: {
+export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, onSave, onRestore, boards = [], onArchive, onDuplicate, onMove, onDelete, onResolve }: {
   boards?: Board[];
+  /** Maintenance only: marking it done (or moving it to a done column) asks first (Figma 17285:69082). */
+  onResolve?: (t: Task, column?: string) => void;
   onArchive?: (t: Task) => void;
   onDuplicate?: (t: Task) => void;
   onMove?: (t: Task, board: string, column: string) => void;
@@ -207,32 +245,42 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
   const creating = mode === 'create';
   const ro = mode === 'archived';
   const missing = creating && !t.title.trim();
+  const type = ticketType(t.type);
+  const statusMenu = (
+    // Figma 3140:10483, now right of the title (17285:55262): the statuses with their dots; Archived archives the ticket.
+    <MenuButton
+      label={`Status: ${ro ? 'Archived' : columns.find((c) => c.id === t.column)?.label}. Change`} className={`td-status is-${ro ? 'archived' : t.column}`}
+      align="end" check={false} className2="td-pick__menu"
+      choices={[...columns.map((c) => ({ value: c.id, label: c.label, dot: c.color })), ...(creating ? [] : [{ value: 'archived', label: 'Archived', dot: 'var(--syn-color-white-white)' }])]}
+      value={ro ? 'archived' : t.column}
+      onChange={(v) => {
+        if (ro) return;
+        if (v === 'archived') { onArchive?.(t); return; }
+        const done = columns.find((c) => c.id === v)?.done;
+        if (done && !t.done && t.type === 'maintenance' && !creating && onResolve) { onResolve(t, v); return; }
+        setDraft({ ...t, column: v, done: done ?? t.done });
+      }}
+    >
+      <span className="td-status__dot" style={{ background: ro ? 'var(--syn-color-white-white)' : columns.find((c) => c.id === t.column)?.color }} aria-hidden />
+      {ro ? 'Archived' : columns.find((c) => c.id === t.column)?.label}<Icon name="down" size={12} />
+    </MenuButton>
+  );
   const submit = () => { setTried(true); if (!missing) onSave({ ...t, title: t.title.trim() }); };
 
   return (
     <Drawer
       open={!!task}
       onClose={onClose}
-      label={creating ? 'New ticket' : t.title}
-      className={ro ? 'td-drawer is-archived' : 'td-drawer'}
+      label={creating ? `New ${type.label} ticket` : t.title}
+      className={`td-drawer is-${t.type}${ro ? ' is-archived' : ''}`}
       headerStart={<>
-        {/* Figma 3140:10483: the statuses with their dots, always in the header's left corner; Archived archives the ticket. */}
-        <MenuButton
-          label={`Status: ${ro ? 'Archived' : columns.find((c) => c.id === t.column)?.label}. Change`} className={`td-status is-${ro ? 'archived' : t.column}`}
-          align="start" check={false} className2="td-pick__menu"
-          choices={[...columns.map((c) => ({ value: c.id, label: c.label, dot: c.color })), ...(creating ? [] : [{ value: 'archived', label: 'Archived', dot: 'var(--syn-color-white-white)' }])]}
-          value={ro ? 'archived' : t.column}
-          onChange={(v) => {
-            if (ro) return;
-            if (v === 'archived') { onArchive?.(t); return; }
-            setDraft({ ...t, column: v, done: columns.find((c) => c.id === v)?.done ?? t.done });
-          }}
-        >
-          <span className="td-status__dot" style={{ background: ro ? 'var(--syn-color-white-white)' : columns.find((c) => c.id === t.column)?.color }} aria-hidden />
-          {ro ? 'Archived' : columns.find((c) => c.id === t.column)?.label}<Icon name="down" size={12} />
-        </MenuButton>
-        <CompleteToggle done={t.done} disabled={ro} onToggle={() => setDraft({ ...t, done: !t.done })} />
-        {!creating && <span className="td-id"><Icon name="settings" size={16} />{t.ticket}</span>}
+        {/* Figma 17285:55245 / 17156:71368 / 17285:56542: Mark complete, the type name and the ticket id with the type icon, on the type colour. */}
+        <CompleteToggle done={t.done} disabled={ro} onToggle={() => {
+          if (!t.done && t.type === 'maintenance' && !creating && onResolve) onResolve(t);
+          else setDraft({ ...t, done: !t.done });
+        }} />
+        <span className="td-type-name">{type.label}</span>
+        {!creating && <span className="td-id"><Icon name={type.icon} size={16} />{t.ticket}</span>}
       </>}
       headerActions={creating ? undefined : <>
         <IconButton icon="share" label="Share" size="sm" />
@@ -262,6 +310,7 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
       <DrawerRow>
         <div className="td-title">
           <TicketTitle task={t} mode={mode} archived={archived} onChange={setDraft} />
+          <span className="td-title__status">{statusMenu}</span>
         </div>
         {tried && missing && <p className="td-error" role="alert">Give the ticket a name to submit it.</p>}
       </DrawerRow>
@@ -272,12 +321,15 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
       <Section title="Details" collapsible>
         <div className="td-inline"><span className="td-muted-title">Equipment</span><Tag variant="dashed" onClick={none}>Add</Tag></div>
         <EmptyState icon="equipment">Nothing assigned</EmptyState>
-        <Card title="Template" className="td-empty-card"><p className="td-nothing">Nothing attached</p></Card>
+        {t.type === 'inspection'
+          ? <InspectionResultCard value={t.inspection ?? {}} onChange={(v) => setDraft({ ...t, inspection: v })} />
+          : <Card title="Template" className="td-empty-card"><p className="td-nothing">Nothing attached</p></Card>}
       </Section>
-      <Section title="Custom fields" collapsible><p className="td-nothing">Nothing yet</p></Section>
+      {t.type !== 'inspection' && <Section title="Custom fields" collapsible><p className="td-nothing">Nothing yet</p></Section>}
       <Section title="Checklist" collapsible>
         <TicketChecklist initial={[]} />
       </Section>
+      {t.type !== 'inspection' && (
       <Section title="Recources" collapsible actions={<IconButton icon="plus-in-circle" label="Add resource" className="td-add" />}>
         <div className="td-resources-head">
           <Property label="Reparation Start Date" icon="calendar" className="td-inline-prop"><Tag variant="soft">01.02.2026 14:48</Tag></Property>
@@ -288,11 +340,15 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
           <p className="td-nothing">Nothing yet</p>
         </div>
       </Section>
+      )}
         </>
       ) : (
         <>
+      {/* Damage (17285:56542): equipment and the damage Protocol. Maintenance (17156:71364): the equipment only.
+          Technical inspection (17285:55241): the equipment and the Inspection result. */}
       <Section title="Details">
         <EquipmentCard task={t} />
+        {t.type === 'damage' && (
         <Section title="Protocol" size="lg" collapsible>
           <div className="td-protocol-head">
             <h4 className="td-protocol-title">Pipe Damage</h4>
@@ -324,8 +380,11 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
             <FileItem name="Manuals and Document (DE)" meta="256 MB" preview={cover} previewAlt="Damaged car, front left" onRemove={none} />
           </Card>
         </Section>
+        )}
+        {t.type === 'inspection' && <InspectionResultCard readOnly={ro} value={t.inspection ?? {}} onChange={(v) => setDraft({ ...t, inspection: v })} />}
       </Section>
 
+      {t.type !== 'inspection' && (
       <Section title="Custom fields" collapsible>
         <Grid>
           <GridItem span={4} spanSm={12}><Property label="Dropdown">Back Side<p className="td-tile-text">{lorem}</p></Property></GridItem>
@@ -342,6 +401,7 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
           <GridItem span={4} spanSm={12}><Property label="Single Choice">Answer 1</Property></GridItem>
         </Grid>
       </Section>
+      )}
 
       <Section title="Checklist" collapsible actions={<IconButton icon="plus-in-circle" label="Add checklist" className="td-add" />}>
         <Card title="Roofing material assessment" actions={<More label="Checklist actions" />} className="td-checklist">
@@ -353,8 +413,10 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
         </Card>
       </Section>
 
-      {!ro && <WorkingHours initial={t.hours ?? 8} />}
+      {/* Working Hours: Maintenance and Technical inspection (Damage counts its cost in Resources). */}
+      {!ro && t.type !== 'damage' && <WorkingHours initial={t.hours ?? 8} />}
 
+      {t.type !== 'inspection' && (
       <Section title="Resources" collapsible>
         <div className="td-resources-head">
           <Property label="Reparation Start Date" icon="calendar" className="td-inline-prop"><Tag variant="soft">01.02.2026 14:48</Tag></Property>
@@ -377,7 +439,9 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
           footer={<span className="td-cost"><span aria-hidden>€</span> Total cost <strong>{resources.reduce((s, r) => s + r.amount * r.price, 0)}</strong> Eur</span>}
         />
       </Section>
+      )}
 
+      {t.type !== 'inspection' && (
       <div className="td-activity">
         <Segmented label="Show" value={view} onChange={setView} options={[{ value: 'comments', label: 'Comments' }, { value: 'activity', label: 'Activity' }]} />
         {view === 'comments' ? (
@@ -411,6 +475,7 @@ export function TaskDrawer({ task, mode = 'edit', archived, columns, onClose, on
           <EmptyState icon="history">No activity yet</EmptyState>
         )}
       </div>
+      )}
         </>
       )}
     </Drawer>

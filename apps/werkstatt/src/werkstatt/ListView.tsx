@@ -3,12 +3,12 @@ import { Icon } from '@syn/design-system';
 import type { MenuAction } from '@sam/shared';
 import { ActionMenu } from '@sam/shared';
 import { cardDate, personName, tagColor, type ArchivedItem, type Column, type Task } from '../data/werkstatt';
-import { ConditionChip, DoneCheck, PriorityChip } from './TaskCard';
+import { ConditionChip, DoneCheck, PriorityChip, TypeChip } from './TaskCard';
 
 const money = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
- * Figma "Werkshtadt List View" (8757:19037): one collapsible group per status (Color Dot Big, the status name in its
+ * Figma "Werkshtadt List View" (8757:19037; with the Type column 17285:72036): one collapsible group per status (Color Dot Big, the status name in its
  * colour, "Work items N", the round chevron), each a table of its tickets: Ticket ID, Title, Equipment, Priority,
  * Condition, Reported by, Assigned to, Created Date, Due date, Tags, Recourse total and the "..." menu.
  * The first group opens expanded, as in Figma; a row opens the ticket drawer.
@@ -63,6 +63,7 @@ export function ListView({ columns, tasksFor, totalFor, actionsFor, onOpen, onTo
                           <th scope="col">Ticket ID</th>
                           <th scope="col">Title</th>
                           <th scope="col">Equipment</th>
+                          <th scope="col">Type</th>
                           <th scope="col">Priority</th>
                           <th scope="col">Condition</th>
                           <th scope="col">Reported by</th>
@@ -76,7 +77,7 @@ export function ListView({ columns, tasksFor, totalFor, actionsFor, onOpen, onTo
                       </thead>
                       <tbody>
                         {rows.length === 0 && (
-                          <tr className="wk-table__nothing"><td colSpan={13}><Icon name="archive" size={40} /><span>{total ? 'No task matches the filters' : 'Nothing yet'}</span></td></tr>
+                          <tr className="wk-table__nothing"><td colSpan={14}><Icon name="archive" size={40} /><span>{total ? 'No task matches the filters' : 'Nothing yet'}</span></td></tr>
                         )}
                         {rows.map((t) => (
                           <tr
@@ -87,6 +88,7 @@ export function ListView({ columns, tasksFor, totalFor, actionsFor, onOpen, onTo
                             <td>{t.ticket}</td>
                             <td><button type="button" className="wk-table__open" onClick={() => onOpen(t.id)}>{t.title}</button></td>
                             <td>{t.equipment ? t.equipment.name : <span className="wk-muted">Nothing Assigned</span>}</td>
+                            <td><TypeChip value={t.type} /></td>
                             <td>{t.priority ? <PriorityChip value={t.priority} /> : <span className="wk-muted">—</span>}</td>
                             <td>{t.condition ? <ConditionChip value={t.condition} /> : <span className="wk-muted">—</span>}</td>
                             <td>{t.createdBy}</td>
@@ -138,14 +140,15 @@ function ArchivedGroup({ items, onOpen, onRestore }: { items: ArchivedItem[]; on
           <div className="wk-group__scroll">
             <table className="wk-table is-archived">
               <caption className="wk-sr">Archived tickets</caption>
-              <thead><tr><th scope="col">Ticket ID</th><th scope="col">Title</th><th scope="col">Equipment</th><th scope="col">Status</th><th scope="col">Archived by</th><th scope="col">Archived Date</th><th scope="col" className="wk-table__menu"><span className="wk-sr">Actions</span></th></tr></thead>
+              <thead><tr><th scope="col">Ticket ID</th><th scope="col">Title</th><th scope="col">Equipment</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col">Archived by</th><th scope="col">Archived Date</th><th scope="col" className="wk-table__menu"><span className="wk-sr">Actions</span></th></tr></thead>
               <tbody>
-                {items.length === 0 && <tr className="wk-table__nothing"><td colSpan={7}><Icon name="archive" size={40} /><span>Nothing Archived yet</span></td></tr>}
+                {items.length === 0 && <tr className="wk-table__nothing"><td colSpan={8}><Icon name="archive" size={40} /><span>Nothing Archived yet</span></td></tr>}
                 {items.map(({ task, by, at }) => (
                   <tr key={task.id} onClick={(e) => { if (!(e.target as HTMLElement).closest('button, [role="menu"]')) onOpen(task.id); }}>
                     <td>{task.ticket}</td>
                     <td><button type="button" className="wk-table__open" onClick={() => onOpen(task.id)}>{task.title}</button></td>
                     <td>{task.equipment?.name ?? <span className="wk-muted">Nothing Assigned</span>}</td>
+                    <td><TypeChip value={task.type} /></td>
                     <td>{task.done ? 'Done' : 'Pending'}</td>
                     <td>{by}</td>
                     <td>{at}</td>

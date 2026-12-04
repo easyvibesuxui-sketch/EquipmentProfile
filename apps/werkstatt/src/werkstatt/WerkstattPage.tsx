@@ -5,7 +5,7 @@ import {
 import { notifications, type MenuAction } from '@sam/shared';
 import {
   boards as allBoards, incomingTask, initialArchive, initialTasks, personName, priorities,
-  blankTask, type ArchivedItem, type Board, type Task,
+  blankTask, ticketTypes, type ArchivedItem, type Board, type Task, type TicketType,
 } from '../data/werkstatt';
 import { TaskCard } from './TaskCard';
 import { ArchivePanel } from './ArchivePanel';
@@ -13,6 +13,7 @@ import { activeFilters, FiltersDialog, noFilters, type BoardFilters } from './Fi
 import { MenuButton } from './MenuButton';
 import { ListView } from './ListView';
 import { TaskDrawer } from './TaskDrawer';
+import { CreateTicketDialog, ResolveMaintenanceDialog } from './TicketTypeDialogs';
 import './Werkstatt.css';
 
 /** Figma "Sort by" (963:11801): Creation date or Due date; until one is chosen the cards keep their manual order. */
@@ -22,7 +23,8 @@ const sorts: Array<{ value: Sort; label: string; icon: 'sort' }> = [
   { value: 'due', label: 'Due date', icon: 'sort' },
 ];
 
-function matches(t: Task, f: BoardFilters, search: string, priority: string) {
+function matches(t: Task, f: BoardFilters, search: string, priority: string, type = '') {
+  if (type && t.type !== type) return false;
   const q = search.trim().toLowerCase();
   if (q && ![t.title, t.ticket, t.equipment?.name, t.equipment?.number, t.location?.name].some((s) => s?.toLowerCase().includes(q))) return false;
   const p = priority || f.priority;
@@ -69,6 +71,11 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
   const [view, setView] = useState<'board' | 'list'>('board');
   const [search, setSearch] = useState('');
   const [priority, setPriority] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
+  // Add Task first asks for the ticket type (Figma 17285:54832); the column it was asked from waits here.
+  const [creatingIn, setCreatingIn] = useState<string | undefined | null>(null);
+  // A maintenance ticket being marked done waits for the Resolve dialog (Figma 17285:69082).
+  const [resolving, setResolving] = useState<{ task: Task; column?: string } | null>(null);
   const [sort, setSort] = useState<Sort>('manual');
   const [filters, setFilters] = useState<BoardFilters>(noFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -101,7 +108,7 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
     return () => window.clearTimeout(t);
   }, [toast]);
 
-  const visible = useCallback((t: Task) => (t.board ?? 'bremen') === board?.id && matches(t, filters, search, priority), [filters, search, priority, board]);
+  const visible = useCallback((t: Task) => (t.board ?? 'bremen') === board?.id && matches(t, filters, search, priority, typeFilter), [filters, search, priority, typeFilter, board]);
   const onBoard = (t: Task) => (t.board ?? 'bremen') === board?.id;
   const byColumn = useMemo(() => {
     const map = new Map<string, Task[]>();
@@ -112,9 +119,31 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
 
   const update = (id: string, patch: Partial<Task>) => setTasks((list) => list.map((t) => (t.id === id ? { ...t, ...patch } : t)));
   const columnOf = (id: string) => board?.columns.find((c) => c.id === id);
+  const needsResolve = (t: Task) => t.type === 'maintenance' && !t.done;
+  /** Ticking a ticket done; a maintenance ticket asks first whether to schedule the next one. */
+  const toggleDone = (t: Task) => (needsResolve(t) ? setResolving({ task: t }) : update(t.id, { done: !t.done }));
+  const resolve = (createNext: boolean, interval: number) => {
+    if (!resolving || !board) return;
+    const { task, column } = resolving;
+    const doneColumn = column ?? task.column;
+    const next: Task | null = createNext ? {
+      ...blankTask(`t-${Date.now()}`, `DR-${12458 + tasks.length + archive.length}`, board.columns[0].id, 'maintenance'),
+      title: task.title, equipment: task.equipment, location: task.location, assignee: task.assignee,
+      board: task.board ?? board.id, intervalHours: interval, hoursLeft: interval,
+    } : null;
+    setTasks((list) => {
+      const rest = list.map((x) => (x.id === task.id ? { ...task, done: true, column: doneColumn } : x));
+      return next ? [next, ...rest] : rest;
+    });
+    if (next) setToast({ title: next.title, by: next.createdBy, at: next.createdAt, ticket: next.ticket });
+    setAnnounce(createNext ? `${task.title} resolved, the next one is due in ${interval} h` : `${task.title} resolved`);
+    setResolving(null);
+  };
 
   /** Moves a card to a column (at an index among that column's cards); a done column ticks it. */
   const move = (id: string, column: string, index?: number) => {
+    const current = tasks.find((t) => t.id === id);
+    if (current && needsResolve(current) && columnOf(column)?.done && current.column !== column) { setResolving({ task: current, column }); return; }
     setTasks((list) => {
       const task = list.find((t) => t.id === id);
       if (!task) return list;
@@ -154,10 +183,12 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
   const deleteArchived = (id: string) => setArchive((a) => a.filter((x) => x.task.id !== id));
   const openArchived = (id: string) => { setArchiveOpen(false); setNewTask(null); setDrawerMode('archived'); setOpenIdState(id); };
   // Add Task (or a column's own "Add task") opens the empty ticket (Figma 946:12390); Submit puts it on the board.
-  const addTask = (column?: string) => {
-    setOpenIdState(null);
+  const addTask = (column?: string) => { setOpenIdState(null); setCreatingIn(column); };
+  const createOfType = (type: TicketType) => {
+    const column = creatingIn ?? undefined;
+    setCreatingIn(null);
     setDrawerMode('create');
-    setNewTask({ ...blankTask(`t-${Date.now()}`, `DR-${12458 + tasks.length + archive.length}`, column ?? board?.columns[0].id ?? 'initial'), board: board?.id });
+    setNewTask({ ...blankTask(`t-${Date.now()}`, `DR-${12458 + tasks.length + archive.length}`, column ?? board?.columns[0].id ?? 'initial', type), board: board?.id });
   };
   const submitTask = (task: Task) => {
     setTasks((list) => [task, ...list]);
@@ -271,8 +302,9 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
             <span className="wk-toolbar__divider" aria-hidden />
             <TextField label="Search tasks" hideLabel size="sm" iconStart="search" placeholder="Search" className="wk-toolbar__search" value={search} onChange={(e) => setSearch(e.target.value)} onClear={() => setSearch('')} />
             <Select label="Priority" placeholder="Priority" size="sm" className="wk-toolbar__select" value={priority} onChange={setPriority} onClear={() => setPriority('')} options={priorities} />
-            {(filterCount > 0 || search || priority) && (
-              <Button variant="text" size="sm" iconStart="x-in-circle" className="wk-toolbar__reset" onClick={() => { setFilters(noFilters); setSearch(''); setPriority(''); }}>Reset filters</Button>
+            <Select label="Ticket Type" placeholder="Ticket Type" size="sm" className="wk-toolbar__select" value={typeFilter} onChange={setTypeFilter} onClear={() => setTypeFilter('')} options={ticketTypes.map((t) => ({ value: t.value, label: t.label }))} />
+            {(filterCount > 0 || search || priority || typeFilter) && (
+              <Button variant="text" size="sm" iconStart="x-in-circle" className="wk-toolbar__reset" onClick={() => { setFilters(noFilters); setSearch(''); setPriority(''); setTypeFilter(''); }}>Reset filters</Button>
             )}
           </div>
           <MenuButton label={sort === 'manual' ? 'Sort by' : `Sort by: ${sorts.find((s) => s.value === sort)?.label}`} className="wk-toolbar__sort" choices={sorts} value={sort} onChange={(v) => setSort(v as Sort)} align="end" check={false}>
@@ -308,7 +340,7 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
                           actions={actionsFor(task)}
                           dragging={dragId === task.id}
                           onOpen={() => setOpenId(task.id)}
-                          onToggleDone={() => update(task.id, { done: !task.done })}
+                          onToggleDone={() => toggleDone(task)}
                           onDragStart={(e) => { setDragId(task.id); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', task.id); }}
                           onDragEnd={() => { setDragId(null); setDropAt(null); }}
                           onKeyMove={(dir) => step(task, dir)}
@@ -329,7 +361,7 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
             totalFor={(id) => tasks.filter((t) => onBoard(t) && t.column === id).length}
             actionsFor={actionsFor}
             onOpen={setOpenId}
-            onToggleDone={(t) => update(t.id, { done: !t.done })}
+            onToggleDone={toggleDone}
             archived={archive} onOpenArchived={openArchived} onRestore={restore} onAddTask={addTask}
           />
         )}
@@ -363,11 +395,14 @@ export function WerkstattPage({ startEmpty }: { startEmpty?: boolean }) {
 
       <FiltersDialog
         open={filtersOpen} value={filters}
-        count={(f) => tasks.filter((t) => onBoard(t) && matches(t, f, search, priority)).length}
+        count={(f) => tasks.filter((t) => onBoard(t) && matches(t, f, search, priority, typeFilter)).length}
         onApply={(f) => { setFilters(f); setFiltersOpen(false); }}
         onClose={() => setFiltersOpen(false)}
       />
+      <CreateTicketDialog open={creatingIn !== null} onClose={() => setCreatingIn(null)} onPick={createOfType} />
+      <ResolveMaintenanceDialog task={resolving?.task ?? null} onClose={() => setResolving(null)} onResolve={resolve} />
       <TaskDrawer
+        onResolve={(t, column) => setResolving({ task: t, column })}
         task={openTask} columns={board.columns} mode={drawerMode}
         archived={archivedOpen ? { by: archivedOpen.by, at: archivedOpen.at } : undefined}
         onClose={() => setOpenId(null)}

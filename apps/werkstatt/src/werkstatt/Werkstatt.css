@@ -585,3 +585,37 @@
 .wk-menu__item { justify-content: flex-start; }
 .wk-menu__label { flex: 1; }
 .wk-table.is-archived { min-width: 900px; }
+
+/*
+ * Ticket types (Figma 17285:54832, 17285:70832, 17285:72036). The colours are not final in Figma, so they live here
+ * once: the drawer header takes --wk-type, the chips a light tint of it. Candidates for Syn tokens once agreed.
+ */
+.is-damage { --wk-type: #ffca88; --wk-type-ink: var(--syn-color-black-eerie-black); }
+.is-maintenance { --wk-type: #de7272; --wk-type-ink: var(--syn-color-white-white); }
+.is-inspection { --wk-type: #9391c7; --wk-type-ink: var(--syn-color-white-white); }
+.wk-type { border-color: transparent; background: color-mix(in srgb, var(--wk-type) 55%, var(--syn-color-white-white)); color: var(--syn-color-black-eerie-black); }
+.wk-line__note.is-soon { color: var(--syn-color-secondary-amber); }
+
+/* Create ticket (Figma 17285:54832): three type cards. */
+.wk-create-types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--syn-space-12); margin: 0; padding: 0; list-style: none; }
+.wk-create-type {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--syn-space-8); width: 100%; height: 100%;
+  padding: var(--syn-space-16); border: 1px solid var(--syn-border-default, #e3e3e3); border-radius: var(--syn-radius-12, 12px);
+  background: var(--syn-color-white-white); color: var(--syn-text-primary); text-align: left; cursor: pointer;
+}
+.wk-create-type:hover { border-color: var(--wk-type); background: color-mix(in srgb, var(--wk-type) 10%, var(--syn-color-white-white)); }
+.wk-create-type:focus-visible { outline: 2px solid var(--syn-color-primary-candy-apple); outline-offset: 2px; }
+.wk-create-type__icon {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--wk-type); color: var(--wk-type-ink);
+}
+.wk-create-type__name { font: var(--syn-type-titles-title-5); }
+.wk-create-type__text { color: var(--syn-text-muted); font: var(--syn-type-text-body-xs-2); }
+@media (max-width: 640px) { .wk-create-types { grid-template-columns: 1fr; } }
+
+/* Resolve Maintenance (Figma 17285:69082). */
+.wk-resolve-dialog__field { margin-top: var(--syn-space-8); }
+.wk-resolve-dialog .syn-dialog__actions { flex-direction: column; align-items: stretch; }
+.wk-create-dialog { width: min(720px, calc(100vw - 32px)); max-width: none; }
+.wk-resolve-dialog .syn-dialog__actions { flex-direction: column; align-items: center; }
+.wk-resolve-dialog .syn-dialog__actions > .syn-button { flex: none; width: 100%; max-width: 360px; }

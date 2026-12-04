@@ -11,6 +11,30 @@ import damage3 from '../assets/werkstatt/damage-3.jpg';
 export type Priority = 'blocker' | 'high' | 'medium' | 'low';
 export type Condition = 'can-work' | 'cant-work' | 'destroyed';
 export type Insurance = 'yes' | 'no' | 'not-relevant';
+/** The three kinds of Werkstatt ticket (Figma 17285:54832): each has its own drawer and colour. */
+export type TicketType = 'damage' | 'maintenance' | 'inspection';
+
+/**
+ * Figma "Create ticket" (17285:54832), the drawers 17285:56542, 17156:71364 and 17285:55241. The colours are not final
+ * in Figma; they live in Werkstatt.css as --wk-type-* so they change in one place.
+ */
+export const ticketTypes: Array<{ value: TicketType; label: string; icon: 'damage' | 'maintenance' | 'teckcheck'; text: string }> = [
+  { value: 'damage', label: 'Damage', icon: 'damage', text: 'Report damage to a machine: what is damaged, where, with photos, and the cost of the repair.' },
+  { value: 'maintenance', label: 'Maintenance', icon: 'maintenance', text: 'Planned service at a working-hours interval; resolving it can schedule the next one.' },
+  { value: 'inspection', label: 'Technical inspection', icon: 'teckcheck', text: 'A periodic check with its result, the last and the next inspection date and the report.' },
+];
+export const ticketType = (t: TicketType) => ticketTypes.find((x) => x.value === t) ?? ticketTypes[0];
+
+/** Technical inspection result (Figma 17285:55339). */
+export interface InspectionResult {
+  kind?: string;
+  status?: 'success' | 'failed';
+  /** ISO dates. */
+  last?: string;
+  next?: string;
+  file?: string;
+}
+export const inspectionKinds = ['Annual safety inspection', 'UVV inspection', 'Crane inspection', 'Electrical test (DGUV V3)'];
 
 export interface Column {
   id: string;
@@ -23,6 +47,8 @@ export interface Column {
 
 export interface Task {
   id: string;
+  /** Damage, Maintenance or Technical inspection. */
+  type: TicketType;
   title: string;
   ticket: string;
   column: string;
@@ -52,6 +78,11 @@ export interface Task {
   createdAt: string;
   /** Sum of the ticket's Resources table, in Eur (List view "Recourse total"). */
   resourceTotal?: number;
+  /** Maintenance: the service interval and the working hours left until it is due (Figma "Due date (Working Hours)"). */
+  intervalHours?: number;
+  hoursLeft?: number;
+  /** Technical inspection: the result block. */
+  inspection?: InspectionResult;
 }
 
 export interface Board { id: string; name: string; columns: Column[] }
@@ -114,61 +145,64 @@ const volvo = (photo: string) => ({ name: 'Volvo F509', number: '118874455', pho
 const halensee = { name: 'Halensee Roadworks', city: 'Bremen', kind: 'project' as const };
 const lagerplatz = { name: 'Bremen Lagerplatz', city: 'Bremen', kind: 'warehouse' as const };
 const lorem = 'A thorough damage investigation is essential for accurate claims processing. It generally outlines: Characteristics of the item';
+const inspectionKindsDefault = 'Annual safety inspection';
 const base = { description: `${lorem} ${lorem}`, ticket: 'DR-12457', attachments: 2, comments: 8, createdBy: 'Max Mustermann', createdAt: at(-14, 9, 30), resourceTotal: 440 };
 
 export const initialTasks: Task[] = [
-  { ...base, id: 't1', title: 'inventorysation', column: 'initial', done: false, hours: 8, priority: 'blocker' },
+  { ...base, id: 't1', type: 'damage', title: 'inventorysation', column: 'initial', done: false, hours: 8, priority: 'blocker' },
   {
-    ...base, id: 't2', title: 'Engine check', column: 'initial', done: false, due: at(2), location: halensee,
+    ...base, id: 't2', type: 'damage', title: 'Engine check', column: 'initial', done: false, due: at(2), location: halensee,
     insurance: 'not-relevant', priority: 'blocker', condition: 'cant-work', tags: allTags,
   },
   {
-    ...base, id: 't3', title: 'Engine check', column: 'progress', done: false, equipment: volvo(damage1), due: at(1),
+    ...base, id: 't3', type: 'inspection', inspection: { kind: inspectionKindsDefault, last: at(-360), next: at(5) }, title: 'Annual safety inspection', column: 'progress', done: false, equipment: volvo(damage1), due: at(1),
     location: halensee, insurance: 'no', hours: 8, priority: 'low', condition: 'can-work', assignee: 'M.M',
   },
   {
-    ...base, id: 't4', title: 'Engine check', column: 'progress', done: true, equipment: volvo(damage2), due: at(0, 18, 0),
+    ...base, id: 't4', type: 'maintenance', intervalHours: 200, hoursLeft: 12, title: '200 h service', column: 'progress', done: false, equipment: volvo(damage2), due: at(0, 18, 0),
     location: lagerplatz, insurance: 'no', hours: 8, priority: 'medium', condition: 'can-work', assignee: 'M.M',
   },
   {
-    ...base, id: 't5', title: 'Engine check', column: 'progress', done: true, equipment: volvo(damage3), due: at(-3),
+    ...base, id: 't5', type: 'damage', title: 'Engine check', column: 'progress', done: true, equipment: volvo(damage3), due: at(-3),
     location: halensee, insurance: 'yes', hours: 8, priority: 'high', condition: 'destroyed', tags: allTags,
   },
   {
-    ...base, id: 't6', title: 'Engine check', column: 'done', done: true, equipment: volvo(damage1), due: at(-13), tookDays: 13,
+    ...base, id: 't6', type: 'maintenance', intervalHours: 500, hoursLeft: 0, title: '500 h service', column: 'done', done: true, equipment: volvo(damage1), due: at(-13), tookDays: 13,
     location: halensee, insurance: 'no', hours: 8, priority: 'medium', condition: 'can-work', tags: allTags, assignee: 'M.M', collaborators: ['A.S', 'L.M'],
   },
   {
-    ...base, id: 't7', title: 'Engine check', column: 'finished', done: true, equipment: volvo(damage2), due: at(-13), tookDays: 13,
+    ...base, id: 't7', type: 'inspection', inspection: { kind: inspectionKindsDefault, status: 'success', last: at(-13), next: at(352), file: 'Inspection report.pdf' }, title: 'UVV inspection', column: 'finished', done: true, equipment: volvo(damage2), due: at(-13), tookDays: 13,
     location: halensee, insurance: 'no', hours: 8, priority: 'medium', condition: 'can-work', tags: allTags, assignee: 'M.M',
   },
 ];
 
 /** The task a colleague adds while the board is open (Figma toast "Added Tire Rotation Problem"). */
 export const incomingTask: Task = {
-  ...base, id: 't-incoming', title: 'Tire Rotation Problem', column: 'initial', done: false, due: at(4),
+  ...base, id: 't-incoming', type: 'maintenance', intervalHours: 250, hoursLeft: 40, title: 'Tire Rotation Problem', column: 'initial', done: false, due: at(4),
   location: lagerplatz, insurance: 'no', priority: 'medium', condition: 'can-work', createdBy: 'Anna Schmidt', createdAt: new Date().toISOString(),
 };
 
 /** The empty ticket of "Create ticket" (946:12390). */
-export const blankTask = (id: string, ticket: string, column: string): Task => ({
-  id, title: '', description: '', ticket, column, done: false, attachments: 0, comments: 0,
+export const blankTask = (id: string, ticket: string, column: string, type: TicketType = 'damage'): Task => ({
+  id, type, title: '', description: '', ticket, column, done: false, attachments: 0, comments: 0,
+  ...(type === 'maintenance' ? { intervalHours: 200, hoursLeft: 200 } : {}),
+  ...(type === 'inspection' ? { inspection: {} } : {}),
   createdBy: 'Max Mustermann', createdAt: new Date().toISOString(),
 });
 
 /** An archived ticket: the ticket as it was, who archived it and when (Figma 8378:31073). */
 export interface ArchivedItem { task: Task; by: string; at: string }
 
-const archivedTask = (id: string, title: string, ticket: string, equipment: string, done: boolean): Task => ({
-  ...base, id, title, ticket, column: done ? 'done' : 'progress', done, equipment: { name: equipment, number: '118874455', photo: damage1 },
+const archivedTask = (id: string, title: string, ticket: string, equipment: string, done: boolean, type: TicketType = 'damage'): Task => ({
+  ...base, id, type, title, ticket, column: done ? 'done' : 'progress', done, equipment: { name: equipment, number: '118874455', photo: damage1 },
   due: at(-20), location: halensee, insurance: 'yes', priority: 'blocker', condition: 'cant-work', tags: allTags, assignee: 'M.M',
 });
 
 export const initialArchive: ArchivedItem[] = [
-  { task: archivedTask('a1', 'Tire Title Rotation', 'TR-67890', 'Honda Accord', true), by: 'Max Mustermann', at: '01.01.2029' },
+  { task: archivedTask('a1', 'Tire Title Rotation', 'TR-67890', 'Honda Accord', true, 'maintenance'), by: 'Max Mustermann', at: '01.01.2029' },
   { task: archivedTask('a2', 'Brake Pad Replacement', 'BP-12345', 'Toyota Camry', false), by: 'Jane Doe', at: '02.15.2029' },
-  { task: archivedTask('a3', 'Oil Change', 'OC-98765', 'Ford Fusion', true), by: 'John Smith', at: '03.10.2029' },
-  { task: archivedTask('a4', 'Battery Check', 'BC-54321', 'Nissan Altima', true), by: 'Emma Johnson', at: '04.05.2029' },
+  { task: archivedTask('a3', 'Oil Change', 'OC-98765', 'Ford Fusion', true, 'maintenance'), by: 'John Smith', at: '03.10.2029' },
+  { task: archivedTask('a4', 'Battery Check', 'BC-54321', 'Nissan Altima', true, 'inspection'), by: 'Emma Johnson', at: '04.05.2029' },
 ];
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
