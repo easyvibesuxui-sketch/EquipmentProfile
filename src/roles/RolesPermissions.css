@@ -39,7 +39,7 @@
 /* The tab text starts on the search field's left edge (16px from the card). */
 .rp-label__tab { margin: 0; padding: 0 var(--syn-space-16) 0 0; color: var(--syn-text-primary); font: var(--syn-type-titles-title-5); }
 
-/* Toolbar (52px): search 280x36 on the left; settings square and Role button, 24px apart, on the right. */
+/* Toolbar (52px): search 280x36 on the left; collapse/expand, settings and Role buttons, 16px apart, on the right. */
 .rp-toolbar {
   display: flex; align-items: center; justify-content: space-between; gap: var(--syn-space-12);
   min-height: 52px; padding: var(--syn-space-8) var(--syn-space-16); border-bottom: 1px solid var(--syn-surface-muted);
@@ -48,7 +48,7 @@
 .rp-search .syn-field__box { border-color: var(--syn-surface-muted); border-radius: 8px; padding-right: var(--syn-space-12); }
 .rp-search .syn-field__icon { color: var(--syn-text-muted); }
 .rp-search .syn-field__input::placeholder { color: var(--syn-text-muted); font: 400 16px/20px var(--syn-font-family-body); }
-.rp-toolbar__end { display: flex; align-items: center; gap: var(--syn-space-24); }
+.rp-toolbar__end { display: flex; align-items: center; gap: var(--syn-space-16); }
 .rp-settings {
   display: inline-flex; align-items: center; justify-content: center; width: var(--syn-size-control-sm); height: var(--syn-size-control-sm); padding: 0;
   border: 1px solid var(--syn-surface-muted); border-radius: 2px; background: var(--syn-surface-default); cursor: pointer;
