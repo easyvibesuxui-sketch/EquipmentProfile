@@ -10,10 +10,13 @@ const root = dirname(fileURLToPath(import.meta.url));
 // `--mode single` inlines everything into one HTML file (used for the review artifact).
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), ...(mode === 'single' ? [viteSingleFile()] : [])],
+  plugins: [react(), ...(mode === 'single' || mode === 'roles' ? [viteSingleFile()] : [])],
   resolve: {
     alias: { '@syn/design-system': resolve(root, 'vendor/syn-design-system/src/index.ts') },
     dedupe: ['react', 'react-dom'],
   },
-  build: { outDir: mode === 'single' ? 'dist-single' : 'dist' },
+  // `--mode roles` builds the Administration › Roles and Permissions page (roles.html) as one HTML file.
+  build: mode === 'roles'
+    ? { outDir: 'dist-roles', rollupOptions: { input: resolve(root, 'roles.html') } }
+    : { outDir: mode === 'single' ? 'dist-single' : 'dist' },
 }));

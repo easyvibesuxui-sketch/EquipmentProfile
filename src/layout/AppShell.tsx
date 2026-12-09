@@ -72,12 +72,12 @@ function Sidebar({ current }: { current: string }) {
 }
 
 /** Figma "TopNavigation": module name, the SAM wordmark, Create, notifications and the profile button. */
-function TopBar({ module }: { module: string }) {
+function TopBar({ module, brand }: { module: string; brand: string }) {
   const [profileOpen, setProfileOpen] = useState(false);
   return (
     <header className="ep-topbar">
       <p className="ep-topbar__module">{module}</p>
-      <p className="ep-topbar__brand" aria-hidden>SAM</p>
+      <p className="ep-topbar__brand" aria-hidden>{brand}</p>
       <div className="ep-topbar__actions">
         <Button variant="secondary" size="sm" iconStart="plus-in-circle" className="ep-topbar__create">Create</Button>
         <button type="button" className="ep-topbar__bell" aria-label="Notifications">
@@ -97,12 +97,12 @@ function TopBar({ module }: { module: string }) {
   );
 }
 
-export function AppShell({ module, current, children }: { module: string; current: string; children: ReactNode }) {
+export function AppShell({ module, current, brand = 'SAM', children }: { module: string; current: string; brand?: string; children: ReactNode }) {
   return (
     <div className="ep-shell syn-root">
       <Sidebar current={current} />
       <div className="ep-shell__body">
-        <TopBar module={module} />
+        <TopBar module={module} brand={brand} />
         <main className="ep-shell__main">{children}</main>
       </div>
     </div>

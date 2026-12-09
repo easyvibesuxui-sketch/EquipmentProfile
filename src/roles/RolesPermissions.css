@@ -1,0 +1,91 @@
+/* Administration › Roles and Permissions (Figma "Roles and Permissions C"). Colours and type are Syn tokens.
+   The three-state checkbox (Mantis full, Eerie Black partial, Silver Chalice outline off) is scoped here;
+   it could move to Syn's Checkbox later. */
+.rp-page { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 2px; min-height: calc(100vh - 56px - 56px); }
+
+.rp-subnav { padding: var(--syn-space-24) var(--syn-space-12); border-radius: var(--syn-radius-md, 12px) 0 0 var(--syn-radius-md, 12px); background: var(--syn-surface-default); }
+.rp-subnav__group + .rp-subnav__group { margin-top: var(--syn-space-16); }
+.rp-subnav__title { margin: 0 0 var(--syn-space-8) var(--syn-space-8); color: var(--syn-text-primary); font: var(--syn-type-titles-title-6); }
+.rp-subnav ul { display: flex; flex-direction: column; gap: var(--syn-space-2); margin: 0; padding: 0; list-style: none; }
+.rp-subnav__item {
+  display: flex; align-items: center; gap: var(--syn-space-10); height: var(--syn-size-control-sm); padding: 0 var(--syn-space-12);
+  border-radius: var(--syn-radius-sm, 8px); color: var(--syn-text-primary); font: var(--syn-type-titles-title-5); text-decoration: none; white-space: nowrap;
+}
+.rp-subnav__item:hover { background: var(--syn-surface-muted); }
+.rp-subnav__item[aria-current='page'] { background: var(--syn-surface-inverse); color: var(--syn-color-white-white); }
+.rp-subnav__item:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
+
+.rp-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 0 var(--syn-radius-md, 12px) var(--syn-radius-md, 12px) 0; background: var(--syn-surface-default); }
+.rp-card__title { margin: 0; padding: var(--syn-space-20, 20px) var(--syn-space-24) var(--syn-space-8); font: var(--syn-type-titles-title-5); }
+.rp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-12); padding: var(--syn-space-8) var(--syn-space-16) var(--syn-space-12); }
+.rp-search { width: min(300px, 100%); }
+.rp-toolbar__spacer { flex: 1; }
+
+.rp-scroll { flex: 1; overflow-x: auto; padding: 0 var(--syn-space-8); }
+.rp-matrix { display: grid; gap: 2px; min-width: 1100px; padding-bottom: 2px; background: var(--syn-surface-muted); }
+.rp-row { display: grid; grid-template-columns: minmax(280px, 1.3fr) repeat(6, minmax(128px, 1fr)); }
+
+.rp-row--head { position: sticky; top: 0; z-index: 1; gap: 1px; padding: var(--syn-space-4); background: var(--syn-surface-default); }
+.rp-head { display: flex; align-items: center; justify-content: space-between; gap: var(--syn-space-4); min-width: 0; padding: var(--syn-space-8) var(--syn-space-6) var(--syn-space-8) var(--syn-space-10); background: var(--syn-surface-muted); }
+.rp-head--perm { font: var(--syn-type-titles-title-5); }
+.rp-head__text { display: flex; flex-direction: column; gap: var(--syn-space-4); min-width: 0; }
+.rp-head__name { overflow: hidden; font: var(--syn-type-titles-title-5); white-space: nowrap; text-overflow: ellipsis; }
+.rp-head__meta { display: flex; align-items: center; gap: var(--syn-space-4); color: var(--syn-text-muted); font: var(--syn-type-titles-title-6); white-space: nowrap; }
+.rp-head__count { margin-left: var(--syn-space-6); color: var(--syn-text-primary); }
+
+.rp-row--module { height: 48px; background: var(--syn-surface-default); }
+.rp-row--item { height: 36px; }
+.rp-row--item > .rp-row__cell, .rp-row--item .rp-row__label { background: var(--syn-surface-default); }
+.rp-row__perm { display: flex; align-items: stretch; min-width: 0; padding-left: var(--syn-space-16); }
+.rp-row--item .rp-row__perm { padding-left: var(--syn-space-20, 20px); }
+.rp-row__label { display: flex; flex: 1; align-items: center; gap: var(--syn-space-8); min-width: 0; padding-left: var(--syn-space-4); white-space: nowrap; }
+.rp-row--module .rp-row__label { padding-left: 0; }
+.rp-row__module { font: var(--syn-type-titles-title-5); }
+.rp-row__name { font: var(--syn-type-components-choice-label); font-size: 14px; }
+.rp-row__cell { display: flex; align-items: center; justify-content: center; }
+.rp-key { overflow: hidden; color: var(--syn-text-muted); font: 500 11px/1 ui-monospace, Menlo, monospace; text-overflow: ellipsis; }
+
+/* Tree: dashed Silver Chalice guides, one 24px segment per level (Figma "branch": Middle, Last, Pass, Empty). */
+.rp-tree { display: flex; flex: none; }
+.rp-tree__seg { position: relative; width: 24px; }
+.rp-tree__seg.is-pass::before, .rp-tree__seg.is-mid::before, .rp-tree__seg.is-last::before {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 11px; border-left: 1px dashed var(--syn-text-muted);
+}
+.rp-tree__seg.is-last::before { bottom: 50%; }
+.rp-tree__seg.is-mid::after, .rp-tree__seg.is-last::after {
+  content: ''; position: absolute; top: 50%; right: 2px; left: 11px; border-top: 1px dashed var(--syn-text-muted);
+}
+
+.rp-chevron {
+  display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
+  border: 1px solid var(--syn-border-default); border-radius: var(--syn-radius-full); background: var(--syn-surface-default); color: var(--syn-text-primary); cursor: pointer;
+}
+.rp-chevron.is-open { border-color: var(--syn-surface-inverse); background: var(--syn-surface-inverse); color: var(--syn-color-white-white); }
+.rp-chevron:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
+
+/* Three-state checkbox on Syn's Checkbox. */
+.rp-check .syn-choice__row { gap: 0; }
+.rp-check .syn-choice__label:empty { display: none; }
+.rp-check .syn-choice__box { border-color: var(--syn-text-muted); background: var(--syn-surface-default); }
+.rp-check--full .syn-choice__input:checked + .syn-choice__box--check,
+.rp-check--full .syn-choice__row:hover .syn-choice__input:checked + .syn-choice__box--check { border-color: var(--syn-status-success); background: var(--syn-status-success); }
+.rp-check--partial .syn-choice__box,
+.rp-check--partial .syn-choice__row:hover .syn-choice__box { border-color: var(--syn-text-primary); background: var(--syn-text-primary); }
+.rp-check--partial .syn-choice__box::after {
+  content: ''; position: absolute; top: 50%; left: 50%; width: 9px; height: 2px; background: var(--syn-color-white-white); transform: translate(-50%, -50%);
+}
+
+.rp-empty { margin: 0; padding: var(--syn-space-40) var(--syn-space-24); background: var(--syn-surface-default); color: var(--syn-text-muted); text-align: center; }
+.rp-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--syn-space-12); padding: var(--syn-space-12) var(--syn-space-16); border-top: 1px solid var(--syn-border-default); color: var(--syn-text-muted); font: var(--syn-type-components-choice-label); font-size: 14px; }
+.rp-footer strong { color: var(--syn-text-primary); font-weight: 500; }
+
+@media (max-width: 1000px) {
+  .rp-page { grid-template-columns: minmax(0, 1fr); }
+  .rp-subnav { display: none; }
+  .rp-card { border-radius: var(--syn-radius-md, 12px); }
+}
+@media (max-width: 600px) {
+  .rp-row { grid-template-columns: 260px repeat(6, 104px); }
+  .rp-matrix { min-width: 0; width: max-content; }
+  .rp-toolbar__spacer { display: none; }
+}
