@@ -36,7 +36,8 @@
 
 /* Label row (44px) with the "Roles and Permissions" tab. */
 .rp-label { display: flex; flex: none; align-items: center; height: 44px; padding: 0 var(--syn-space-16); }
-.rp-label__tab { margin: 0; padding: 0 var(--syn-space-16) 0 var(--syn-space-12); color: var(--syn-text-primary); font: var(--syn-type-titles-title-5); }
+/* The tab text starts on the search field's left edge (16px from the card). */
+.rp-label__tab { margin: 0; padding: 0 var(--syn-space-16) 0 0; color: var(--syn-text-primary); font: var(--syn-type-titles-title-5); }
 
 /* Toolbar (52px): search 280x36 on the left; settings square and Role button, 24px apart, on the right. */
 .rp-toolbar {
