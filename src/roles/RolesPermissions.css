@@ -54,6 +54,15 @@
   border: 1px solid var(--syn-surface-muted); border-radius: 2px; background: var(--syn-surface-default); cursor: pointer;
 }
 .rp-settings:hover { border-color: var(--syn-border-muted); }
+/* Collapse all / Expand all (Figma "Small buttons" 36px) with the Jet "Collapse" / "Expand" tooltip below. */
+.rp-fold { display: flex; gap: var(--syn-space-8); }
+.rp-fold__btn { position: relative; }
+.rp-tip {
+  position: absolute; top: calc(100% + 6px); left: 50%; z-index: 5; padding: var(--syn-space-8); border-radius: 8px;
+  background: var(--syn-color-secondary-jet); color: var(--syn-color-white-white); font: 500 12px/normal var(--syn-font-family-body);
+  white-space: nowrap; transform: translateX(-50%); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s;
+}
+.rp-fold__btn:hover .rp-tip, .rp-fold__btn:focus-visible .rp-tip { opacity: 1; visibility: visible; }
 .rp-add.syn-button {
   gap: var(--syn-space-6); height: auto; padding: 9px var(--syn-space-16); border: 1px solid var(--syn-surface-muted); border-radius: 8px;
   background: var(--syn-surface-inverse); color: var(--syn-color-white-white); font: 500 14px/18px var(--syn-font-family-body);
@@ -94,10 +103,10 @@
 .rp-menu__item img { flex: none; }
 .rp-menu__item:hover, .rp-menu__item:focus-visible { background: var(--syn-surface-muted); outline: none; }
 
-/* Module rows: a 48px white row with 4px of Cultured left and right; rows sit 2px apart (the matrix gap). */
-.rp-row--module {
-  box-sizing: border-box; height: 48px; padding: 0 4px; background: var(--syn-surface-default); background-clip: content-box;
-}
+/* Module rows: a 48px white bar, 8px radius, with 4px of Cultured left and right; rows sit 2px apart (the matrix gap).
+   The bar is a pseudo-element so the row keeps the shared column grid. */
+.rp-row--module { position: relative; isolation: isolate; box-sizing: border-box; height: 48px; padding: 0 4px; }
+.rp-row--module::before { content: ''; position: absolute; inset: 0 4px; z-index: -1; border-radius: 8px; background: var(--syn-surface-default); }
 .rp-row--module .rp-row__perm { padding-left: 12px; }
 /* Item rows are transparent, so Cultured shows left of the label (indent and tree branch); label and cells are white. */
 .rp-row--item { height: 36px; }

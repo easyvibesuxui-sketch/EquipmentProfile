@@ -13,6 +13,8 @@ import subnavIcon from './assets/subnav.svg';
 import subnavSelectedIcon from './assets/subnavSelected.svg';
 import menuEditIcon from './assets/menuEdit.svg';
 import menuDeleteIcon from './assets/menuDelete.svg';
+import collapseAllIcon from './assets/collapseAll.svg';
+import expandAllIcon from './assets/expandAll.svg';
 import { RoleDialog } from './RoleDialog';
 import './RolesPermissions.css';
 
@@ -102,6 +104,11 @@ function RoleMenu({ role, onEdit, onDelete, onClose }: { role: Role; onEdit: () 
     </div>
   );
 }
+
+/** Ids of every group in the tree, in the same `parent/child` form the rows use. */
+const groupIds = (nodes: PermNode[], path = ''): string[] =>
+  nodes.flatMap((n) => (isGroup(n) ? [path + n.label, ...groupIds(n.children, `${path + n.label}/`)] : []));
+const allGroupIds = groupIds(permissionTree);
 
 export function RolesPermissions() {
   const [roles, setRoles] = useState<Role[]>(startRoles);
@@ -214,6 +221,16 @@ export function RolesPermissions() {
             value={query} onChange={(e) => setQuery(e.target.value)} onClear={() => setQuery('')}
           />
           <div className="rp-toolbar__end">
+            <div className="rp-fold" role="group" aria-label="Rows">
+              <button type="button" className="rp-settings rp-fold__btn" aria-label="Collapse all" onClick={() => setOpen(new Set())}>
+                <img src={collapseAllIcon} width={16} height={16} alt="" />
+                <span className="rp-tip" aria-hidden="true">Collapse</span>
+              </button>
+              <button type="button" className="rp-settings rp-fold__btn" aria-label="Expand all" onClick={() => setOpen(new Set(allGroupIds))}>
+                <img src={expandAllIcon} width={20} height={23} alt="" />
+                <span className="rp-tip" aria-hidden="true">Expand</span>
+              </button>
+            </div>
             <button type="button" className="rp-settings" aria-label="Matrix settings">
               <img src={settingsIcon} width={20} height={20} alt="" />
             </button>
