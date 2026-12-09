@@ -66,6 +66,8 @@
 .rp-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--syn-space-8); }
 .rp-matrix { --rp-cols: 6; display: grid; gap: 2px; min-width: calc(308px + var(--rp-cols) * 141px); background: var(--syn-surface-muted); }
 .rp-row { display: grid; grid-template-columns: minmax(300px, 400fr) repeat(var(--rp-cols), minmax(140px, 188fr)); gap: 1px; padding: 0 var(--syn-space-4); }
+/* Body rows: 2px inset, cells side by side (Figma "Rows · Syn cell, 2px Cultured lines"). */
+.rp-row--module, .rp-row--item { gap: 0; padding: 0 2px; }
 
 .rp-row--head { position: sticky; top: 0; z-index: 2; padding: var(--syn-space-4); background: var(--syn-surface-default); }
 .rp-head {
@@ -93,10 +95,13 @@
 .rp-menu__item:hover, .rp-menu__item:focus-visible { background: var(--syn-surface-muted); outline: none; }
 
 .rp-row--module { height: 48px; border-radius: 2px; background: var(--syn-surface-default); }
-.rp-row--item { height: 36px; background: var(--syn-surface-default); }
+/* Item rows are transparent, so Cultured shows left of the label (indent and tree branch); label and cells are white. */
+.rp-row--item { height: 36px; }
+.rp-row--item .rp-row__cell { background: var(--syn-surface-default); }
 .rp-row__perm { display: flex; align-items: center; min-width: 0; padding-left: 14px; white-space: nowrap; }
-.rp-row--module .rp-row__perm { padding-left: var(--syn-space-12); }
-.rp-row--item .rp-row__perm { align-self: stretch; padding-left: var(--syn-space-16); }
+.rp-row--item .rp-row__perm { align-self: stretch; padding-left: 18px; }
+.rp-row__label { display: flex; flex: 1; align-items: center; min-width: 0; }
+.rp-row--item .rp-row__label { align-self: stretch; background: var(--syn-surface-default); }
 .rp-row__module, .rp-row__name { overflow: hidden; padding: 0 var(--syn-space-8); color: var(--syn-text-primary); text-overflow: ellipsis; }
 .rp-row__module { font: var(--syn-type-titles-title-5); }
 .rp-row__name { font: 400 14px/18px var(--syn-font-family-body); }
