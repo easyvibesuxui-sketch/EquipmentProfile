@@ -101,7 +101,9 @@
 .rp-row__perm { display: flex; align-items: center; min-width: 0; padding-left: 14px; white-space: nowrap; }
 .rp-row--item .rp-row__perm { align-self: stretch; padding-left: 18px; }
 .rp-row__label { display: flex; flex: 1; align-items: center; min-width: 0; }
-.rp-row--item .rp-row__label { align-self: stretch; background: var(--syn-surface-default); }
+.rp-row--item .rp-row__label { align-self: stretch; border-radius: 8px 0 0 8px; background: var(--syn-surface-default); }
+/* The white strip of an item row (label to last cell) is rounded 8px at both ends. */
+.rp-row--item .rp-row__cell:last-child { border-radius: 0 8px 8px 0; }
 .rp-row__module, .rp-row__name { overflow: hidden; padding: 0 var(--syn-space-8); color: var(--syn-text-primary); text-overflow: ellipsis; }
 .rp-row__module { font: var(--syn-type-titles-title-5); }
 .rp-row__name { font: 400 14px/18px var(--syn-font-family-body); }
