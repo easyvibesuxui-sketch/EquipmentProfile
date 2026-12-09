@@ -1,91 +1,151 @@
-/* Administration › Roles and Permissions (Figma "Roles and Permissions C"). Colours and type are Syn tokens.
-   The three-state checkbox (Mantis full, Eerie Black partial, Silver Chalice outline off) is scoped here;
-   it could move to Syn's Checkbox later. */
-.rp-page { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 2px; min-height: calc(100vh - 56px - 56px); }
+/* Administration › Roles and Permissions (Figma "Roles and Permissions C", 10641:12360). Colours and type are Syn tokens;
+   icons are exported from the frame (./assets). The three-state checkbox (Mantis full, Eerie Black partial, Silver off)
+   is scoped here; it could move to Syn's Checkbox later. */
 
-.rp-subnav { padding: var(--syn-space-24) var(--syn-space-12); border-radius: var(--syn-radius-md, 12px) 0 0 var(--syn-radius-md, 12px); background: var(--syn-surface-default); }
-.rp-subnav__group + .rp-subnav__group { margin-top: var(--syn-space-16); }
-.rp-subnav__title { margin: 0 0 var(--syn-space-8) var(--syn-space-8); color: var(--syn-text-primary); font: var(--syn-type-titles-title-6); }
-.rp-subnav ul { display: flex; flex-direction: column; gap: var(--syn-space-2); margin: 0; padding: 0; list-style: none; }
-.rp-subnav__item {
-  display: flex; align-items: center; gap: var(--syn-space-10); height: var(--syn-size-control-sm); padding: 0 var(--syn-space-12);
-  border-radius: var(--syn-radius-sm, 8px); color: var(--syn-text-primary); font: var(--syn-type-titles-title-5); text-decoration: none; white-space: nowrap;
+/* Figma: the page sits 24px from the side bar, 8px under the top bar and 16px from the right and bottom edges. */
+.ep-shell__main:has(> .rp-page) { padding: var(--syn-space-8) var(--syn-space-16) var(--syn-space-16) var(--syn-space-24); }
+
+.rp-page {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 2px;
+  height: max(560px, calc(100vh - var(--syn-size-control-lg) - 24px));
 }
+
+/* Secondary navigation: white, 12px left corners, padding 24/12; titles Title 6; items 36px, Title 5. */
+.rp-subnav {
+  display: flex; flex-direction: column; gap: var(--syn-space-12); overflow-y: auto;
+  padding: var(--syn-space-24) var(--syn-space-12); border-radius: 12px 0 0 12px; background: var(--syn-surface-default);
+}
+.rp-subnav__group { display: flex; flex-direction: column; gap: var(--syn-space-8); }
+.rp-subnav__title { margin: 0; color: var(--syn-text-primary); font: var(--syn-type-titles-title-6); }
+.rp-subnav ul { display: flex; flex-direction: column; gap: var(--syn-space-4); margin: 0; padding: 0; list-style: none; }
+.rp-subnav__item {
+  display: flex; align-items: center; gap: var(--syn-space-6); height: var(--syn-size-control-sm); padding: 0 var(--syn-space-12) 0 var(--syn-space-8);
+  border-radius: 8px; color: var(--syn-text-primary); font: var(--syn-type-titles-title-5); text-decoration: none; white-space: nowrap;
+}
+.rp-subnav__item img { flex: none; }
 .rp-subnav__item:hover { background: var(--syn-surface-muted); }
 .rp-subnav__item[aria-current='page'] { background: var(--syn-surface-inverse); color: var(--syn-color-white-white); }
 .rp-subnav__item:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
 
-.rp-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: 0 var(--syn-radius-md, 12px) var(--syn-radius-md, 12px) 0; background: var(--syn-surface-default); }
-.rp-card__title { margin: 0; padding: var(--syn-space-20, 20px) var(--syn-space-24) var(--syn-space-8); font: var(--syn-type-titles-title-5); }
-.rp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-12); padding: var(--syn-space-8) var(--syn-space-16) var(--syn-space-12); }
-.rp-search { width: min(300px, 100%); }
-.rp-toolbar__spacer { flex: 1; }
+.rp-card {
+  display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
+  border-radius: 0 12px 12px 0; background: var(--syn-surface-default);
+}
 
-.rp-scroll { flex: 1; overflow-x: auto; padding: 0 var(--syn-space-8); }
-.rp-matrix { display: grid; gap: 2px; min-width: 1100px; padding-bottom: 2px; background: var(--syn-surface-muted); }
-.rp-row { display: grid; grid-template-columns: minmax(280px, 1.3fr) repeat(6, minmax(128px, 1fr)); }
+/* Label row (44px) with the "Roles and Permissions" tab. */
+.rp-label { display: flex; flex: none; align-items: center; height: 44px; padding: 0 var(--syn-space-16); }
+.rp-label__tab { margin: 0; padding: 0 var(--syn-space-16) 0 var(--syn-space-12); color: var(--syn-text-primary); font: var(--syn-type-titles-title-5); }
 
-.rp-row--head { position: sticky; top: 0; z-index: 1; gap: 1px; padding: var(--syn-space-4); background: var(--syn-surface-default); }
-.rp-head { display: flex; align-items: center; justify-content: space-between; gap: var(--syn-space-4); min-width: 0; padding: var(--syn-space-8) var(--syn-space-6) var(--syn-space-8) var(--syn-space-10); background: var(--syn-surface-muted); }
-.rp-head--perm { font: var(--syn-type-titles-title-5); }
-.rp-head__text { display: flex; flex-direction: column; gap: var(--syn-space-4); min-width: 0; }
-.rp-head__name { overflow: hidden; font: var(--syn-type-titles-title-5); white-space: nowrap; text-overflow: ellipsis; }
-.rp-head__meta { display: flex; align-items: center; gap: var(--syn-space-4); color: var(--syn-text-muted); font: var(--syn-type-titles-title-6); white-space: nowrap; }
-.rp-head__count { margin-left: var(--syn-space-6); color: var(--syn-text-primary); }
+/* Toolbar (52px): search 280x36 on the left; settings square and Role button, 24px apart, on the right. */
+.rp-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--syn-space-12);
+  min-height: 52px; padding: var(--syn-space-8) var(--syn-space-16); border-bottom: 1px solid var(--syn-surface-muted);
+}
+.rp-search { width: min(280px, 100%); }
+.rp-search .syn-field__box { border-color: var(--syn-surface-muted); border-radius: 8px; padding-right: var(--syn-space-12); }
+.rp-search .syn-field__icon { color: var(--syn-text-muted); }
+.rp-search .syn-field__input::placeholder { color: var(--syn-text-muted); font: 400 16px/20px var(--syn-font-family-body); }
+.rp-toolbar__end { display: flex; align-items: center; gap: var(--syn-space-24); }
+.rp-settings {
+  display: inline-flex; align-items: center; justify-content: center; width: var(--syn-size-control-sm); height: var(--syn-size-control-sm); padding: 0;
+  border: 1px solid var(--syn-surface-muted); border-radius: 2px; background: var(--syn-surface-default); cursor: pointer;
+}
+.rp-settings:hover { border-color: var(--syn-border-muted); }
+.rp-add.syn-button {
+  gap: var(--syn-space-6); height: auto; padding: 9px var(--syn-space-16); border: 1px solid var(--syn-surface-muted); border-radius: 8px;
+  background: var(--syn-surface-inverse); color: var(--syn-color-white-white); font: 500 14px/18px var(--syn-font-family-body);
+}
+.rp-add.syn-button:hover:not(:disabled) { background: var(--syn-color-secondary-jet); }
+.rp-add .syn-icon { width: 14px; height: 14px; }
+.rp-settings:focus-visible, .rp-more:focus-visible, .rp-chevron:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
 
-.rp-row--module { height: 48px; background: var(--syn-surface-default); }
-.rp-row--item { height: 36px; }
-.rp-row--item > .rp-row__cell, .rp-row--item .rp-row__label { background: var(--syn-surface-default); }
-.rp-row__perm { display: flex; align-items: stretch; min-width: 0; padding-left: var(--syn-space-16); }
-.rp-row--item .rp-row__perm { padding-left: var(--syn-space-20, 20px); }
-.rp-row__label { display: flex; flex: 1; align-items: center; gap: var(--syn-space-8); min-width: 0; padding-left: var(--syn-space-4); white-space: nowrap; }
-.rp-row--module .rp-row__label { padding-left: 0; }
+/* Matrix: Cultured between the rows; the header and module rows are white. */
+.rp-scroll { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--syn-space-8); }
+.rp-matrix { display: grid; gap: 2px; min-width: 1160px; background: var(--syn-surface-muted); }
+.rp-row { display: grid; grid-template-columns: minmax(300px, 400fr) repeat(6, minmax(140px, 188fr)); gap: 1px; padding: 0 var(--syn-space-4); }
+
+.rp-row--head { position: sticky; top: 0; z-index: 2; padding: var(--syn-space-4); background: var(--syn-surface-default); }
+.rp-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--syn-space-4); min-width: 0; height: 44px;
+  padding: var(--syn-space-6) var(--syn-space-8); border-radius: 2px; background: var(--syn-surface-muted);
+}
+.rp-head--perm { color: var(--syn-text-primary); font: var(--syn-type-titles-title-5); }
+.rp-head__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rp-head__name { overflow: hidden; color: var(--syn-text-primary); font: var(--syn-type-titles-title-5); white-space: nowrap; text-overflow: ellipsis; }
+.rp-more { display: inline-flex; flex: none; padding: 0; border: 0; background: none; cursor: pointer; }
+
+.rp-row--module { height: 48px; border-radius: 2px; background: var(--syn-surface-default); }
+.rp-row--item { height: 36px; background: var(--syn-surface-default); }
+.rp-row__perm { display: flex; align-items: center; min-width: 0; padding-left: 14px; white-space: nowrap; }
+.rp-row--module .rp-row__perm { padding-left: var(--syn-space-12); }
+.rp-row--item .rp-row__perm { align-self: stretch; padding-left: var(--syn-space-16); }
+.rp-row__module, .rp-row__name { overflow: hidden; padding: 0 var(--syn-space-8); color: var(--syn-text-primary); text-overflow: ellipsis; }
 .rp-row__module { font: var(--syn-type-titles-title-5); }
-.rp-row__name { font: var(--syn-type-components-choice-label); font-size: 14px; }
+.rp-row__name { font: 400 14px/18px var(--syn-font-family-body); }
 .rp-row__cell { display: flex; align-items: center; justify-content: center; }
-.rp-key { overflow: hidden; color: var(--syn-text-muted); font: 500 11px/1 ui-monospace, Menlo, monospace; text-overflow: ellipsis; }
 
-/* Tree: dashed Silver Chalice guides, one 24px segment per level (Figma "branch": Middle, Last, Pass, Empty). */
-.rp-tree { display: flex; flex: none; }
-.rp-tree__seg { position: relative; width: 24px; }
-.rp-tree__seg.is-pass::before, .rp-tree__seg.is-mid::before, .rp-tree__seg.is-last::before {
-  content: ''; position: absolute; top: 0; bottom: 0; left: 11px; border-left: 1px dashed var(--syn-text-muted);
-}
-.rp-tree__seg.is-last::before { bottom: 50%; }
-.rp-tree__seg.is-mid::after, .rp-tree__seg.is-last::after {
-  content: ''; position: absolute; top: 50%; right: 2px; left: 11px; border-top: 1px dashed var(--syn-text-muted);
-}
+/* Tree: Figma "branch" (Middle, Last, Pass, Empty), 24px wide, running through the 2px gap between rows. */
+.rp-tree { display: flex; flex: none; align-self: stretch; margin: -1px 0; }
+.rp-tree__seg { width: 24px; background: center / 24px 40px no-repeat; }
 
-.rp-chevron {
-  display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; padding: 0;
-  border: 1px solid var(--syn-border-default); border-radius: var(--syn-radius-full); background: var(--syn-surface-default); color: var(--syn-text-primary); cursor: pointer;
-}
-.rp-chevron.is-open { border-color: var(--syn-surface-inverse); background: var(--syn-surface-inverse); color: var(--syn-color-white-white); }
-.rp-chevron:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
+.rp-chevron { display: inline-flex; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.rp-chevron img { display: block; }
 
-/* Three-state checkbox on Syn's Checkbox. */
+/* Three-state checkbox on Syn's Checkbox: 20px, 1.5px border, 2px corners. */
 .rp-check .syn-choice__row { gap: 0; }
 .rp-check .syn-choice__label:empty { display: none; }
-.rp-check .syn-choice__box { border-color: var(--syn-text-muted); background: var(--syn-surface-default); }
+.rp-check .syn-choice__box,
+.rp-check .syn-choice__row:hover .syn-choice__box { border-color: var(--syn-text-muted); background: var(--syn-surface-default); }
 .rp-check--full .syn-choice__input:checked + .syn-choice__box--check,
 .rp-check--full .syn-choice__row:hover .syn-choice__input:checked + .syn-choice__box--check { border-color: var(--syn-status-success); background: var(--syn-status-success); }
 .rp-check--partial .syn-choice__box,
 .rp-check--partial .syn-choice__row:hover .syn-choice__box { border-color: var(--syn-text-primary); background: var(--syn-text-primary); }
 .rp-check--partial .syn-choice__box::after {
-  content: ''; position: absolute; top: 50%; left: 50%; width: 9px; height: 2px; background: var(--syn-color-white-white); transform: translate(-50%, -50%);
+  content: ''; position: absolute; top: 7.5px; left: 3.5px; width: 10px; height: 2px; border-radius: 1px; background: var(--syn-color-white-white);
 }
+.rp-check--off .syn-choice__row:hover .syn-choice__box { border-color: var(--syn-color-secondary-jet); }
 
 .rp-empty { margin: 0; padding: var(--syn-space-40) var(--syn-space-24); background: var(--syn-surface-default); color: var(--syn-text-muted); text-align: center; }
-.rp-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--syn-space-12); padding: var(--syn-space-12) var(--syn-space-16); border-top: 1px solid var(--syn-border-default); color: var(--syn-text-muted); font: var(--syn-type-components-choice-label); font-size: 14px; }
-.rp-footer strong { color: var(--syn-text-primary); font-weight: 500; }
+
+/* Footer (48px): "Count" and the number in Silver, shadow above. */
+.rp-footer {
+  position: relative; z-index: 3; display: flex; flex: none; align-items: center; gap: var(--syn-space-8); height: 48px; padding: 0 var(--syn-space-8);
+  border-radius: 0 0 12px 0; background: var(--syn-surface-default); box-shadow: 1px -3px 3px rgba(21, 21, 21, 0.08);
+  color: var(--syn-text-muted); font: 500 14px/1.4 var(--syn-font-family-body);
+}
+
+/* Users hover (Figma "Hover" 10890:102116): Jet panel, Smoke chips with a Silver border, four to a row. */
+.rp-users { position: relative; display: inline-flex; }
+.rp-users__trigger {
+  display: inline-flex; align-items: center; gap: var(--syn-space-4); padding: 0; border: 0; background: none;
+  color: var(--syn-text-muted); font: 500 10px/1.4 var(--syn-font-family-body); white-space: nowrap; cursor: default;
+}
+.rp-users__trigger:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
+.rp-users__pop {
+  position: absolute; top: calc(100% + 8px); left: -8px; z-index: 5; display: none; flex-direction: column; gap: var(--syn-space-8);
+  padding: var(--syn-space-8); border-radius: 8px; background: var(--syn-color-secondary-jet);
+}
+.rp-users__pop.is-end { right: -8px; left: auto; }
+/* An invisible bridge over the gap, so the pointer can move onto the panel. */
+.rp-users__pop::before { content: ''; position: absolute; right: 0; bottom: 100%; left: 0; height: 8px; }
+.rp-users:hover .rp-users__pop, .rp-users:focus-within .rp-users__pop { display: flex; }
+.rp-users__line { display: flex; gap: var(--syn-space-8); }
+.rp-users__chip {
+  padding: var(--syn-space-4) var(--syn-space-8); border: 1px solid var(--syn-text-muted); border-radius: 12px;
+  background: var(--syn-color-light-smoke); color: var(--syn-text-primary); font: 500 12px/1.4 var(--syn-font-family-body); white-space: nowrap;
+}
 
 @media (max-width: 1000px) {
   .rp-page { grid-template-columns: minmax(0, 1fr); }
   .rp-subnav { display: none; }
-  .rp-card { border-radius: var(--syn-radius-md, 12px); }
+  .rp-card { border-radius: 12px; }
 }
 @media (max-width: 600px) {
-  .rp-row { grid-template-columns: 260px repeat(6, 104px); }
+  .ep-shell__main:has(> .rp-page) { padding: var(--syn-space-8); }
+  .rp-row { grid-template-columns: 240px repeat(6, 120px); }
   .rp-matrix { min-width: 0; width: max-content; }
-  .rp-toolbar__spacer { display: none; }
+  .rp-users__line { flex-wrap: wrap; }
+  .rp-users__pop { max-width: 80vw; }
 }

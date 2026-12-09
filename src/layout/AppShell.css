@@ -100,6 +100,7 @@
   pointer-events: none;
 }
 .ep-topbar__actions { display: flex; align-items: center; gap: var(--syn-space-24); }
+.ep-topbar__account { display: flex; align-items: center; gap: var(--syn-space-8); }
 /* Figma "Smallest Button": white with a Cultured border; Cultured fill on hover. */
 .ep-topbar__create.syn-button--secondary {
   gap: var(--syn-space-6);

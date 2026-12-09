@@ -11,6 +11,7 @@ import invoicingIcon from '../assets/icons/nav-invoicing.png';
 import reportsIcon from '../assets/icons/nav-reports.png';
 import settingsIcon from '../assets/icons/nav-settings.png';
 import bellIcon from '../assets/icons/bell.png';
+import menuIcon from '../roles/assets/menu.svg';
 import './AppShell.css';
 
 /** An icon cropped from the Figma frame, drawn as a mask so it takes the text colour. */
@@ -71,27 +72,36 @@ function Sidebar({ current }: { current: string }) {
   );
 }
 
-/** Figma "TopNavigation": module name, the SAM wordmark, Create, notifications and the profile button. */
+/** Figma "TopNavigation": module name, the wordmark, notifications and the profile button.
+    SAM has a Create button; RAM has the menu button next to the profile instead. */
 function TopBar({ module, brand }: { module: string; brand: string }) {
+  const ram = brand === 'RAM';
   const [profileOpen, setProfileOpen] = useState(false);
   return (
     <header className="ep-topbar">
       <p className="ep-topbar__module">{module}</p>
       <p className="ep-topbar__brand" aria-hidden>{brand}</p>
       <div className="ep-topbar__actions">
-        <Button variant="secondary" size="sm" iconStart="plus-in-circle" className="ep-topbar__create">Create</Button>
+        {!ram && <Button variant="secondary" size="sm" iconStart="plus-in-circle" className="ep-topbar__create">Create</Button>}
         <button type="button" className="ep-topbar__bell" aria-label="Notifications">
           <MaskIcon src={bellIcon} size={[16, 18]} />
         </button>
-        <button
-          type="button"
-          className="ep-topbar__profile"
-          aria-label="Profile: Max Mustermann"
-          aria-expanded={profileOpen}
-          onClick={() => setProfileOpen(!profileOpen)}
-        >
-          <span className="syn-title-text">M.M.</span>
-        </button>
+        <span className="ep-topbar__account">
+          {ram && (
+            <button type="button" className="ep-topbar__bell" aria-label="Menu">
+              <MaskIcon src={menuIcon} size={[16, 11]} />
+            </button>
+          )}
+          <button
+            type="button"
+            className="ep-topbar__profile"
+            aria-label="Profile: Max Mustermann"
+            aria-expanded={profileOpen}
+            onClick={() => setProfileOpen(!profileOpen)}
+          >
+            <span className="syn-title-text">M.M.</span>
+          </button>
+        </span>
       </div>
     </header>
   );
