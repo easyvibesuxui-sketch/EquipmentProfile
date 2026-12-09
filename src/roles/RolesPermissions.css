@@ -54,6 +54,8 @@
   border: 1px solid var(--syn-surface-muted); border-radius: 2px; background: var(--syn-surface-default); cursor: pointer;
 }
 .rp-settings:hover { border-color: var(--syn-border-muted); }
+/* The settings glyph sits 1px inside its 20px frame; draw it so the glyph itself is 20px, the same as the collapse/expand icon. */
+.rp-settings > img { display: block; width: calc(20px * 20 / 18); height: calc(20px * 20 / 18); }
 /* Collapse all / Expand all: one toggle the size of the settings square (36px, Cultured border, radius 2),
    with the Jet "Collapse" / "Expand" tooltip below. Both icons are drawn in the same 20px box, like the settings icon. */
 .rp-fold {
