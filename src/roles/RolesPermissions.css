@@ -54,15 +54,21 @@
   border: 1px solid var(--syn-surface-muted); border-radius: 2px; background: var(--syn-surface-default); cursor: pointer;
 }
 .rp-settings:hover { border-color: var(--syn-border-muted); }
-/* Collapse all / Expand all (Figma "Small buttons" 36px) with the Jet "Collapse" / "Expand" tooltip below. */
-.rp-fold { display: flex; gap: var(--syn-space-8); }
-.rp-fold__btn { position: relative; }
+/* Collapse all / Expand all: one toggle (Figma "Small buttons" 24px: 4px around a 16px icon, Cultured border, radius 6),
+   with the Jet "Collapse" / "Expand" tooltip below. Both icons are drawn in the same 16px box. */
+.rp-fold {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 24px; height: 24px; padding: 0;
+  border: 1px solid var(--syn-surface-muted); border-radius: 6px; background: var(--syn-surface-default); cursor: pointer;
+}
+.rp-fold:hover { border-color: var(--syn-border-muted); }
+.rp-fold:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
+.rp-fold img { display: block; width: 16px; height: 16px; object-fit: contain; }
 .rp-tip {
   position: absolute; top: calc(100% + 6px); left: 50%; z-index: 5; padding: var(--syn-space-8); border-radius: 8px;
   background: var(--syn-color-secondary-jet); color: var(--syn-color-white-white); font: 500 12px/normal var(--syn-font-family-body);
   white-space: nowrap; transform: translateX(-50%); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .12s;
 }
-.rp-fold__btn:hover .rp-tip, .rp-fold__btn:focus-visible .rp-tip { opacity: 1; visibility: visible; }
+.rp-fold:hover .rp-tip, .rp-fold:focus-visible .rp-tip { opacity: 1; visibility: visible; }
 .rp-add.syn-button {
   gap: var(--syn-space-6); height: auto; padding: 9px var(--syn-space-16); border: 1px solid var(--syn-surface-muted); border-radius: 8px;
   background: var(--syn-surface-inverse); color: var(--syn-color-white-white); font: 500 14px/18px var(--syn-font-family-body);

@@ -221,16 +221,13 @@ export function RolesPermissions() {
             value={query} onChange={(e) => setQuery(e.target.value)} onClear={() => setQuery('')}
           />
           <div className="rp-toolbar__end">
-            <div className="rp-fold" role="group" aria-label="Rows">
-              <button type="button" className="rp-settings rp-fold__btn" aria-label="Collapse all" onClick={() => setOpen(new Set())}>
-                <img src={collapseAllIcon} width={16} height={16} alt="" />
-                <span className="rp-tip" aria-hidden="true">Collapse</span>
-              </button>
-              <button type="button" className="rp-settings rp-fold__btn" aria-label="Expand all" onClick={() => setOpen(new Set(allGroupIds))}>
-                <img src={expandAllIcon} width={20} height={23} alt="" />
-                <span className="rp-tip" aria-hidden="true">Expand</span>
-              </button>
-            </div>
+            <button
+              type="button" className="rp-fold" aria-label={open.size ? 'Collapse all' : 'Expand all'}
+              onClick={() => setOpen(open.size ? new Set() : new Set(allGroupIds))}
+            >
+              <img src={open.size ? collapseAllIcon : expandAllIcon} width={16} height={16} alt="" />
+              <span className="rp-tip" aria-hidden="true">{open.size ? 'Collapse' : 'Expand'}</span>
+            </button>
             <button type="button" className="rp-settings" aria-label="Matrix settings">
               <img src={settingsIcon} width={20} height={20} alt="" />
             </button>
