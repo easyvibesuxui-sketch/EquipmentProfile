@@ -173,7 +173,6 @@ export function RolesPermissions() {
                 <span className="rp-tree__seg" style={{ backgroundImage: `url("${branchOf[last ? 'last' : 'mid']}")` }} />
               </span>
             )}
-            <span className="rp-row__label">
             {group && (
               <button
                 type="button"
@@ -185,7 +184,8 @@ export function RolesPermissions() {
                 <img src={expanded ? chevronOpenIcon : chevronClosedIcon} width={24} height={24} alt="" />
               </button>
             )}
-            <span className={depth === 0 || group ? 'rp-row__module syn-title-text' : 'rp-row__name'}>{n.label}</span>
+            <span className="rp-row__label">
+              <span className={depth === 0 || group ? 'rp-row__module syn-title-text' : 'rp-row__name'}>{n.label}</span>
             </span>
           </div>
           {roles.map((role) => (
