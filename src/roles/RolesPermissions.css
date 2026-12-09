@@ -117,10 +117,11 @@
 }
 
 /* Users hover (Figma "Hover" 10890:102116): Jet panel, Smoke chips with a Silver border, four to a row. */
-.rp-users { position: relative; display: inline-flex; }
+.rp-users { position: relative; display: inline-flex; min-height: 14px; align-items: center; }
+.rp-users__trigger img { display: block; flex: none; }
 .rp-users__trigger {
   display: inline-flex; align-items: center; gap: var(--syn-space-4); padding: 0; border: 0; background: none;
-  color: var(--syn-text-muted); font: 500 10px/1.4 var(--syn-font-family-body); white-space: nowrap; cursor: default;
+  color: var(--syn-text-muted); font: 500 10px/12px var(--syn-font-family-body); white-space: nowrap; cursor: default;
 }
 .rp-users__trigger:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
 .rp-users__pop {
