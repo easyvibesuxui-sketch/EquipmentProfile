@@ -94,7 +94,11 @@
 .rp-menu__item img { flex: none; }
 .rp-menu__item:hover, .rp-menu__item:focus-visible { background: var(--syn-surface-muted); outline: none; }
 
-.rp-row--module { height: 48px; border-radius: 2px; background: var(--syn-surface-default); }
+/* Module rows: a 48px white row with 4px of Cultured on every side (the white is clipped to the content box). */
+.rp-row--module {
+  box-sizing: border-box; height: 56px; padding: 4px; background: var(--syn-surface-default); background-clip: content-box;
+}
+.rp-row--module .rp-row__perm { padding-left: 12px; }
 /* Item rows are transparent, so Cultured shows left of the label (indent and tree branch); label and cells are white. */
 .rp-row--item { height: 36px; }
 .rp-row--item .rp-row__cell { background: var(--syn-surface-default); }
