@@ -1,0 +1,106 @@
+/* Settings (Figma SAM Design, Administration page). Values from the Security screen 18267:77170. */
+
+/* Figma "Main Content" padding 8/16/24 and 24px from the side bar. */
+.ad-app .ep-shell__main { display: flex; padding: var(--syn-space-8) var(--syn-space-16) var(--syn-space-24) var(--syn-space-24); }
+
+/* "Main Container": the navigation and the content, 2px apart, as tall as the screen allows. */
+.ad-settings {
+  display: flex;
+  flex: 1;
+  gap: var(--syn-space-2);
+  min-width: 0;
+  min-height: calc(100vh - var(--syn-size-control-lg) - 32px);
+}
+
+/* "Settings Navigation": 320px, white, items 304 x 48, 2px apart, 24px from the top; Notification Center at the
+   bottom, 24px from the edge. */
+.ad-nav {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 320px;
+  padding: var(--syn-space-24) var(--syn-space-8);
+  border-radius: var(--syn-radius-widget) 0 0 var(--syn-radius-widget);
+  background: var(--syn-surface-default);
+}
+.ad-nav__list { display: flex; flex-direction: column; gap: var(--syn-space-2); margin: 0; padding: 0; list-style: none; }
+/* "Second navigation Tab": padding 12/8, 6px gap, 4px corners; selected: Candy Apple 5% fill and a 2px left edge. */
+.ad-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--syn-space-6);
+  height: 48px;
+  padding: var(--syn-space-12) var(--syn-space-8);
+  border-left: 2px solid transparent;
+  border-radius: var(--syn-radius-xs);
+  color: var(--syn-text-primary);
+  text-decoration: none;
+  transition: background-color var(--syn-duration-fast);
+}
+.ad-nav__item:hover { background: var(--syn-surface-subtle); }
+.ad-nav__item[aria-current='page'] { border-left-color: var(--syn-action-brand); background: rgb(255 25 0 / 0.05); }
+.ad-nav__item:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: -1px; }
+.ad-nav__icon { color: var(--syn-text-muted); }
+.ad-nav__label { flex: 1; min-width: 0; font: 500 14px/20px var(--syn-font-family-title); white-space: nowrap; }
+/* "Badge": 48 x 16, Azure 16% fill, round. */
+.ad-nav__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 16px;
+  border-radius: 20px;
+  background: rgb(69 154 247 / 0.16);
+  color: #459af7;
+  font: 500 9px/1 var(--syn-font-family-title);
+}
+
+.ad-settings__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 0 var(--syn-radius-widget) var(--syn-radius-widget) 0;
+  background: var(--syn-surface-default);
+}
+
+/* "Label Container": 44px, white, padding 4/16, the page tabs ("Second Navigation") in 12px titles. */
+.ad-tabs { display: flex; align-items: center; gap: var(--syn-space-6); min-height: 44px; padding: var(--syn-space-4) var(--syn-space-16) 0; border-bottom: 1px solid var(--syn-border-default); overflow-x: auto; scrollbar-width: none; }
+.ad-tabs__tab {
+  position: relative;
+  flex: none;
+  min-width: 150px;
+  height: 40px;
+  padding: 0 var(--syn-space-12);
+  border: 0;
+  background: none;
+  color: var(--syn-text-muted);
+  font: 500 12px/15px var(--syn-font-family-title);
+  cursor: pointer;
+}
+.ad-tabs__tab::after { content: ''; position: absolute; right: 0; bottom: -1px; left: 0; height: 1px; background: transparent; }
+.ad-tabs__tab:hover { color: var(--syn-text-primary); }
+.ad-tabs__tab[aria-selected='true'] { color: var(--syn-text-primary); }
+.ad-tabs__tab[aria-selected='true']::after { height: 2px; background: var(--syn-action-brand); }
+.ad-tabs__tab:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: -2px; }
+
+/* Sections outside this prototype. */
+.ad-placeholder { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--syn-space-12); padding: var(--syn-space-40) var(--syn-space-16); text-align: center; }
+.ad-placeholder__title { margin: 0; font: var(--syn-type-titles-title-4); }
+.ad-placeholder__text { margin: 0; color: var(--syn-text-secondary); font: var(--syn-type-text-body-s); }
+
+/* Below 1024px the navigation becomes a scrolling row above the content. */
+@media (max-width: 1023px) {
+  .ad-settings { flex-direction: column; min-height: 0; }
+  .ad-nav { flex-direction: row; width: auto; padding: var(--syn-space-8); border-radius: var(--syn-radius-widget) var(--syn-radius-widget) 0 0; overflow-x: auto; scrollbar-width: none; }
+  .ad-nav__list { flex-direction: row; }
+  .ad-nav__item { height: 40px; border-left: 0; border-bottom: 2px solid transparent; }
+  .ad-nav__item[aria-current='page'] { border-bottom-color: var(--syn-action-brand); }
+  .ad-nav__badge { display: none; }
+  .ad-settings__content { border-radius: 0 0 var(--syn-radius-widget) var(--syn-radius-widget); }
+}
+@media (max-width: 639px) {
+  .ad-app .ep-shell__main { padding: var(--syn-space-8); }
+  .ad-tabs__tab { min-width: 0; }
+}

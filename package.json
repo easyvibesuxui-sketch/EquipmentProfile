@@ -11,6 +11,7 @@
   "scripts": {
     "dev:profile": "npm run dev -w @sam/equipment-profile",
     "dev:add": "npm run dev -w @sam/add-equipment",
+    "dev:admin": "npm run dev -w @sam/administration",
     "build": "npm run build --workspaces --if-present",
     "build:single": "npm run build:single --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
