@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Notification, Switch } from '@syn/design-system';
+import { Button, DrawerRow, Notification, Section, StatusBadge, Switch } from '@syn/design-system';
 import { PanelDrawer } from '@sam/shared';
 import { categories, effective, roleById, widgets, type VisibilitySettings } from './data';
 
@@ -12,9 +12,9 @@ interface Props {
 }
 
 /**
- * "Manage Your Widgets" as a user with this role sees it (the drawer of the Equipment Profile's Edit Mode):
- * Visible by default widgets start on, Optional ones off, and Unavailable ones are not listed. The switches only try
- * the boundaries out; nothing here is saved.
+ * "Manage Your Widgets" as a user with this role sees it (the drawer of the Equipment Profile's Edit Mode), on Syn's
+ * Drawer, Section and DrawerRow: Visible by default widgets start on, Optional ones off, and Unavailable ones are not
+ * listed. The switches only try the boundaries out; nothing here is saved.
  */
 export function UserPreviewDrawer({ open, draft, scope, onClose }: Props) {
   const config = effective(draft, scope);
@@ -48,26 +48,25 @@ export function UserPreviewDrawer({ open, draft, scope, onClose }: Props) {
         </p>
       </div>
       {groups.map((g) => (
-        <section key={g.id} className="ep-widgets-group ad-preview__group" aria-labelledby={`ad-p-${g.id}`}>
-          <h3 className="ep-widgets-group__title ad-preview__head" id={`ad-p-${g.id}`}><span className="syn-title-text">{g.id === 'overview' ? 'Overview Custom Widgets' : g.label}</span></h3>
-          <ul className="ad-preview__list">
-            {g.items.map((w) => (
-              <li key={w.id} className="ad-preview__row">
-                <span className="ad-preview__label" id={`ad-pw-${w.id}`}>
-                  {w.label}
-                  {config[w.id] === 'optional' && <span className="ad-preview__note">Optional</span>}
-                </span>
+        <Section key={g.id} title={g.id === 'overview' ? 'Overview Custom Widgets' : g.label}>
+          {g.items.map((w) => (
+            <DrawerRow
+              key={w.id}
+              label={w.label}
+              end={(
                 <Switch
-                  label={w.label} hideLabel aria-labelledby={`ad-pw-${w.id}`} size={24} checked={on.has(w.id)}
+                  label={w.label} size={24} checked={on.has(w.id)}
                   onChange={(e) => {
                     const checked = e.currentTarget.checked;
                     setOn((s) => { const next = new Set(s); if (checked) next.add(w.id); else next.delete(w.id); return next; });
                   }}
                 />
-              </li>
-            ))}
-          </ul>
-        </section>
+              )}
+            >
+              {config[w.id] === 'optional' && <StatusBadge tone="info">Optional</StatusBadge>}
+            </DrawerRow>
+          ))}
+        </Section>
       ))}
     </PanelDrawer>
   );

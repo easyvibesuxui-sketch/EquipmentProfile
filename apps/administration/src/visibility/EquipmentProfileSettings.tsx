@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Button, Dialog, Notification } from '@syn/design-system';
+import { useEffect, useState } from 'react';
+import { Button, Dialog, Notification, Tabs } from '@syn/design-system';
 import { FlowTextAction } from '@sam/shared';
 import { changedIds, dirtyScopes, loadSettings, resetRole, roleById, saveSettings, type VisibilitySettings } from './data';
 import { ConfigureView } from './ConfigureView';
@@ -27,7 +27,6 @@ export function EquipmentProfileSettings() {
   const [preview, setPreview] = useState<{ scope: string | null } | null>(null);
   const [resetting, setResetting] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const dirty = dirtyScopes(saved, draft);
 
@@ -55,55 +54,32 @@ export function EquipmentProfileSettings() {
 
   const openScope = (s: string | null) => { setScope(s); setTab('visibility'); };
 
-  const onTabKey = (e: React.KeyboardEvent, i: number) => {
-    const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = (i + step + tabs.length) % tabs.length;
-    setTab(tabs[next].id);
-    tabRefs.current[next]?.focus();
-  };
-
   const resetRoleObj = resetting ? roleById.get(resetting)! : null;
   const resetCount = resetting ? changedIds(draft, resetting).length : 0;
 
   return (
     <div className="ad-page">
-      <div className="ad-tabs" role="tablist" aria-label="Equipment Profile settings">
-        {tabs.map((t, i) => (
-          <button
-            key={t.id}
-            ref={(el) => { tabRefs.current[i] = el; }}
-            type="button"
-            role="tab"
-            id={`ad-tab-${t.id}`}
-            aria-selected={tab === t.id}
-            aria-controls="ad-tabpanel"
-            tabIndex={tab === t.id ? 0 : -1}
-            className="ad-tabs__tab syn-title-text"
-            onClick={() => setTab(t.id)}
-            onKeyDown={(e) => onTabKey(e, i)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="ad-page__body" role="tabpanel" id="ad-tabpanel" aria-labelledby={`ad-tab-${tab}`}>
-        {tab === 'visibility' ? (
-          <ConfigureView
-            draft={draft}
-            dirty={dirty}
-            scope={scope}
-            onScope={setScope}
-            onChange={setDraft}
-            onPreview={(s) => setPreview({ scope: s })}
-            onReset={setResetting}
-          />
-        ) : (
-          <CompareView draft={draft} onEdit={openScope} />
-        )}
-      </div>
+      <Tabs
+        label="Equipment Profile settings"
+        size="md"
+        value={tab}
+        onChange={(id) => setTab(id as Tab)}
+        className="ad-page__tabs"
+        items={tabs.map((t) => ({
+          ...t,
+          content: t.id === 'visibility' ? (
+            <ConfigureView
+              draft={draft}
+              dirty={dirty}
+              scope={scope}
+              onScope={setScope}
+              onChange={setDraft}
+              onPreview={(s) => setPreview({ scope: s })}
+              onReset={setResetting}
+            />
+          ) : <CompareView draft={draft} onEdit={openScope} />,
+        }))}
+      />
 
       {dirty.length > 0 && (
         <div className="ad-savebar" role="region" aria-label="Unsaved changes">
@@ -120,7 +96,7 @@ export function EquipmentProfileSettings() {
 
       {toast && (
         <div className="ad-toast" role="status">
-          <Notification tone="success" title="Widget visibility saved" onClose={() => setToast(null)}>{toast}</Notification>
+          <Notification variant="toast" tone="success" title="Widget visibility saved" onClose={() => setToast(null)}>{toast}</Notification>
         </div>
       )}
 

@@ -1,53 +1,36 @@
-import { useRef, type KeyboardEvent } from 'react';
-import { visibilities, type Visibility } from './data';
+import { ColorDot, Segmented, StatusBadge, type StatusTone } from '@syn/design-system';
+import { visibilities, visibilityById, type Visibility } from './data';
 
-/** The state's colour dot: Visible green, Optional blue, Unavailable grey. */
-export function StateDot({ value }: { value: Visibility }) {
-  return <span aria-hidden className={`ad-dot ad-dot--${value}`} />;
+/** Each state's Syn status tone: Visible by default green, Optional blue, Unavailable grey. */
+export const stateTone: Record<Visibility, StatusTone> = { default: 'success', optional: 'info', unavailable: 'neutral' };
+const stateColor: Record<Visibility, string> = {
+  default: 'var(--syn-status-success)',
+  optional: 'var(--syn-status-info)',
+  unavailable: 'var(--syn-action-disabled)',
+};
+
+/** A state as Syn's StatusBadge (coloured dot and name). */
+export function StateBadge({ value, short }: { value: Visibility; short?: boolean }) {
+  const v = visibilityById.get(value)!;
+  return <StatusBadge tone={stateTone[value]}>{short ? v.short : v.label}</StatusBadge>;
 }
 
-/**
- * The three visibility states as one choice: Syn's segmented pill look (Cultured track, the chosen pill Eerie Black)
- * with radio semantics, since this sets a value rather than switching views. Left and Right arrows move the choice.
- * Could move to Syn later as a "segmented choice".
- */
-export function VisibilityControl({ value, onChange, label, labelledBy }: {
+/** The three visibility states as Syn's Segmented switcher; `label` names it (the widget). */
+export function VisibilityControl({ value, onChange, label }: {
   value: Visibility;
   onChange: (v: Visibility) => void;
-  /** Accessible name when no labelledBy is given. */
-  label?: string;
-  labelledBy?: string;
+  label: string;
 }) {
-  const refs = useRef<Array<HTMLButtonElement | null>>([]);
-  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (!step) return;
-    e.preventDefault();
-    const next = (index + step + visibilities.length) % visibilities.length;
-    onChange(visibilities[next].id);
-    refs.current[next]?.focus();
-  };
   return (
-    <div role="radiogroup" aria-label={labelledBy ? undefined : label} aria-labelledby={labelledBy} className="ad-choice">
-      {visibilities.map((v, i) => (
-        <button
-          key={v.id}
-          ref={(el) => { refs.current[i] = el; }}
-          type="button"
-          role="radio"
-          aria-checked={v.id === value}
-          tabIndex={v.id === value ? 0 : -1}
-          className="ad-choice__option"
-          aria-label={v.label}
-          title={v.meaning}
-          onClick={() => onChange(v.id)}
-          onKeyDown={(e) => onKeyDown(e, i)}
-        >
-          <StateDot value={v.id} />
-          <span className="ad-choice__long" aria-hidden>{v.label}</span>
-          <span className="ad-choice__short" aria-hidden>{v.short}</span>
-        </button>
-      ))}
-    </div>
+    <Segmented
+      label={label}
+      value={value}
+      onChange={(v) => onChange(v as Visibility)}
+      className="ad-state"
+      options={visibilities.map((v) => ({
+        value: v.id,
+        label: <><ColorDot color={stateColor[v.id]} variant="plain" size={8} />{v.label}</>,
+      }))}
+    />
   );
 }

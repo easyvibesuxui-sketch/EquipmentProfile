@@ -29,6 +29,7 @@ export const categories: Array<{ id: WidgetCategory; label: string }> = [
   { id: 'connected', label: 'Connected entities' },
   { id: 'telemetry', label: 'Telemetry' },
 ];
+export const categoryById = new Map(categories.map((c) => [c.id, c]));
 
 export interface Widget { id: string; category: WidgetCategory; label: string; description: string; defaultOn: boolean }
 

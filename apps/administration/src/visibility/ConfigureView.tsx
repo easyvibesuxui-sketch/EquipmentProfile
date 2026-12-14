@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Button, Icon, IconButton, Switch, TextField } from '@syn/design-system';
+import {
+  Avatar, Button, Card, EmptyState, IconButton, Section, Segmented, StatusBadge, Switch, Table, TextField,
+} from '@syn/design-system';
 import { MaskIcon } from '@sam/shared';
 import organizationIcon from '../settings/icons/organization.svg';
 import {
   categories, changedIds, countStates, effective, roles, roleById, setVisibility, visibilities, visibilityById, widgets,
-  type VisibilitySettings, type WidgetCategory,
+  type Visibility, type VisibilitySettings, type Widget, type WidgetCategory,
 } from './data';
-import { StateDot, VisibilityControl } from './VisibilityControl';
+import { StateBadge, VisibilityControl, stateTone } from './VisibilityControl';
 
 interface Props {
   draft: VisibilitySettings;
@@ -22,43 +24,37 @@ interface Props {
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** The scopes: the organization default first, then every SAM role with what it changes. */
+/** The scopes in Syn Sections: the organization default first, then every SAM role with what it changes. */
 function ScopeList({ draft, dirty, scope, onScope }: Pick<Props, 'draft' | 'dirty' | 'scope' | 'onScope'>) {
+  const item = (id: string | null, icon: JSX.Element, name: string, meta: JSX.Element | string) => (
+    <li key={id ?? 'org'}>
+      <button type="button" className="ad-scope" aria-current={scope === id ? 'true' : undefined} onClick={() => onScope(id)}>
+        {icon}
+        <span className="ad-scope__text">
+          <span className="ad-scope__name">{name}</span>
+          <span className="ad-scope__meta">{meta}</span>
+          {dirty.includes(id) && <StatusBadge tone="warning">Unsaved</StatusBadge>}
+        </span>
+      </button>
+    </li>
+  );
   return (
     <nav className="ad-scopes" aria-label="Applies to">
-      <p className="ad-scopes__title" id="ad-scopes-org">Organization</p>
-      <ul className="ad-scopes__list" aria-labelledby="ad-scopes-org">
-        <li>
-          <button type="button" className="ad-scope" aria-current={scope === null ? 'true' : undefined} onClick={() => onScope(null)}>
-            <span className="ad-scope__icon"><MaskIcon src={organizationIcon} size={20} /></span>
-            <span className="ad-scope__text">
-              <span className="ad-scope__name">Organization default</span>
-              <span className="ad-scope__meta">Everyone, unless their role differs</span>
-            </span>
-            {dirty.includes(null) && <span className="ad-scope__unsaved">Unsaved</span>}
-          </button>
-        </li>
-      </ul>
-      <p className="ad-scopes__title" id="ad-scopes-roles">Roles <span className="ad-scopes__count">{roles.length}</span></p>
-      <ul className="ad-scopes__list" aria-labelledby="ad-scopes-roles">
-        {roles.map((r) => {
-          const n = changedIds(draft, r.id).length;
-          return (
-            <li key={r.id}>
-              <button type="button" className="ad-scope" aria-current={scope === r.id ? 'true' : undefined} onClick={() => onScope(r.id)}>
-                <span className="ad-scope__icon"><Icon name="person" size={20} /></span>
-                <span className="ad-scope__text">
-                  <span className="ad-scope__name">{r.name}</span>
-                  <span className="ad-scope__meta">
-                    {plural(r.users, 'user')} · <span className={n ? 'ad-scope__changes' : undefined}>{n ? plural(n, 'change') : 'Follows default'}</span>
-                  </span>
-                </span>
-                {dirty.includes(r.id) && <span className="ad-scope__unsaved">Unsaved</span>}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <Section title="Organization" size="md">
+        <ul className="ad-scopes__list">
+          {item(null, <span className="ad-scope__org"><MaskIcon src={organizationIcon} size={16} /></span>, 'Organization default', 'Everyone, unless their role differs')}
+        </ul>
+      </Section>
+      <Section title={`Roles (${roles.length})`} size="md">
+        <ul className="ad-scopes__list">
+          {roles.map((r) => {
+            const n = changedIds(draft, r.id).length;
+            return item(r.id, <Avatar size={32} name={r.name} />, r.name, (
+              <>{plural(r.users, 'user')} · <span className={n ? 'ad-scope__changes' : undefined}>{n ? plural(n, 'change') : 'Follows default'}</span></>
+            ));
+          })}
+        </ul>
+      </Section>
     </nav>
   );
 }
@@ -91,6 +87,12 @@ export function ConfigureView({ draft, dirty, scope, onScope, onChange, onPrevie
   [type, q, onlyChanges, scope, draft]);
 
   const clearFilters = () => { setQuery(''); setType('all'); setOnlyChanges(false); };
+  const set = (id: string, v: Visibility) => onChange(setVisibility(draft, scope, id, v));
+
+  const typeOptions = [
+    { value: 'all', label: <>All <span className="ad-count">{widgets.length}</span></> },
+    ...categories.map((c) => ({ value: c.id, label: <>{c.label} <span className="ad-count">{widgets.filter((w) => w.category === c.id).length}</span></> })),
+  ];
 
   return (
     <div className="ad-config">
@@ -120,13 +122,10 @@ export function ConfigureView({ draft, dirty, scope, onScope, onChange, onPrevie
         {/* What the three states mean, with how many widgets are in each for this scope. */}
         <ul className="ad-legend" aria-label="Visibility states">
           {visibilities.map((v) => (
-            <li key={v.id} className="ad-legend__item">
-              <span className="ad-legend__top">
-                <StateDot value={v.id} />
-                <span className="ad-legend__label">{v.label}</span>
-                <span className="ad-legend__count">{counts[v.id]}</span>
-              </span>
-              <span className="ad-legend__meaning">{v.meaning}</span>
+            <li key={v.id}>
+              <Card title={<StateBadge value={v.id} />} actions={<span className="ad-legend__count" aria-label={`${counts[v.id]} widgets`}>{counts[v.id]}</span>}>
+                <p className="ad-legend__meaning">{v.meaning}</p>
+              </Card>
             </li>
           ))}
         </ul>
@@ -136,77 +135,76 @@ export function ConfigureView({ draft, dirty, scope, onScope, onChange, onPrevie
             label="Search widgets" hideLabel placeholder="Search" size="sm" iconStart="search"
             value={query} onChange={(e) => setQuery(e.currentTarget.value)} className="ad-tools__search"
           />
-          <div className="ad-filter" role="radiogroup" aria-label="Type">
-            {[{ id: 'all' as const, label: 'All', count: widgets.length }, ...categories.map((c) => ({ id: c.id, label: c.label, count: widgets.filter((w) => w.category === c.id).length }))].map((f) => (
-              <button key={f.id} type="button" role="radio" aria-checked={type === f.id} className="ad-filter__option" onClick={() => setType(f.id)}>
-                {f.label}
-                <span className="ad-filter__count" aria-label={`${f.count} widgets`}>{f.count}</span>
-              </button>
-            ))}
-          </div>
+          <Segmented label="Widget type" value={type} onChange={(v) => setType(v as WidgetCategory | 'all')} options={typeOptions} className="ad-tools__type" />
           {role && (
-            <Switch label={`Only changes (${changed.size})`} hideLabel={false} size={20} checked={onlyChanges} onChange={(e) => setOnlyChanges(e.currentTarget.checked)} className="ad-tools__switch" />
+            <Switch label={`Only changes (${changed.size})`} hideLabel={false} size={20} checked={onlyChanges} onChange={(e) => setOnlyChanges(e.currentTarget.checked)} />
           )}
         </div>
 
         {groups.length === 0 && (
-          <div className="ad-empty" role="status">
-            <p className="ad-empty__title">{onlyChanges && !q ? `${role?.name} has no changes` : `No widgets match “${query.trim()}”`}</p>
-            <p className="ad-empty__hint">{onlyChanges && !q ? 'Every widget follows the organization default.' : 'Check the spelling, or search all types.'}</p>
-            <Button variant="secondary" size="sm" onClick={clearFilters}>Show all widgets</Button>
-          </div>
+          <EmptyState action={<Button variant="secondary" size="sm" onClick={clearFilters}>Show all widgets</Button>}>
+            {onlyChanges && !q ? `${role?.name} has no changes: every widget follows the organization default.` : `No widgets match “${query.trim()}”.`}
+          </EmptyState>
         )}
 
         {groups.map((g) => {
-          const gc = { default: 0, optional: 0, unavailable: 0 };
+          const gc: Record<Visibility, number> = { default: 0, optional: 0, unavailable: 0 };
           g.items.forEach((w) => { gc[config[w.id]] += 1; });
           return (
-            <section key={g.id} className="ad-group" aria-labelledby={`ad-g-${g.id}`}>
-              <h3 className="ad-group__head" id={`ad-g-${g.id}`}>
-                <span className="syn-title-text">{g.label}</span>
+            <Section
+              key={g.id}
+              title={g.label}
+              className="ad-group"
+              actions={(
                 <span className="ad-group__counts">
                   {visibilities.filter((v) => gc[v.id]).map((v) => (
-                    <span key={v.id} className="ad-group__count"><StateDot value={v.id} />{gc[v.id]} {v.short.toLowerCase()}</span>
+                    <StatusBadge key={v.id} tone={stateTone[v.id]}>{gc[v.id]} {v.short.toLowerCase()}</StatusBadge>
                   ))}
                 </span>
-              </h3>
-              <ul className="ad-group__list">
-                {g.items.map((w) => {
-                  const value = config[w.id];
-                  const isChanged = changed.has(w.id);
-                  const others = scope ? [] : differingRoles(w.id);
-                  return (
-                    <li key={w.id} className={['ad-row', isChanged && 'is-changed'].filter(Boolean).join(' ')}>
-                      <div className="ad-row__text">
-                        <span className="ad-row__label" id={`ad-w-${w.id}`}>{w.label}</span>
-                        <span className="ad-row__desc">{w.description}</span>
-                        {isChanged && (
-                          <span className="ad-row__note">
-                            <span className="ad-row__changed">Changed</span>
-                            Organization default: {visibilityById.get(draft.org[w.id])!.label}
-                          </span>
-                        )}
-                        {others.length > 0 && (
-                          <span className="ad-row__note ad-row__note--muted">
-                            Different in {others.map((r) => r.name).join(', ')}
-                          </span>
-                        )}
-                      </div>
-                      <div className="ad-row__controls">
-                        {isChanged && (
-                          <IconButton
-                            icon="undo" size="sm" variant="outline"
-                            label={`${w.label}: use the organization default`}
-                            onClick={() => onChange(setVisibility(draft, scope, w.id, draft.org[w.id]))}
-                          />
-                        )}
-                        <VisibilityControl value={value} labelledBy={`ad-w-${w.id}`} onChange={(v) => onChange(setVisibility(draft, scope, w.id, v))} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+              )}
+            >
+              <Table<Widget>
+                caption={`${g.label} widgets`}
+                rows={g.items}
+                rowKey={(w) => w.id}
+                className="ad-table"
+                columns={[
+                  {
+                    key: 'widget',
+                    header: 'Widget',
+                    render: (w) => {
+                      const others = scope ? [] : differingRoles(w.id);
+                      return (
+                        <span className="ad-widget">
+                          <span className="ad-widget__label">{w.label}</span>
+                          <span className="ad-widget__desc">{w.description}</span>
+                          {changed.has(w.id) && (
+                            <span className="ad-widget__note">
+                              <StatusBadge tone="warning">Changed</StatusBadge>
+                              Organization default: {visibilityById.get(draft.org[w.id])!.label}
+                            </span>
+                          )}
+                          {others.length > 0 && <span className="ad-widget__note">Different in {others.map((r) => r.name).join(', ')}</span>}
+                        </span>
+                      );
+                    },
+                  },
+                  {
+                    key: 'visibility',
+                    header: 'Visibility',
+                    align: 'end',
+                    render: (w) => <VisibilityControl value={config[w.id]} label={w.label} onChange={(v) => set(w.id, v)} />,
+                  },
+                ]}
+                rowActions={scope ? (w) => (changed.has(w.id) ? (
+                  <IconButton
+                    icon="undo" size="sm" variant="outline"
+                    label={`${w.label}: use the organization default`}
+                    onClick={() => set(w.id, draft.org[w.id])}
+                  />
+                ) : null) : undefined}
+              />
+            </Section>
           );
         })}
       </section>
