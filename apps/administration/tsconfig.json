@@ -3,10 +3,23 @@
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@syn/design-system": ["../../vendor/syn-design-system/src/index.ts"],
-      "@sam/shared": ["../../packages/sam-shared/src/index.ts"],
-      "@syn/assets/*": ["../../vendor/syn-design-system/assets/*"]
+      "@syn/design-system": [
+        "../../vendor/syn-design-system/src/index.ts"
+      ],
+      "@sam/shared": [
+        "../../packages/sam-shared/src/index.ts"
+      ],
+      "@syn/assets/*": [
+        "../../vendor/syn-design-system/assets/*"
+      ],
+      "@ep/*": [
+        "../equipment-profile/src/*"
+      ]
     }
   },
-  "include": ["src", "vite.config.ts", "../../vite.shared.ts"]
+  "include": [
+    "src",
+    "vite.config.ts",
+    "../../vite.shared.ts"
+  ]
 }

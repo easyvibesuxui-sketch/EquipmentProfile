@@ -3,7 +3,7 @@ import { visibilities, visibilityById, type Visibility } from './data';
 
 /** Each state's Syn status tone: Visible by default green, Optional blue, Unavailable grey. */
 export const stateTone: Record<Visibility, StatusTone> = { default: 'success', optional: 'info', unavailable: 'neutral' };
-const stateColor: Record<Visibility, string> = {
+export const stateColor: Record<Visibility, string> = {
   default: 'var(--syn-status-success)',
   optional: 'var(--syn-status-info)',
   unavailable: 'var(--syn-action-disabled)',
@@ -29,7 +29,8 @@ export function VisibilityControl({ value, onChange, label }: {
       className="ad-state"
       options={visibilities.map((v) => ({
         value: v.id,
-        label: <><ColorDot color={stateColor[v.id]} variant="plain" size={8} />{v.label}</>,
+        // The short name replaces the full one on a phone (Visibility.css); the hidden one stays out of the name.
+        label: <><ColorDot color={stateColor[v.id]} variant="plain" size={8} /><span className="ad-state__full">{v.label}</span><span className="ad-state__short">{v.short}</span></>,
       }))}
     />
   );

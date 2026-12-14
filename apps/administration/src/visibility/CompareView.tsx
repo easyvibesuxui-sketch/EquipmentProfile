@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { Button, Checkbox, EmptyState, Segmented, Switch, Table, TextField, type TableColumn } from '@syn/design-system';
+import type { WidgetDef as Widget } from '@ep/widgets/registry';
 import {
-  categories, categoryById, changedIds, effective, roles, widgets, type VisibilitySettings, type Widget, type WidgetCategory,
+  categories, categoryById, changedIds, layoutDiffers, roles, stateOf, viewOf, widgets, type OverviewSettings, type WidgetCategory,
 } from './data';
 import { StateBadge } from './VisibilityControl';
 
 interface Props {
-  draft: VisibilitySettings;
-  /** Open a scope in the Widget visibility tab (null = Organization default). */
+  draft: OverviewSettings;
+  /** Open a view in the Overview tab (null = the organization's). */
   onEdit: (scope: string | null) => void;
 }
 
 /**
- * Compare roles, as one Syn Table: every widget down, the organization default and the chosen roles across. A cell
+ * Compare roles, as one Syn Table: every widget down, the organization and the chosen roles across. A cell
  * that differs from the default is marked; "Differences only" keeps the widgets where some chosen role differs.
  */
 export function CompareView({ draft, onEdit }: Props) {
@@ -23,8 +24,12 @@ export function CompareView({ draft, onEdit }: Props) {
   const q = query.trim().toLowerCase();
 
   const cols = roles.filter((r) => shown.has(r.id));
-  const configs = Object.fromEntries(cols.map((r) => [r.id, effective(draft, r.id)]));
-  const differs = (id: string) => cols.some((r) => configs[r.id][id] !== draft.org[id]);
+  const org = (id: string) => stateOf(draft.org, id);
+  const configs = Object.fromEntries(cols.map((r) => {
+    const view = viewOf(draft, r.id);
+    return [r.id, Object.fromEntries(widgets.map((w) => [w.id, stateOf(view, w.id)]))];
+  }));
+  const differs = (id: string) => cols.some((r) => configs[r.id][id] !== org(id));
   const toggle = (id: string, on: boolean) => setShown((s) => {
     const next = new Set(s);
     if (on) next.add(id); else next.delete(id);
@@ -48,7 +53,7 @@ export function CompareView({ draft, onEdit }: Props) {
     {
       key: 'widget',
       header: 'Widget',
-      width: '22%',
+      width: '16%',
       render: (w) => (
         <span className="ad-widget">
           <span className="ad-widget__label">{w.label}</span>
@@ -56,18 +61,20 @@ export function CompareView({ draft, onEdit }: Props) {
         </span>
       ),
     },
-    { key: 'org', header: head('Organization default', 'Everyone', null), render: (w) => <StateBadge value={draft.org[w.id]} short /> },
+    { key: 'org', header: head('Organization', 'Default', null), render: (w) => <StateBadge value={org(w.id)} short /> },
     ...cols.map((r): TableColumn<Widget> => {
       const n = changedIds(draft, r.id).length;
+      const meta = !draft.roles[r.id] ? 'Follows organization'
+        : [n ? `${n} ${n === 1 ? 'change' : 'changes'}` : 'Same widgets', layoutDiffers(draft, r.id) && 'layout'].filter(Boolean).join(' · ');
       return {
         key: r.id,
-        header: head(r.name, `${r.users} users · ${n ? `${n} changes` : 'Follows default'}`, r.id),
+        header: head(r.name, meta, r.id),
         render: (w) => {
           const v = configs[r.id][w.id];
-          return v === draft.org[w.id] ? <StateBadge value={v} short /> : (
+          return v === org(w.id) ? <StateBadge value={v} short /> : (
             <span className="ad-diff">
               <StateBadge value={v} short />
-              <span className="syn-visually-hidden"> (differs from the organization default)</span>
+              <span className="syn-visually-hidden"> (differs from the organization)</span>
             </span>
           );
         },
@@ -97,9 +104,9 @@ export function CompareView({ draft, onEdit }: Props) {
       </fieldset>
 
       {cols.length === 0 ? (
-        <EmptyState>Choose at least one role above to compare it with the organization default.</EmptyState>
+        <EmptyState>Choose at least one role above to compare it with the organization.</EmptyState>
       ) : rows.length === 0 ? (
-        <EmptyState>{onlyDiff && !q ? 'No differences: the chosen roles all follow the organization default.' : `No widgets match “${query.trim()}”.`}</EmptyState>
+        <EmptyState>{onlyDiff && !q ? 'No differences: the chosen roles all follow the organization.' : `No widgets match “${query.trim()}”.`}</EmptyState>
       ) : (
         <Table<Widget>
           caption="Widget visibility by role"
@@ -110,7 +117,7 @@ export function CompareView({ draft, onEdit }: Props) {
           footer={(
             <span className="ad-matrix__footer">
               <span className="ad-diff ad-diff--key" aria-hidden />
-              Differs from the organization default · {rows.filter((w) => differs(w.id)).length} of {rows.length} widgets
+              Differs from the organization · {rows.filter((w) => differs(w.id)).length} of {rows.length} widgets
             </span>
           )}
         />

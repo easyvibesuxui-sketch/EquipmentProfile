@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Button, DrawerRow, Notification, Section, StatusBadge, Switch } from '@syn/design-system';
 import { PanelDrawer } from '@sam/shared';
-import { categories, effective, roleById, widgets, type VisibilitySettings } from './data';
+import { categories, roleById, stateOf, viewOf, widgets, type OverviewSettings } from './data';
 
 interface Props {
   open: boolean;
-  draft: VisibilitySettings;
+  draft: OverviewSettings;
   /** null = a user whose role follows the organization default. */
   scope: string | null;
   onClose: () => void;
@@ -17,7 +17,8 @@ interface Props {
  * listed. The switches only try the boundaries out; nothing here is saved.
  */
 export function UserPreviewDrawer({ open, draft, scope, onClose }: Props) {
-  const config = effective(draft, scope);
+  const view = viewOf(draft, scope);
+  const config = Object.fromEntries(widgets.map((w) => [w.id, stateOf(view, w.id)]));
   const startOn = () => new Set(widgets.filter((w) => config[w.id] === 'default').map((w) => w.id));
   const [on, setOn] = useState<Set<string>>(startOn);
   // Each opening starts from the role's own defaults.
