@@ -21,7 +21,7 @@
 .ad-diffkey { display: inline-block; width: 3px; height: 14px; margin-right: var(--syn-space-6); border-radius: var(--syn-radius-full); background: var(--syn-action-brand); vertical-align: middle; }
 .ad-count__key { display: inline-flex; align-items: center; }
 
-/* A role's page: breadcrumb, the role (Figma Profile Image and name), then the equipment profile. */
+/* A role's page: back chevron, the role (Figma Profile Image and name), then the equipment profile. */
 .ad-rolepage { display: flex; flex-direction: column; gap: var(--syn-space-16); }
 .ad-rolehead { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--syn-space-12) var(--syn-space-16); }
 .ad-rolehead__text { display: flex; flex: 1 1 360px; flex-direction: column; gap: var(--syn-space-4); min-width: 0; }
