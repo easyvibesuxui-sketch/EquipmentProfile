@@ -16,10 +16,12 @@ export function StateBadge({ value, short }: { value: Visibility; short?: boolea
 }
 
 /** The three visibility states as Syn's Segmented switcher; `label` names it (the widget). */
-export function VisibilityControl({ value, onChange, label }: {
+export function VisibilityControl({ value, onChange, label, short }: {
   value: Visibility;
   onChange: (v: Visibility) => void;
   label: string;
+  /** Short names only ("Visible"), for a table row; the legend above it spells them out. */
+  short?: boolean;
 }) {
   return (
     <Segmented
@@ -30,7 +32,9 @@ export function VisibilityControl({ value, onChange, label }: {
       options={visibilities.map((v) => ({
         value: v.id,
         // The short name replaces the full one on a phone (Visibility.css); the hidden one stays out of the name.
-        label: <><ColorDot color={stateColor[v.id]} variant="plain" size={8} /><span className="ad-state__full">{v.label}</span><span className="ad-state__short">{v.short}</span></>,
+        label: short
+          ? <><ColorDot color={stateColor[v.id]} variant="plain" size={8} />{v.short}</>
+          : <><ColorDot color={stateColor[v.id]} variant="plain" size={8} /><span className="ad-state__full">{v.label}</span><span className="ad-state__short">{v.short}</span></>,
       }))}
     />
   );

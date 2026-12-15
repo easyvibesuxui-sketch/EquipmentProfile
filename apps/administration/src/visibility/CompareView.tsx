@@ -8,7 +8,7 @@ import { StateBadge } from './VisibilityControl';
 
 interface Props {
   draft: OverviewSettings;
-  /** Open a view in the Overview tab (null = the organization's). */
+  /** Open an Overview's page (null = the organization default). */
   onEdit: (scope: string | null) => void;
 }
 
@@ -45,7 +45,7 @@ export function CompareView({ draft, onEdit }: Props) {
     <span className="ad-col">
       <span className="ad-col__name">{name}</span>
       <span className="ad-col__meta">{meta}</span>
-      <Button variant="text" size="sm" onClick={() => onEdit(scope)} aria-label={`Edit ${name}`}>Edit</Button>
+      <Button variant="text" size="sm" onClick={() => onEdit(scope)} aria-label={`Manage ${name}`}>Manage</Button>
     </span>
   );
 

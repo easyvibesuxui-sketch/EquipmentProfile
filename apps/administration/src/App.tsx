@@ -6,7 +6,7 @@ import { EquipmentProfileSettings } from './visibility/EquipmentProfileSettings'
 
 const sections: SettingsSection[] = ['organization', 'users', 'resources', 'workflows', 'security', 'automations', 'equipment-profile', 'notifications'];
 const fromHash = (): SettingsSection => {
-  const h = window.location.hash.slice(1) as SettingsSection;
+  const h = window.location.hash.slice(1).split('/')[0] as SettingsSection;
   return sections.includes(h) ? h : 'equipment-profile';
 };
 

@@ -3,21 +3,49 @@
  * Edit Mode; this file only lays them out inside Settings.
  */
 .ad-page { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.ad-page__tabs { flex: 1; min-width: 0; padding: var(--syn-space-12); }
+.ad-page__body { flex: 1; min-width: 0; padding: var(--syn-space-24); }
 
-/* Overview by role: the Edit Mode banner, what the view is, then the profile itself on its grey page. */
-.ad-overview { display: flex; flex-direction: column; gap: var(--syn-space-12); }
-.ad-banner { align-items: flex-start; }
-.ad-banner__views { flex-wrap: nowrap; min-width: 0; }
-.ad-views { min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.ad-views .syn-segmented__option, .ad-mode .syn-segmented__option { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: var(--syn-space-6); }
-.ad-banner__actions { display: flex; flex: none; flex-direction: column; align-items: flex-end; gap: var(--syn-space-12); }
+/* First level: the roles and their Overviews. */
+.ad-list, .ad-detail { display: flex; flex-direction: column; gap: var(--syn-space-16); }
+.ad-list__head, .ad-detail__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--syn-space-12) var(--syn-space-24); }
+.ad-list__text, .ad-detail__text { display: flex; flex: 1 1 420px; flex-direction: column; gap: var(--syn-space-4); min-width: 0; }
+.ad-list__title, .ad-detail__title { margin: 0; color: var(--syn-text-primary); font: var(--syn-type-titles-title-3); }
+.ad-list__hint, .ad-detail__meta { max-width: 720px; margin: 0; color: var(--syn-text-secondary); font: var(--syn-type-text-body-s); }
+.ad-list__summary, .ad-detail__status { margin: 0; color: var(--syn-text-secondary); font: var(--syn-type-text-body-xs); }
+.ad-role { display: flex; flex-direction: column; gap: var(--syn-space-2); padding: var(--syn-space-4) 0; }
+.ad-role__name { align-self: flex-start; color: var(--syn-text-primary); font: var(--syn-type-text-body-s); font-weight: 600; text-decoration: none; }
+.ad-role__name:hover { color: var(--syn-action-brand); text-decoration: underline; }
+.ad-role__name:focus-visible { outline: 2px solid var(--syn-action-brand); outline-offset: 2px; border-radius: 2px; }
+.ad-role__desc { color: var(--syn-text-muted); font: var(--syn-type-text-body-xs-2); }
+.ad-source { color: var(--syn-text-primary); }
+.ad-source--follows, .ad-muted { color: var(--syn-text-muted); }
+.ad-roles-table .ad-role { min-width: 180px; }
+.ad-roles-table td { white-space: nowrap; }
+.ad-roles-table td:first-child { white-space: normal; }
+.ad-widgets-table .ad-widget { min-width: 220px; }
+.ad-widgets-table .ad-state { width: 100%; }
+.ad-widgets-table .ad-state .syn-segmented__option { flex: 1 1 0; }
+.ad-count-head { display: inline-flex; align-items: center; gap: var(--syn-space-12); }
+.ad-count { display: inline-flex; align-items: center; gap: var(--syn-space-4); }
+.ad-count--value { min-width: 32px; }
 
-.ad-viewbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-8) var(--syn-space-16); padding: 0 var(--syn-space-4); }
-.ad-viewbar__text { flex: 1 1 360px; margin: 0; color: var(--syn-text-secondary); font: var(--syn-type-text-body-s); }
-.ad-viewbar__text strong { color: var(--syn-text-primary); font-weight: 600; }
-.ad-viewbar__counts { display: inline-flex; flex-wrap: wrap; gap: var(--syn-space-8) var(--syn-space-16); }
-.ad-viewbar__count { display: inline-flex; align-items: center; gap: var(--syn-space-6); color: var(--syn-text-secondary); font: var(--syn-type-text-body-xs); }
+/* Second level: one role's page. */
+.ad-back { display: inline-flex; align-self: flex-start; align-items: center; gap: var(--syn-space-6); min-height: 24px; color: var(--syn-text-secondary); font: var(--syn-type-text-body-xs); text-decoration: none; }
+.ad-back:hover { color: var(--syn-text-primary); text-decoration: underline; }
+.ad-back:focus-visible { outline: 2px solid var(--syn-action-brand); outline-offset: 2px; border-radius: 2px; }
+.ad-detail__tabs { min-width: 0; }
+.ad-detail__title:focus { outline: none; }
+.ad-widgets-tab, .ad-rolepreview { display: flex; flex-direction: column; gap: var(--syn-space-12); padding-top: var(--syn-space-12); }
+.ad-legend { display: flex; flex-direction: column; gap: var(--syn-space-6); margin: 0; padding: 0; list-style: none; }
+.ad-legend li { display: inline-flex; align-items: center; gap: var(--syn-space-6); }
+.ad-legend__name { color: var(--syn-text-primary); font: var(--syn-type-text-body-xs); }
+.ad-legend__count { font: var(--syn-type-titles-title-5); }
+.ad-legend__meaning { color: var(--syn-text-muted); font: var(--syn-type-text-body-xs); }
+.ad-widget.ad-widget--diff { position: relative; padding-left: var(--syn-space-12); }
+.ad-widget--diff::before { content: ''; position: absolute; top: 6px; bottom: 6px; left: 0; width: 3px; border-radius: var(--syn-radius-full); background: var(--syn-action-brand); }
+.ad-rolepreview__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--syn-space-8) var(--syn-space-16); }
+.ad-rolepreview__text { flex: 1 1 320px; margin: 0; color: var(--syn-text-secondary); font: var(--syn-type-text-body-s); }
+.ad-rolepreview__actions { display: flex; flex-wrap: wrap; gap: var(--syn-space-8); }
 
 /* The profile page as the role gets it: its grey page, 24px around, like the Equipment Profile. */
 .ad-canvas { gap: 0; padding: var(--syn-space-16); border-radius: var(--syn-radius-widget); background: var(--syn-surface-subtle); }
@@ -38,12 +66,6 @@
 .ad-state__short { display: none; }
 .ad-state .syn-segmented__option { display: inline-flex; align-items: center; justify-content: center; gap: var(--syn-space-6); }
 
-/* Manage widgets for a view. */
-.ad-widgets__intro { display: flex; flex-direction: column; gap: var(--syn-space-16); margin: var(--syn-space-16) var(--syn-space-16) 0 var(--syn-grid-margin); }
-.ad-widgets__legend { display: flex; flex-wrap: wrap; gap: var(--syn-space-8) var(--syn-space-24); margin: 0; padding: 0; list-style: none; }
-.ad-widgets__legend li { display: inline-flex; align-items: center; gap: var(--syn-space-6); }
-.ad-widgets__count { font: var(--syn-type-titles-title-5); }
-.ad-widgets__meaning, .ad-widgets__desc { color: var(--syn-text-muted); font: var(--syn-type-text-body-xs); }
 
 /* Widget cell in the comparison table. */
 .ad-widget { display: flex; flex-direction: column; gap: var(--syn-space-2); padding: var(--syn-space-4) 0; }
@@ -67,23 +89,31 @@
 .ad-preview__intro { display: flex; flex-direction: column; gap: var(--syn-space-12); margin: var(--syn-space-16) var(--syn-space-16) 0 var(--syn-grid-margin); }
 .ad-preview__summary { margin: 0; color: var(--syn-text-secondary); font: var(--syn-type-text-body-xs); }
 
-@media (max-width: 1023px) {
-  .ad-banner__actions { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: center; min-width: 0; }
-}
 @media (max-width: 767px) {
   .ad-tools__search { width: 100%; }
 }
 @media (max-width: 640px) {
-  .ad-page__tabs { padding: var(--syn-space-8); }
+  .ad-page__body { padding: var(--syn-space-16); }
   .ad-canvas { padding: var(--syn-space-8); }
-  .ad-widgets__intro, .ad-preview__intro { margin-left: var(--syn-space-16); }
+  .ad-preview__intro { margin-left: var(--syn-space-16); }
   .ad-page__bar { padding: 0 var(--syn-space-8); }
-  /* The rows stack on a phone (Syn); the three-state switch then takes the row's width and its options share it. */
-  .ad-widgets .syn-drawer-row__end { align-self: stretch; min-width: 0; }
-  .ad-widgets .ad-state { width: 100%; }
-  .ad-widgets .ad-state .syn-segmented__option { flex: 1 1 0; min-width: 0; }
-  .ad-widgets .ad-state__full { display: none; }
-  .ad-widgets .ad-state__short { display: inline; }
+}
+
+/* Phones: each table row becomes a stacked block, so the switch and the counts stay on screen. */
+@media (max-width: 640px) {
+  .ad-widgets-table table, .ad-roles-table table { min-width: 0; }
+  .ad-widgets-table thead, .ad-roles-table thead { display: none; }
+  .ad-widgets-table tbody tr, .ad-roles-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-8) var(--syn-space-12); padding: var(--syn-space-8) var(--syn-space-12); border-top: 2px solid var(--syn-border-default); }
+  .ad-widgets-table tbody td, .ad-roles-table tbody td { display: block; height: auto; padding: 0; border-top: 0; }
+  .ad-widgets-table tbody td:first-child, .ad-widgets-table tbody td:nth-child(2), .ad-roles-table tbody td:first-child { flex: 1 1 100%; }
+  /* The organization column says what the marker already says on a phone. */
+  .ad-widgets-table tbody td:nth-child(3) { display: none; }
+  .ad-widgets-table .ad-widget, .ad-roles-table .ad-role { min-width: 0; }
+  .ad-widgets-table .ad-state .syn-segmented__option { min-width: 0; padding-inline: var(--syn-space-6); }
+  .ad-roles-table tbody td:nth-child(2)::after { content: ' users'; color: var(--syn-text-muted); }
+  .ad-roles-table tbody td.syn-table__actions { margin-left: auto; }
+  .ad-legend li { flex-wrap: wrap; }
+  .ad-legend__meaning { flex: 1 1 100%; padding-left: var(--syn-space-16); }
 }
 
 /* Discard confirmation. */
