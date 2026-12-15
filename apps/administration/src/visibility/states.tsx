@@ -1,4 +1,4 @@
-import { ColorDot, Icon } from '@syn/design-system';
+import { ColorDot, Icon, type IconName } from '@syn/design-system';
 import { visibilityById, type Visibility } from './data';
 
 /** Each state's colour: Visible by default Mantis green, Optional Dodger Blue, Unavailable grey. */
@@ -19,16 +19,21 @@ export function StateValue({ value, short }: { value: Visibility; short?: boolea
   );
 }
 
-/** Set differently from the organization default: an edited icon, never colour alone. */
+/** An outline icon in a round bordered badge, the way Airbnb sets its icons apart; the same 24px as the state chip. */
+export function IconBadge({ name, label }: { name: IconName; label?: string }) {
+  return <span className="ad-iconbadge" title={label}><Icon name={name} size={14} title={label} /></span>;
+}
+
+/** Set differently from the organization default: the edit badge, never colour alone. */
 export function DiffMark({ label = 'Differs from the organization default' }: { label?: string }) {
-  return <span className="ad-diffmark" title={label}><Icon name="edit" size={16} title={label} /></span>;
+  return <IconBadge name="edit" label={label} />;
 }
 
 /** Where a role's Overview comes from, as an icon and a word: the default layout, or the role's own edited one. */
 export function SourceValue({ own, children }: { own: boolean; children: string }) {
   return (
     <span className={own ? 'ad-source is-own' : 'ad-source'}>
-      <Icon name={own ? 'edit' : 'template'} size={16} />
+      <IconBadge name={own ? 'edit' : 'template'} />
       {children}
     </span>
   );
