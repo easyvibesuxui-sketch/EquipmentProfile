@@ -5,7 +5,8 @@
 .ad-page { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; }
 /* Figma "Settings templates" (7966:19001): under the white tab row the page is a cultured frame, 12px in, and each
    section is a white card on it (8px corners for a summary card, 12px for the table card), 16px apart. */
-.ad-section .ad-page { padding: 12px; border-radius: 0 0 var(--syn-radius-widget) var(--syn-radius-widget); background: var(--syn-surface-muted); }
+/* The frame itself carries a 2px white border and only its bottom-right corner is rounded (12px), as in Figma. */
+.ad-section .ad-page { padding: 12px; border: 2px solid var(--syn-surface-default); border-radius: 0 0 12px 0; background: var(--syn-surface-muted); }
 .ad-card { border-radius: var(--syn-radius-element); background: var(--syn-surface-default); }
 .ad-card--table { display: flex; flex: 1; flex-direction: column; min-width: 0; border-radius: 12px; }
 .ad-card--table > .ad-toolbar { min-height: 52px; border-bottom: 1px solid var(--syn-surface-muted); }
