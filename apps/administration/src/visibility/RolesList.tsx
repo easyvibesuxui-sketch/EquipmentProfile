@@ -32,7 +32,7 @@ const views: Array<{ id: ListTab; label: string }> = [
 ];
 function ViewSwitcher({ current }: { current: ListTab }) {
   return (
-    <div className="ep-widgets-type ad-view">
+    <div className="ep-widgets-type ad-view ad-card">
       <span className="ep-widgets-type__label" id="ad-view-label">View</span>
       <nav className="ep-widgets-filter ad-view__options" aria-labelledby="ad-view-label">
         {views.map((v) => (
@@ -155,7 +155,7 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
   return (
     <div className="ad-listpage">
       <ViewSwitcher current={tab} />
-      {content}
+      <div className="ad-card ad-card--table">{content}</div>
     </div>
   );
 }

@@ -3,8 +3,18 @@
  * Profile itself (its header, tabs, Overview, Edit Mode and Manage Widgets). This file only fits them into Settings.
  */
 .ad-page { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.ad-listpage { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-.ad-page__body { flex: 1; min-width: 0; padding: var(--syn-space-16) var(--syn-space-24) var(--syn-space-24); }
+/* Figma "Settings templates" (7966:19001): under the white tab row the page is a cultured frame, 12px in, and each
+   section is a white card on it (8px corners for a summary card, 12px for the table card), 16px apart. */
+.ad-section .ad-page { padding: 12px; border-radius: 0 0 var(--syn-radius-widget) var(--syn-radius-widget); background: var(--syn-surface-muted); }
+.ad-card { border-radius: var(--syn-radius-element); background: var(--syn-surface-default); }
+.ad-card--table { display: flex; flex: 1; flex-direction: column; min-width: 0; border-radius: 12px; }
+.ad-card--table > .ad-toolbar { min-height: 52px; border-bottom: 1px solid var(--syn-surface-muted); }
+.ad-card--table > .ad-list { padding-top: var(--syn-space-8); border-top: 0; background: var(--syn-surface-default); }
+.ad-card--table .ad-table tbody td, .ad-card--table .ad-table tbody th { border-bottom: 1px solid var(--syn-surface-muted); border-radius: 0 !important; }
+.ad-card--table .ad-table__row:not(.is-static):hover > * { background: var(--syn-surface-subtle); }
+.ad-card--table > .ad-count { border-top: 0; border-radius: 0 0 12px 12px; box-shadow: 1px -3px 3px rgb(21 21 21 / 0.08); color: var(--syn-text-muted); font: var(--syn-type-text-body-s); }
+.ad-listpage { display: flex; flex: 1; flex-direction: column; gap: var(--syn-space-16); min-width: 0; }
+.ad-page__body { flex: 1; min-width: 0; }
 
 /* Roles list: column widths as Figma's (name wide, the rest even). */
 .ad-table--roles th:first-child { width: 32%; }
@@ -23,7 +33,7 @@
 
 /* A role's page: back chevron, the role (Figma Profile Image and name), then the equipment profile. */
 .ad-rolepage { display: flex; flex-direction: column; gap: var(--syn-space-16); }
-.ad-rolehead { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--syn-space-12) var(--syn-space-16); }
+.ad-rolehead { display: flex; flex-wrap: wrap; align-items: flex-start; padding: var(--syn-space-8) var(--syn-space-16); gap: var(--syn-space-12) var(--syn-space-16); }
 .ad-rolehead__text { display: flex; flex: 1 1 360px; flex-direction: column; gap: var(--syn-space-4); min-width: 0; }
 .ad-rolehead__back { flex: none; margin-top: var(--syn-space-2); }
 .ad-rolehead__title { margin: 0; color: var(--syn-text-primary); font: var(--syn-type-titles-title-2); }
@@ -33,7 +43,8 @@
 .ad-rolehead__actions { display: flex; align-items: center; gap: var(--syn-space-16); }
 
 /* The equipment profile as the role gets it, on its own grey page. */
-.ad-canvas { padding: var(--syn-space-16); border-radius: var(--syn-radius-widget); background: var(--syn-surface-muted); }
+/* The profile's own white cards sit straight on the cultured frame, as on the Equipment Profile page. */
+.ad-canvas { padding: 0; }
 
 /* The Edit Mode bar keeps to the bottom of the window, with the unsaved note above it. */
 .ad-bar { position: sticky; bottom: var(--syn-space-16); z-index: 20; margin-top: var(--syn-space-24); }
@@ -55,7 +66,6 @@
 .ad-confirm__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--syn-space-12); }
 
 @media (max-width: 1023px) {
-  .ad-page__body { padding: var(--syn-space-16); }
 }
 @media (max-width: 767px) {
   .ad-toolbar__search { width: 100%; }
@@ -72,13 +82,14 @@
 
 /* Phones: each role row becomes a card with its counts on one line. */
 @media (max-width: 640px) {
-  .ad-page__body { padding: var(--syn-space-8); }
-  .ad-canvas { padding: var(--syn-space-8); }
+  .ad-section .ad-page { padding: var(--syn-space-8); }
   .ad-list { padding-inline: var(--syn-space-8); }
   .ad-table--roles thead { display: none; }
   .ad-table--roles, .ad-table--roles tbody { display: block; }
   .ad-table--roles tbody tr { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: var(--syn-space-8); margin-top: var(--syn-space-8); padding: var(--syn-space-12); border-radius: var(--syn-radius-element); background: var(--syn-surface-default); }
-  .ad-table--roles tbody td { display: block; height: auto; padding: 0; border-radius: 0 !important; background: none !important; }
+  .ad-table--roles tbody td, .ad-card--table .ad-table--roles tbody td { display: block; height: auto; padding: 0; border: 0; border-radius: 0 !important; background: none !important; }
+  /* Inside the white table card a phone row is divided by a cultured line, not boxed. */
+  .ad-card--table .ad-table--roles tbody tr { margin-top: 0; border-bottom: 1px solid var(--syn-surface-muted); border-radius: 0; }
   .ad-table--roles tbody td:first-child { grid-column: 1 / 4; }
   .ad-table--roles tbody td.ad-table__more { grid-column: 4; grid-row: 1; }
   .ad-table--roles tbody td.ad-table__users, .ad-table--roles tbody td:nth-child(3) { grid-column: span 2; }
@@ -92,7 +103,7 @@
 }
 
 /* View: Overview by role | Widgets by role, in the switcher of the Type filter; the options are links. */
-.ad-view { align-items: flex-start; padding: var(--syn-space-16) var(--syn-space-16) 0; }
+.ad-view { align-items: flex-start; padding: var(--syn-space-8) var(--syn-space-16); }
 .ad-view__options { max-width: 100%; flex-wrap: nowrap; }
 .ad-view .ep-widgets-filter__option { white-space: nowrap; }
 .ad-view .ep-widgets-filter__option { text-decoration: none; }

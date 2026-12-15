@@ -126,7 +126,7 @@ export function RolePage({ settings, scope, editing, onEdit, onLayout, onSource,
 
   return (
     <div className="ad-rolepage">
-      <header className="ad-rolehead">
+      <header className="ad-rolehead ad-card">
         {/* SAM pages go back with a chevron before the title, not a breadcrumb. */}
         <IconButton
           icon="back" label="Back to Equipment Profile" size="sm" variant="outline" className="ad-rolehead__back"
