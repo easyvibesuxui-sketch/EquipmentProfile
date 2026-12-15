@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Button, ColorDot, Icon, TextField } from '@syn/design-system';
+import '@ep/widgets/ManageWidgets.css';
 import { RowMenu } from '../settings/RowMenu';
-import { SettingsTabs } from '../settings/SettingsTabs';
 import {
   changedIds, countStates, layoutDiffers, roles, viewOf, visibilities, type OverviewSettings, type Scope,
 } from './data';
@@ -22,21 +22,30 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 
 interface Row { scope: Scope; name: string; description: string; users: number | null }
 
-/** The tabs of Settings → Equipment Profile (Figma "Second navigation Tab", as on User Management). */
-export const listTabs = (current: ListTab) => (
-  <SettingsTabs
-    label="Equipment Profile"
-    current={current}
-    items={[
-      { id: 'roles', label: 'Overview by role', href: hrefOf({ page: 'list', tab: 'roles' }) },
-      { id: 'widgets', label: 'Widgets by role', href: hrefOf({ page: 'list', tab: 'widgets' }) },
-    ]}
-  />
-);
+/**
+ * The two views of Equipment Profile, as the switcher of Manage Widgets' "Type" filter (label above, Light Smoke
+ * track, white options, the chosen one Eerie Black). Each view has its own address, so the options are links.
+ */
+const views: Array<{ id: ListTab; label: string }> = [
+  { id: 'roles', label: 'Overview by role' },
+  { id: 'widgets', label: 'Widgets by role' },
+];
+function ViewSwitcher({ current }: { current: ListTab }) {
+  return (
+    <div className="ep-widgets-type ad-view">
+      <span className="ep-widgets-type__label" id="ad-view-label">View</span>
+      <nav className="ep-widgets-filter ad-view__options" aria-labelledby="ad-view-label">
+        {views.map((v) => (
+          <a key={v.id} className="ep-widgets-filter__option" href={hrefOf({ page: 'list', tab: v.id })} aria-current={v.id === current ? 'page' : undefined}>{v.label}</a>
+        ))}
+      </nav>
+    </div>
+  );
+}
 
 /**
- * Settings → Equipment Profile, built as Figma's Settings lists ("Roles and permisions", 18676:62143): the tabs, a
- * search with the page action at the right, a header row and a white card per row on the Light Smoke list, "…" at
+ * Settings → Resources → Equipment Profile, built as Figma's Settings lists ("Roles and permisions", 18676:62143):
+ * the View switcher, a search with the page action at the right, a header row and a white card per row on the Light Smoke list, "…" at
  * the end of each row and the Count at the bottom. Each row is one Overview: the organization default first, then
  * every role. A row opens the role's equipment profile.
  */
@@ -145,7 +154,7 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
 
   return (
     <div className="ad-listpage">
-      {listTabs(tab)}
+      <ViewSwitcher current={tab} />
       {content}
     </div>
   );

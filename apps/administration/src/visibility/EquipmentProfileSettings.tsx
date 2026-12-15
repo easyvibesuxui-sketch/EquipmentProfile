@@ -6,7 +6,7 @@ import { defaultView, dirtyScopes, loadSettings, roleById, saveSettings, viewOf,
 import { RolesList } from './RolesList';
 import { RolePage, type Source } from './RolePage';
 import { RoleWidgetsDrawer } from './RoleWidgetsDrawer';
-import { hrefOf, parseRoute, type Route } from './route';
+import { hrefOf, isSectionHash, parseRoute, type Route } from './route';
 import './Visibility.css';
 
 const scopeName = (s: Scope) => (s ? roleById.get(s)!.name : 'Organization default');
@@ -53,7 +53,7 @@ export function EquipmentProfileSettings() {
   // Back, Forward and links move through the address; leaving Edit Mode with unsaved changes asks first.
   useEffect(() => {
     const onHash = () => {
-      if (!window.location.hash.startsWith('#equipment-profile')) return;
+      if (!isSectionHash()) return;
       const next = parseRoute();
       const { route: current, dirty: isDirty } = live.current;
       const stays = isEdit(next) && scopeOf(next) === scopeOf(current);

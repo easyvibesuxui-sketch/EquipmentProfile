@@ -94,3 +94,11 @@
   .ad-identity { min-width: 0; }
   .ad-rolehead__actions { width: 100%; justify-content: space-between; }
 }
+
+/* View: Overview by role | Widgets by role, in the switcher of the Type filter; the options are links. */
+.ad-view { align-items: flex-start; padding: var(--syn-space-16) var(--syn-space-16) 0; }
+.ad-view__options { max-width: 100%; flex-wrap: nowrap; }
+.ad-view .ep-widgets-filter__option { white-space: nowrap; }
+.ad-view .ep-widgets-filter__option { text-decoration: none; }
+.ad-view .ep-widgets-filter__option[aria-current='page'] { border-color: var(--syn-surface-inverse); background: var(--syn-surface-inverse); color: var(--syn-color-white-white); }
+.ad-section { display: flex; flex: 1; flex-direction: column; min-width: 0; }

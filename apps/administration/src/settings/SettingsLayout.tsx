@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Icon } from '@syn/design-system';
 import { MaskIcon } from '@sam/shared';
 import organizationIcon from './icons/organization.svg';
 import usersIcon from './icons/users.svg';
@@ -11,14 +10,13 @@ import notificationsIcon from './icons/notifications.svg';
 import './Settings.css';
 
 export type SettingsSection =
-  | 'organization' | 'users' | 'resources' | 'workflows' | 'security' | 'automations' | 'equipment-profile' | 'notifications';
+  | 'organization' | 'users' | 'resources' | 'workflows' | 'security' | 'automations' | 'notifications';
 
-interface Item { id: SettingsSection; label: string; icon: string | null; beta?: boolean }
+interface Item { id: SettingsSection; label: string; icon: string; beta?: boolean }
 
 /**
  * Figma "Settings Navigation" (SAM Design, Administration page): the items and icons of the Security screen
- * (18267:77175), with Equipment Profile added after Automations. The Figma icon set has no equipment icon, so it
- * uses Syn's "equipment" glyph.
+ * (18267:77175). Equipment Profile is a tab of Resources.
  */
 const items: Item[] = [
   { id: 'organization', label: 'Organization', icon: organizationIcon },
@@ -27,7 +25,6 @@ const items: Item[] = [
   { id: 'workflows', label: 'Workflows', icon: workflowsIcon },
   { id: 'security', label: 'Security', icon: securityIcon },
   { id: 'automations', label: 'Automations', icon: automationsIcon },
-  { id: 'equipment-profile', label: 'Equipment Profile', icon: null },
 ];
 const notifications: Item = { id: 'notifications', label: 'Notification Center', icon: notificationsIcon };
 
@@ -40,7 +37,7 @@ function NavItem({ item, current, onSelect }: { item: Item; current: boolean; on
         aria-current={current ? 'page' : undefined}
         onClick={(e) => { e.preventDefault(); onSelect(item.id); }}
       >
-        {item.icon ? <MaskIcon src={item.icon} size={24} className="ad-nav__icon" /> : <Icon name="equipment" size={24} className="ad-nav__icon" />}
+        <MaskIcon src={item.icon} size={24} className="ad-nav__icon" />
         <span className="ad-nav__label syn-title-text">{item.label}</span>
         {item.beta && <span className="ad-nav__badge">Beta</span>}
       </a>
