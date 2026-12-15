@@ -9,3 +9,10 @@
   later; or ask first.
 - Never open a pull request, merge, or move the submodule pointer of Syn without being asked.
 - Syn's `main` and default branch are never touched from here.
+
+## Design rules from the owner
+
+- Permission Structure (`apps/permission-structure`) and admin list pages like it: a click on an item opening a
+  drawer is the main flow. Rows carry no extra words (no "New" badges, no hints); details live in the drawer.
+- Moving items is by drag (the handle, with arrow keys on it), not Move… menus.
+- Permission keys are shown as keys (key icon + key), not as invented names, wherever a key is chosen.

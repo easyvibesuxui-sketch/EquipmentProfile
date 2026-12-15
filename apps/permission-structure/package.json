@@ -1,0 +1,20 @@
+{
+  "name": "@sam/permission-structure",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Super admin Permission Structure: one structure of permission groups for all organizations, built with the Syn design system.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5176",
+    "build": "tsc --noEmit && vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview --port 4176",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/montserrat": "5.1.0",
+    "@sam/shared": "*",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}
