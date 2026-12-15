@@ -8,7 +8,7 @@ import '@ep/widgets/ManageWidgets.css';
 import {
   categories, countStates, setState, stateOf, visibilities, visibilityById, widgetById, widgets, type View, type Visibility, type WidgetCategory,
 } from './data';
-import { stateColor } from './states';
+import { DiffMark, stateColor } from './states';
 
 /** As in the profile's Manage Widgets. */
 const groupTitle = (id: WidgetCategory, label: string) => (id === 'overview' ? 'Overview Custom Widgets' : label);
@@ -207,14 +207,14 @@ export function RoleWidgetsDrawer({ open, mode, name, view, org, onChange, onClo
                   const labelId = `ad-w-${mode}-${id}`;
                   const previewId = `ad-wp-${mode}-${id}`;
                   return (
-                    <li key={id} className={['ep-widgets-row has-preview', canOpen && 'can-open', isOn && 'is-on', expanded && 'is-expanded', differs && 'ad-row--diff'].filter(Boolean).join(' ')}>
+                    <li key={id} className={['ep-widgets-row has-preview', canOpen && 'can-open', isOn && 'is-on', expanded && 'is-expanded'].filter(Boolean).join(' ')}>
                       <div
                         className="ep-widgets-row__line"
                         onClick={canOpen ? (e) => { if (!(e.target as Element).closest('.syn-switch, button')) setPreviews((p) => toggleIn(p, id, !expanded)); } : undefined}
                       >
                         <span className="ep-widgets-row__label" id={labelId}>
                           {w.label}
-                          {differs && <span className="ep-widgets-row__note">Organization default: {visibilityById.get(orgState!)!.short}</span>}
+                          {differs && <span className="ep-widgets-row__note ad-diffnote"><DiffMark />Organization default: {visibilityById.get(orgState!)!.short}</span>}
                         </span>
                         <span className="ep-widgets-row__controls">
                           <button

@@ -6,7 +6,7 @@ import {
   changedIds, countStates, layoutDiffers, roles, viewOf, visibilities, type OverviewSettings, type Scope,
 } from './data';
 import { hrefOf, type ListTab } from './route';
-import { stateColor } from './states';
+import { stateColor, SourceValue } from './states';
 import { WidgetsByRole } from './WidgetsByRole';
 
 interface Props {
@@ -62,7 +62,7 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
 
   const overviewOf = (row: Row): { label: string; meta: string; own: boolean } => {
     if (!row.scope) {
-      return { label: 'Default', meta: following.length ? `Used by ${plural(following.length, 'role')}` : 'No role uses it now', own: true };
+      return { label: 'Default', meta: following.length ? `Used by ${plural(following.length, 'role')}` : 'No role uses it now', own: false };
     }
     if (!settings.roles[row.scope]) return { label: 'Organization default', meta: 'Follows the default', own: false };
     const n = changedIds(settings, row.scope).length;
@@ -123,7 +123,7 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
                     <td className="ad-table__users">{row.users === null ? <span className="ad-muted">All others</span> : row.users}</td>
                     <td>
                       <span className="ad-identity__text">
-                        <span className="ad-value"><ColorDot color={ov.own ? 'var(--syn-action-brand)' : 'var(--syn-action-disabled)'} variant="plain" size={8} />{ov.label}</span>
+                        <SourceValue own={ov.own}>{ov.label}</SourceValue>
                         <span className="ad-identity__meta">{ov.meta}</span>
                       </span>
                     </td>

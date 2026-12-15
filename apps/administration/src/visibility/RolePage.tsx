@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, ColorDot, Icon, IconButton } from '@syn/design-system';
+import { Button, Icon, IconButton } from '@syn/design-system';
 import { ProfileHeader } from '@ep/profile/ProfileHeader';
 import { ProfileTabs } from '@ep/profile/ProfileTabs';
 import { OverviewTab } from '@ep/overview/OverviewTab';
@@ -137,7 +137,7 @@ export function RolePage({ settings, scope, editing, onEdit, onLayout, onSource,
           <h1 ref={title} tabIndex={-1} className="ad-rolehead__title">{name}</h1>
           <p className="ad-rolehead__meta">{role ? `${role.description} · ${plural(role.users, 'user')}` : 'The Overview of every role without its own'}</p>
           <p className="ad-rolehead__status" role="status">
-            <ColorDot color={own ? 'var(--syn-action-brand)' : 'var(--syn-action-disabled)'} variant="plain" size={8} />
+            <Icon name={role && own ? 'edit' : 'template'} size={16} />
             {status}
           </p>
         </div>

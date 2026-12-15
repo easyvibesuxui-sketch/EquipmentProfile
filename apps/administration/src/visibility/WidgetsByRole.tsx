@@ -3,14 +3,14 @@ import { Button, Switch, TextField } from '@syn/design-system';
 import '@ep/widgets/ManageWidgets.css';
 import { categories, categoryById, roles, stateOf, viewOf, widgets, type OverviewSettings, type Scope, type WidgetCategory } from './data';
 import { hrefOf } from './route';
-import { StateValue } from './states';
+import { DiffMark, StateValue } from './states';
 
 /** Type filter labels, as in Manage Widgets. */
 const typeLabel = (id: WidgetCategory, label: string) => (id === 'connected' ? 'Connected Entities' : label);
 
 /**
  * "Widgets by role": every widget down, the organization default and each role across, in the same Settings list
- * as the roles. A role's state that differs from the default carries the Candy Apple marker. The Type filter is the
+ * as the roles. A role's state that differs from the default carries the edited icon. The Type filter is the
  * one of Manage Widgets.
  */
 export function WidgetsByRole({ settings, onOpen }: { settings: OverviewSettings; onOpen: (scope: Scope) => void }) {
@@ -84,8 +84,10 @@ export function WidgetsByRole({ settings, onOpen }: { settings: OverviewSettings
                     const diff = v !== org(w.id);
                     return (
                       <td key={r.id} className={diff ? 'is-diff' : undefined}>
-                        <StateValue value={v} short />
-                        {diff && <span className="syn-visually-hidden"> (differs from the default)</span>}
+                        <span className="ad-statecell">
+                          <StateValue value={v} short />
+                          {diff && <DiffMark />}
+                        </span>
                       </td>
                     );
                   })}
@@ -97,7 +99,7 @@ export function WidgetsByRole({ settings, onOpen }: { settings: OverviewSettings
       </div>
       <p className="ad-count">
         Count <span>{rows.length}</span>
-        <span className="ad-count__key"><span className="ad-diffkey" aria-hidden />Differs from the organization default</span>
+        <span className="ad-count__key"><DiffMark />Differs from the organization default</span>
       </p>
     </>
   );

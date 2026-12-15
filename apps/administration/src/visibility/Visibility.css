@@ -20,15 +20,22 @@
 .ad-table--roles th:first-child { width: 32%; }
 .ad-table__users { white-space: nowrap; }
 
-/* Widgets by role: a column per role; a state that differs from the default gets the Candy Apple marker. */
+/* Widgets by role: a column per role; a state that differs from the default gets the edited icon. */
 .ad-table--matrix { min-width: 1080px; }
 .ad-table--matrix tbody th { min-width: 200px; }
 .ad-colhead { color: var(--syn-text-secondary); text-decoration: none; }
 .ad-colhead:hover { color: var(--syn-text-primary); text-decoration: underline; }
 .ad-colhead:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; border-radius: 2px; }
 .ad-colhead__meta { display: block; color: var(--syn-text-muted); font: var(--syn-type-text-caption-2); }
-.ad-table--matrix td.is-diff { box-shadow: inset 3px 0 0 var(--syn-action-brand); }
-.ad-diffkey { display: inline-block; width: 3px; height: 14px; margin-right: var(--syn-space-6); border-radius: var(--syn-radius-full); background: var(--syn-action-brand); vertical-align: middle; }
+.ad-statecell { display: inline-flex; align-items: center; gap: var(--syn-space-6); }
+/* The owner's status chip: 24px pill, Silver Chalice border, a 16px ringed dot, 12px name. */
+.ad-state { display: inline-flex; flex: none; align-items: center; gap: var(--syn-space-4); height: 24px; padding: 0 var(--syn-space-12) 0 var(--syn-space-4); border: 1px solid var(--syn-text-muted); border-radius: var(--syn-radius-full); background: var(--syn-surface-default); color: var(--syn-text-primary); font: var(--syn-type-text-body-xs); white-space: nowrap; }
+/* Set differently from the default, and where an Overview comes from: an icon and a word, never colour alone. */
+.ad-diffmark { display: inline-flex; flex: none; color: var(--syn-text-primary); }
+.ad-count__key .ad-diffmark { margin-right: var(--syn-space-6); vertical-align: middle; }
+.ad-diffnote { display: inline-flex; align-items: center; gap: var(--syn-space-4); }
+.ad-source { display: inline-flex; align-items: center; gap: var(--syn-space-6); color: var(--syn-text-primary); }
+.ad-source .syn-icon { flex: none; color: var(--syn-text-secondary); }
 .ad-count__key { display: inline-flex; align-items: center; }
 
 /* A role's page: back chevron, the role (Figma Profile Image and name), then the equipment profile. */
@@ -59,8 +66,6 @@
 .ad-states-key__meaning { color: var(--syn-text-muted); font: var(--syn-type-text-body-xs-2); }
 .ad-states { display: inline-flex; gap: var(--syn-space-4); padding: var(--syn-space-4); border: 1px solid var(--syn-color-white-white); border-radius: var(--syn-radius-element); background: var(--syn-surface-raised); }
 .ad-states__option.ep-widgets-filter__option { min-height: 30px; padding: var(--syn-space-6) var(--syn-space-12); }
-/* A row set differently from the organization default: the Candy Apple marker at its left edge. */
-.ep-widgets-row.ad-row--diff { box-shadow: inset 3px 0 0 var(--syn-action-brand); }
 
 .ad-toast { position: fixed; right: var(--syn-space-24); bottom: var(--syn-space-24); z-index: 30; max-width: calc(100vw - 32px); }
 .ad-confirm__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--syn-space-12); }
