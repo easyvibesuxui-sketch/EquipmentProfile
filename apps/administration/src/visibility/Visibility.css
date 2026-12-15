@@ -23,13 +23,9 @@
 
 /* A role's page: breadcrumb, the role (Figma Profile Image and name), then the equipment profile. */
 .ad-rolepage { display: flex; flex-direction: column; gap: var(--syn-space-16); }
-.ad-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-4); color: var(--syn-text-muted); font: var(--syn-type-text-body-xs); }
-.ad-crumbs a { color: var(--syn-text-secondary); text-decoration: none; }
-.ad-crumbs a:hover { color: var(--syn-text-primary); text-decoration: underline; }
-.ad-crumbs a:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; border-radius: 2px; }
-.ad-crumbs [aria-current] { color: var(--syn-text-primary); }
 .ad-rolehead { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--syn-space-12) var(--syn-space-16); }
 .ad-rolehead__text { display: flex; flex: 1 1 360px; flex-direction: column; gap: var(--syn-space-4); min-width: 0; }
+.ad-rolehead__back { flex: none; margin-top: var(--syn-space-2); }
 .ad-rolehead__title { margin: 0; color: var(--syn-text-primary); font: var(--syn-type-titles-title-2); }
 .ad-rolehead__title:focus { outline: none; }
 .ad-rolehead__meta { margin: 0; color: var(--syn-text-secondary); font: var(--syn-type-text-body-xs-2); }
@@ -37,7 +33,7 @@
 .ad-rolehead__actions { display: flex; align-items: center; gap: var(--syn-space-16); }
 
 /* The equipment profile as the role gets it, on its own grey page. */
-.ad-canvas { padding: var(--syn-space-16); border-radius: var(--syn-radius-widget); background: var(--syn-surface-subtle); }
+.ad-canvas { padding: var(--syn-space-16); border-radius: var(--syn-radius-widget); background: var(--syn-surface-muted); }
 
 /* The Edit Mode bar keeps to the bottom of the window, with the unsaved note above it. */
 .ad-bar { position: sticky; bottom: var(--syn-space-16); z-index: 20; margin-top: var(--syn-space-24); }

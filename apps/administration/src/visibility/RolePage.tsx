@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, ColorDot, Icon } from '@syn/design-system';
+import { Button, ColorDot, Icon, IconButton } from '@syn/design-system';
 import { ProfileHeader } from '@ep/profile/ProfileHeader';
 import { ProfileTabs } from '@ep/profile/ProfileTabs';
 import { OverviewTab } from '@ep/overview/OverviewTab';
@@ -126,13 +126,12 @@ export function RolePage({ settings, scope, editing, onEdit, onLayout, onSource,
 
   return (
     <div className="ad-rolepage">
-      <nav className="ad-crumbs" aria-label="Breadcrumb">
-        <a href={hrefOf(listRoute)}>Equipment Profile</a>
-        <Icon name="next" size={16} aria-hidden />
-        <span aria-current="page">{name}</span>
-      </nav>
-
       <header className="ad-rolehead">
+        {/* SAM pages go back with a chevron before the title, not a breadcrumb. */}
+        <IconButton
+          icon="back" label="Back to Equipment Profile" size="sm" variant="outline" className="ad-rolehead__back"
+          onClick={() => { window.location.hash = hrefOf(listRoute); }}
+        />
         <span className="ad-avatar" aria-hidden><Icon name={role ? 'person-2' : 'admin'} size={20} /></span>
         <div className="ad-rolehead__text">
           <h1 ref={title} tabIndex={-1} className="ad-rolehead__title">{name}</h1>
