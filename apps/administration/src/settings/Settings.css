@@ -82,3 +82,108 @@
 @media (max-width: 639px) {
   .ad-app .ep-shell__main { padding: var(--syn-space-8); }
 }
+
+/*
+ * Settings lists (Figma "Roles and permisions" 18676:62143, User Management): the parts any Settings section can use.
+ * App-level for now; they could move to Syn later.
+ */
+
+/* "Second navigation Tab" across the top: 180 x 36 text tabs, 4px apart, the current one underlined Candy Apple. */
+.ad-tabs { display: flex; gap: var(--syn-space-4); padding: var(--syn-space-8) var(--syn-space-16) 0; overflow-x: auto; scrollbar-width: none; }
+.ad-tabs__tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 180px;
+  height: 36px;
+  border-bottom: 2px solid transparent;
+  color: var(--syn-text-primary);
+  font: var(--syn-type-titles-title-5);
+  text-decoration: none;
+  transition: border-color var(--syn-duration-fast), color var(--syn-duration-fast);
+}
+.ad-tabs__tab:not([aria-current='page']) { color: var(--syn-text-secondary); }
+.ad-tabs__tab:hover { border-bottom-color: var(--syn-border-muted); color: var(--syn-text-primary); }
+.ad-tabs__tab[aria-current='page'] { border-bottom-color: var(--syn-action-brand); }
+.ad-tabs__tab:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: -1px; }
+
+/* Search at the left, icon buttons and the black primary button at the right: 55px high, 16px in. */
+.ad-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--syn-space-8) var(--syn-space-16); min-height: 55px; padding: var(--syn-space-8) var(--syn-space-16); }
+.ad-toolbar__search { width: 280px; max-width: 100%; }
+.ad-toolbar__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-16); }
+.ad-toolbar__type { flex: 1 1 100%; align-items: flex-start; }
+.ad-toolbar__type .ep-widgets-filter { max-width: 100%; }
+
+/* The list: Light Smoke under a 40px header row; each row a white card, 48px, 2px apart. */
+.ad-list { flex: 1; min-width: 0; padding: 0 var(--syn-space-16) var(--syn-space-16); background: var(--syn-surface-subtle); border-top: 1px solid var(--syn-border-default); }
+.ad-list--scroll { overflow-x: auto; }
+.ad-list--scroll:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: -1px; }
+/* The table holds its visually hidden labels, so they scroll with it instead of widening the page. */
+.ad-table { position: relative; width: 100%; border-collapse: separate; border-spacing: 0 var(--syn-space-2); }
+.ad-table thead th {
+  height: 40px;
+  padding: 0 var(--syn-space-12);
+  color: var(--syn-text-secondary);
+  font: var(--syn-type-text-body-xs-2);
+  text-align: left;
+  white-space: nowrap;
+}
+.ad-table tbody th, .ad-table tbody td {
+  height: 56px;
+  padding: var(--syn-space-4) var(--syn-space-12);
+  background: var(--syn-surface-default);
+  color: var(--syn-text-primary);
+  font: var(--syn-type-text-body-s);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: middle;
+  transition: background-color var(--syn-duration-fast);
+}
+.ad-table tbody tr > :first-child { border-radius: var(--syn-radius-element) 0 0 var(--syn-radius-element); }
+.ad-table tbody tr > :last-child { border-radius: 0 var(--syn-radius-element) var(--syn-radius-element) 0; }
+.ad-table__row:not(.is-static) { cursor: pointer; }
+.ad-table__row:not(.is-static):hover > * { background: var(--syn-surface-raised); }
+.ad-table__row:not(.is-static):hover .ad-identity__name { text-decoration: underline; }
+.ad-table__num { width: 96px; text-align: center !important; }
+.ad-table__more { width: 56px; text-align: right !important; }
+
+/* Figma "Profile Image" 40px and the name over a 12px second line. */
+.ad-avatar { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--syn-radius-element); background: var(--syn-surface-muted); color: var(--syn-text-secondary); }
+.ad-identity { display: flex; align-items: center; gap: var(--syn-space-12); min-width: 220px; }
+.ad-identity__text { display: flex; flex-direction: column; gap: var(--syn-space-2); min-width: 0; }
+.ad-identity__name { align-self: flex-start; color: var(--syn-text-primary); font: var(--syn-type-text-body-s); font-weight: 600; text-decoration: none; }
+a.ad-identity__name:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; border-radius: 2px; }
+.ad-identity__meta { color: var(--syn-text-muted); font: var(--syn-type-text-body-xs-2); }
+.ad-value { display: inline-flex; align-items: center; gap: var(--syn-space-6); white-space: nowrap; }
+.ad-muted { color: var(--syn-text-muted); }
+
+.ad-list__empty { display: flex; flex-direction: column; align-items: center; gap: var(--syn-space-12); padding: var(--syn-space-40) var(--syn-space-16); text-align: center; }
+.ad-list__empty-title { margin: 0; color: var(--syn-text-primary); font: var(--syn-type-titles-title-4); }
+
+/* "Count N" at the foot of the list. */
+.ad-count { display: flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-8) var(--syn-space-24); min-height: 48px; margin: 0; padding: var(--syn-space-8) var(--syn-space-16); border-top: 1px solid var(--syn-border-default); color: var(--syn-text-muted); font: var(--syn-type-text-body-xs-2); }
+.ad-count > span:first-child { color: var(--syn-text-secondary); }
+
+/* The "…" menu of a row. */
+.ad-menu { position: relative; display: inline-flex; }
+.ad-menu__list {
+  position: absolute;
+  top: calc(100% + var(--syn-space-4));
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-width: 240px;
+  margin: 0;
+  padding: var(--syn-space-4);
+  border: 1px solid var(--syn-border-default);
+  border-radius: var(--syn-radius-element);
+  background: var(--syn-surface-default);
+  box-shadow: var(--syn-shadow-float);
+  list-style: none;
+}
+.ad-menu__item { display: flex; align-items: center; gap: var(--syn-space-8); width: 100%; min-height: 36px; padding: var(--syn-space-8) var(--syn-space-12); border: 0; border-radius: var(--syn-radius-xs); background: none; color: var(--syn-text-primary); font: var(--syn-type-text-body-xs); text-align: left; white-space: nowrap; cursor: pointer; }
+.ad-menu__item:hover, .ad-menu__item:focus-visible { outline: none; background: var(--syn-surface-subtle); }
+.ad-menu__item:focus-visible { box-shadow: inset 0 0 0 1px var(--syn-border-strong); }
+.ad-menu__item.is-danger { color: var(--syn-text-error); }
