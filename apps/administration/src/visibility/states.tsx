@@ -19,9 +19,9 @@ export function StateValue({ value, short }: { value: Visibility; short?: boolea
   );
 }
 
-/** An outline icon in a round bordered badge, the way Airbnb sets its icons apart; the same 24px as the state chip. */
+/** An outline icon on a small filled grey (Cultured) circle: a badge that marks, not a button that acts. */
 export function IconBadge({ name }: { name: IconName }) {
-  return <span className="ad-iconbadge" aria-hidden><Icon name={name} size={14} /></span>;
+  return <span className="ad-iconbadge" aria-hidden><Icon name={name} size={12} /></span>;
 }
 
 /**
@@ -33,7 +33,7 @@ export function DiffMark({ orgDefault }: { orgDefault: Visibility }) {
   return (
     <Tooltip content={<>Differs from the organization default<br />Organization default: {visibilityById.get(orgDefault)!.short}</>} className="ad-diffmark">
       <span className="ad-iconbadge is-interactive" tabIndex={0} role="img" aria-label={text}>
-        <Icon name="edit" size={14} />
+        <Icon name="edit" size={12} />
       </span>
     </Tooltip>
   );

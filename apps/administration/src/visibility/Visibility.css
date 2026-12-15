@@ -27,14 +27,15 @@
 .ad-colhead { color: var(--syn-text-secondary); text-decoration: none; }
 .ad-colhead:hover { color: var(--syn-text-primary); text-decoration: underline; }
 .ad-colhead:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; border-radius: 2px; }
-.ad-colhead__meta { display: block; color: var(--syn-text-muted); font: var(--syn-type-text-caption-2); }
+.ad-colhead__meta { display: block; color: var(--syn-text-muted); font: var(--syn-type-text-body-xs); }
 .ad-statecell { display: inline-flex; align-items: center; gap: var(--syn-space-6); }
-/* The owner's status chip: 24px pill, Silver Chalice border, a 16px ringed dot, 12px name. */
-.ad-state { display: inline-flex; flex: none; align-items: center; gap: var(--syn-space-4); height: 24px; padding: 0 var(--syn-space-12) 0 var(--syn-space-4); border: 1px solid var(--syn-text-muted); border-radius: var(--syn-radius-full); background: var(--syn-surface-default); color: var(--syn-text-primary); font: var(--syn-type-text-body-xs); white-space: nowrap; }
+/* The owner's status chip: 24px pill with the grey (Cultured) border every SAM border uses, a 16px ringed dot, 12px name. */
+.ad-state { display: inline-flex; flex: none; align-items: center; gap: var(--syn-space-4); height: 24px; padding: 0 var(--syn-space-12) 0 var(--syn-space-4); border: 1px solid var(--syn-border-default); border-radius: var(--syn-radius-full); background: var(--syn-surface-default); color: var(--syn-text-primary); font: var(--syn-type-text-body-xs); white-space: nowrap; }
 /* Set differently from the default, and where an Overview comes from: an icon and a word, never colour alone. */
-.ad-iconbadge { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid var(--syn-text-muted); border-radius: var(--syn-radius-full); background: var(--syn-surface-default); color: var(--syn-text-primary); }
-.ad-iconbadge.is-interactive { cursor: default; transition: border-color var(--syn-duration-fast), background-color var(--syn-duration-fast); }
-.ad-iconbadge.is-interactive:hover, .ad-iconbadge.is-interactive:focus-visible { border-color: var(--syn-text-primary); background: var(--syn-surface-muted); outline: none; }
+.ad-iconbadge { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--syn-radius-full); background: var(--syn-surface-muted); color: var(--syn-text-primary); }
+/* A badge, not a button: no border and no pressed look; hovering only shows its tooltip, a keyboard focus gets a ring. */
+.ad-iconbadge.is-interactive { cursor: help; }
+.ad-iconbadge.is-interactive:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 1px; }
 .ad-diffmark .syn-tooltip__bubble { width: max-content; max-width: none; white-space: nowrap; }
 .ad-count__key { display: inline-flex; align-items: center; gap: var(--syn-space-6); margin-left: var(--syn-space-16); }
 .ad-diffnote { display: inline-flex; align-items: center; gap: var(--syn-space-6); }
@@ -116,3 +117,9 @@
 .ad-view .ep-widgets-filter__option { text-decoration: none; }
 .ad-view .ep-widgets-filter__option[aria-current='page'] { border-color: var(--syn-surface-inverse); background: var(--syn-surface-inverse); color: var(--syn-color-white-white); }
 .ad-section { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+
+/* The toolbar's switch label at the body size of the toolbar, not the switch's 15px default. */
+.ad-toolbar .syn-switch__label { font: var(--syn-type-text-body-s); }
+/* The profile's filter group is drawn on the drawer's Cultured; on a white settings card its Snow box only shows as a
+   faint off-white patch, so here the options sit straight on the card, under their label. */
+.ad-card .ep-widgets-filter { padding-inline: 0; border-color: transparent; background: transparent; }
