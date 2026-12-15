@@ -3,7 +3,7 @@ import { Button, Switch, TextField } from '@syn/design-system';
 import '@ep/widgets/ManageWidgets.css';
 import { categories, categoryById, roles, stateOf, viewOf, widgets, type OverviewSettings, type Scope, type WidgetCategory } from './data';
 import { hrefOf } from './route';
-import { DiffMark, StateValue } from './states';
+import { DiffMark, IconBadge, StateValue } from './states';
 
 /** Type filter labels, as in Manage Widgets. */
 const typeLabel = (id: WidgetCategory, label: string) => (id === 'connected' ? 'Connected Entities' : label);
@@ -86,7 +86,7 @@ export function WidgetsByRole({ settings, onOpen }: { settings: OverviewSettings
                       <td key={r.id} className={diff ? 'is-diff' : undefined}>
                         <span className="ad-statecell">
                           <StateValue value={v} short />
-                          {diff && <DiffMark />}
+                          {diff && <DiffMark orgDefault={org(w.id)} />}
                         </span>
                       </td>
                     );
@@ -99,7 +99,7 @@ export function WidgetsByRole({ settings, onOpen }: { settings: OverviewSettings
       </div>
       <p className="ad-count">
         Count <span>{rows.length}</span>
-        <span className="ad-count__key"><DiffMark />Differs from the organization default</span>
+        <span className="ad-count__key"><IconBadge name="edit" />Differs from the organization default</span>
       </p>
     </>
   );

@@ -8,7 +8,7 @@ import '@ep/widgets/ManageWidgets.css';
 import {
   categories, countStates, setState, stateOf, visibilities, visibilityById, widgetById, widgets, type View, type Visibility, type WidgetCategory,
 } from './data';
-import { DiffMark, stateColor } from './states';
+import { IconBadge, stateColor } from './states';
 
 /** As in the profile's Manage Widgets. */
 const groupTitle = (id: WidgetCategory, label: string) => (id === 'overview' ? 'Overview Custom Widgets' : label);
@@ -214,7 +214,7 @@ export function RoleWidgetsDrawer({ open, mode, name, view, org, onChange, onClo
                       >
                         <span className="ep-widgets-row__label" id={labelId}>
                           {w.label}
-                          {differs && <span className="ep-widgets-row__note ad-diffnote"><DiffMark />Organization default: {visibilityById.get(orgState!)!.short}</span>}
+                          {differs && <span className="ep-widgets-row__note ad-diffnote"><IconBadge name="edit" />Organization default: {visibilityById.get(orgState!)!.short}</span>}
                         </span>
                         <span className="ep-widgets-row__controls">
                           <button
