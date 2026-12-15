@@ -1,10 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { Button, Icon, IconButton } from '@syn/design-system';
 import { IconBadge } from './states';
 import { ProfileHeader } from '@ep/profile/ProfileHeader';
-import { ProfileTabs } from '@ep/profile/ProfileTabs';
 import { OverviewTab } from '@ep/overview/OverviewTab';
-import { profileTabs } from '@ep/data/equipment';
 import type { WidgetLayout } from '@ep/widgets/layout';
 import { RowMenu } from '../settings/RowMenu';
 import { changedIds, layoutDiffers, roleById, roles, viewOf, type OverviewSettings, type Scope } from './data';
@@ -103,12 +101,11 @@ interface Props {
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
- * One role's equipment profile, as its users get it: the profile's own header, tabs and Overview. The gear or
- * "Edit Overview" opens the profile's Edit Mode on it (banner, grid, Widgets drawer, bottom bar), the same as in an
- * equipment profile.
+ * One role's equipment profile, as its users get it: the profile's own header and its Overview. Roles set the
+ * Overview only, so the profile's other tabs and its gear are left out. "Edit Overview" opens the profile's Edit Mode
+ * on it (banner, grid, Widgets drawer, bottom bar), the same as in an equipment profile.
  */
 export function RolePage({ settings, scope, editing, onEdit, onLayout, onSource, onWidgets, onUserPreview, onFollowNow, bar }: Props) {
-  const [tab, setTab] = useState(profileTabs[0]);
   const role = scope ? roleById.get(scope)! : null;
   const own = scope ? !!settings.roles[scope] : true;
   const view = viewOf(settings, scope);
@@ -117,7 +114,6 @@ export function RolePage({ settings, scope, editing, onEdit, onLayout, onSource,
   const changed = scope ? changedIds(settings, scope).length : 0;
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => { title.current?.focus({ preventScroll: true }); }, [scope]);
-  useEffect(() => { if (editing) setTab('Overview'); }, [editing]);
 
   const status = !role
     ? (following.length ? `Used by ${plural(following.length, 'role')}: ${following.map((r) => r.name).join(', ')}` : 'Every role has its own Overview; none uses the default now')
@@ -158,7 +154,7 @@ export function RolePage({ settings, scope, editing, onEdit, onLayout, onSource,
 
       <div className={editing ? 'ad-canvas ep-profile is-editing' : 'ad-canvas ep-profile'}>
         <ProfileHeader />
-        {editing ? (
+        {editing && (
           <RoleEditBanner
             name={name}
             source={role ? (own ? 'own' : 'default') : undefined}
@@ -166,23 +162,17 @@ export function RolePage({ settings, scope, editing, onEdit, onLayout, onSource,
             widgetCount={view.layout.order.length - view.layout.hidden.length}
             onWidgets={onWidgets}
           />
-        ) : (
-          <ProfileTabs tabs={profileTabs} value={tab} onChange={setTab} onManage={tab === 'Overview' ? onEdit : undefined} />
         )}
-        <div role="tabpanel" aria-label={tab} className="ep-profile__panel">
-          {tab === 'Overview' ? (
-            <OverviewTab
-              key={`${scope ?? 'org'}-${editing}`}
-              layout={view.layout}
-              editing={editing}
-              onChange={onLayout}
-              onEdit={() => { onEdit(); onWidgets(); }}
-              onAddWidget={onWidgets}
-            />
-          ) : (
-            <p className="ep-profile__placeholder">{tab} is the same for every role. Roles set the Overview only.</p>
-          )}
-        </div>
+        <section aria-label="Overview" className="ep-profile__panel">
+          <OverviewTab
+            key={`${scope ?? 'org'}-${editing}`}
+            layout={view.layout}
+            editing={editing}
+            onChange={onLayout}
+            onEdit={() => { onEdit(); onWidgets(); }}
+            onAddWidget={onWidgets}
+          />
+        </section>
         {editing && bar}
       </div>
     </div>
