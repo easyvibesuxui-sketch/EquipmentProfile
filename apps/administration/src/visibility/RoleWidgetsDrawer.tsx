@@ -201,6 +201,7 @@ export function RoleWidgetsDrawer({ open, name, view, org, onChange, onClose }: 
                           {differs && <span className="ep-widgets-row__note ad-diffnote"><IconBadge name="edit" />Organization default: {visibilityById.get(orgState!)!.short}</span>}
                         </span>
                         <span className="ep-widgets-row__controls">
+                          <StatePicker value={state} labelledBy={labelId} onChange={(v) => setDraft((d) => setState(d, id, v))} />
                           <button
                             type="button"
                             className="ep-widgets-row__more"
@@ -211,7 +212,6 @@ export function RoleWidgetsDrawer({ open, name, view, org, onChange, onClose }: 
                           >
                             <Icon name={expanded ? 'up' : 'down'} size={24} />
                           </button>
-                          <StatePicker value={state} labelledBy={labelId} onChange={(v) => setDraft((d) => setState(d, id, v))} />
                         </span>
                       </div>
                       {expanded && (
