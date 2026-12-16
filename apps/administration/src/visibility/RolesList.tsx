@@ -1,6 +1,9 @@
 import { useState, type ReactNode } from 'react';
-import { Button, ColorDot, Icon, TextField } from '@syn/design-system';
+import { Button, ColorDot, TextField } from '@syn/design-system';
+import { MaskIcon } from '@sam/shared';
 import '@ep/widgets/ManageWidgets.css';
+import organizationIcon from '../settings/icons/organization.svg';
+import usersIcon from '../settings/icons/users.svg';
 import { RowMenu } from '../settings/RowMenu';
 import {
   countStates, roles, viewOf, visibilities, type OverviewSettings, type Scope,
@@ -98,7 +101,7 @@ export function RolesList({ settings, tab, onOpen, onFollow }: Props) {
                   <tr key={row.scope ?? 'org'} className="ad-table__row" onClick={() => onOpen(row.scope)}>
                     <td>
                       <span className="ad-identity">
-                        <span className="ad-avatar" aria-hidden><Icon name={row.scope ? 'person-2' : 'admin'} size={20} /></span>
+                        <span className="ad-avatar" aria-hidden><MaskIcon src={row.scope ? usersIcon : organizationIcon} size={24} /></span>
                         <span className="ad-identity__text">
                           <button type="button" className="ad-identity__name" onClick={(e) => { e.stopPropagation(); onOpen(row.scope); }}>{row.name}</button>
                           <span className="ad-identity__meta">{row.description}</span>
