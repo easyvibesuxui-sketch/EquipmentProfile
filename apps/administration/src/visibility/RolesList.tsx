@@ -12,7 +12,8 @@ import { WidgetsByRole } from './WidgetsByRole';
 interface Props {
   settings: OverviewSettings;
   tab: ListTab;
-  onOpen: (scope: Scope, edit: boolean) => void;
+  /** Opens the Manage Widgets drawer of a role, or of the organization default (null). */
+  onOpen: (scope: Scope) => void;
   onUserPreview: (scope: Scope) => void;
   /** Puts a role back on the organization default (saved at once, with Undo). */
   onFollow: (roleId: string) => void;
@@ -36,7 +37,7 @@ function ViewSwitcher({ current }: { current: ListTab }) {
       <span className="ep-widgets-type__label" id="ad-view-label">View</span>
       <nav className="ep-widgets-filter ad-view__options" aria-labelledby="ad-view-label">
         {views.map((v) => (
-          <a key={v.id} className="ep-widgets-filter__option" href={hrefOf({ page: 'list', tab: v.id })} aria-current={v.id === current ? 'page' : undefined}>{v.label}</a>
+          <a key={v.id} className="ep-widgets-filter__option" href={hrefOf({ tab: v.id })} aria-current={v.id === current ? 'page' : undefined}>{v.label}</a>
         ))}
       </nav>
     </div>
@@ -44,10 +45,10 @@ function ViewSwitcher({ current }: { current: ListTab }) {
 }
 
 /**
- * Settings → Resources → Equipment Profile, built as Figma's Settings lists ("Roles and permisions", 18676:62143):
+ * Settings → Equipment Profile, built as Figma's Settings lists ("Roles and permisions", 18676:62143):
  * the View switcher, a search with the page action at the right, a header row and a white card per row on the Light Smoke list, "…" at
  * the end of each row and the Count at the bottom. Each row is one Overview: the organization default first, then
- * every role. A row opens the role's equipment profile.
+ * every role. A row opens the role's Manage Widgets drawer.
  */
 export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Props) {
   const [query, setQuery] = useState('');
@@ -70,7 +71,7 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
     return { label: 'Own Overview', meta, own: true };
   };
 
-  const content: ReactNode = tab === 'widgets' ? <WidgetsByRole settings={settings} onOpen={(s) => onOpen(s, false)} /> : (
+  const content: ReactNode = tab === 'widgets' ? <WidgetsByRole settings={settings} onOpen={onOpen} /> : (
     <>
       <div className="ad-toolbar">
         <TextField
@@ -78,7 +79,7 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
           value={query} onChange={(e) => setQuery(e.currentTarget.value)} className="ad-toolbar__search"
         />
         <div className="ad-toolbar__actions">
-          <Button size="sm" iconStart="edit" onClick={() => onOpen(null, true)}>Edit default Overview</Button>
+          <Button size="sm" iconStart="edit" onClick={() => onOpen(null)}>Edit default Overview</Button>
         </div>
       </div>
 
@@ -110,12 +111,12 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
                 const n = countStates(viewOf(settings, row.scope));
                 const own = !!row.scope && !!settings.roles[row.scope];
                 return (
-                  <tr key={row.scope ?? 'org'} className="ad-table__row" onClick={() => onOpen(row.scope, false)}>
+                  <tr key={row.scope ?? 'org'} className="ad-table__row" onClick={() => onOpen(row.scope)}>
                     <td>
                       <span className="ad-identity">
                         <span className="ad-avatar" aria-hidden><Icon name={row.scope ? 'person-2' : 'admin'} size={20} /></span>
                         <span className="ad-identity__text">
-                          <a className="ad-identity__name" href={hrefOf({ page: 'role', scope: row.scope, edit: false })} onClick={(e) => e.stopPropagation()}>{row.name}</a>
+                          <button type="button" className="ad-identity__name" onClick={(e) => { e.stopPropagation(); onOpen(row.scope); }}>{row.name}</button>
                           <span className="ad-identity__meta">{row.description}</span>
                         </span>
                       </span>
@@ -134,8 +135,7 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
                       <RowMenu
                         label={`More actions for ${row.name}`}
                         items={[
-                          { label: 'Open', icon: 'eye', onSelect: () => onOpen(row.scope, false) },
-                          { label: 'Edit Overview', icon: 'edit', onSelect: () => onOpen(row.scope, true) },
+                          { label: 'Manage widgets', icon: 'edit', onSelect: () => onOpen(row.scope) },
                           { label: 'Preview a user’s Manage Widgets', icon: 'person', onSelect: () => onUserPreview(row.scope) },
                           ...(own ? [{ label: 'Use organization default', icon: 'undo' as const, tone: 'danger' as const, onSelect: () => onFollow(row.scope!) }] : []),
                         ]}

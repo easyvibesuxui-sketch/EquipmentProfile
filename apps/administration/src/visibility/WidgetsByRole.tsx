@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Button, TextField } from '@syn/design-system';
 import '@ep/widgets/ManageWidgets.css';
 import { categories, categoryById, roles, stateOf, viewOf, widgets, type OverviewSettings, type Scope, type WidgetCategory } from './data';
-import { hrefOf } from './route';
 import { DiffMark, IconBadge, StateValue } from './states';
 
 /** Type filter labels, as in Manage Widgets. */
@@ -55,10 +54,10 @@ export function WidgetsByRole({ settings, onOpen }: { settings: OverviewSettings
             <thead>
               <tr>
                 <th scope="col">Widget</th>
-                <th scope="col"><a className="ad-colhead" href={hrefOf({ page: 'role', scope: null, edit: false })} onClick={(e) => { e.preventDefault(); onOpen(null); }}>Organization default</a></th>
+                <th scope="col"><button type="button" className="ad-colhead" onClick={() => onOpen(null)}>Organization default</button></th>
                 {roles.map((r) => (
                   <th key={r.id} scope="col">
-                    <a className="ad-colhead" href={hrefOf({ page: 'role', scope: r.id, edit: false })} onClick={(e) => { e.preventDefault(); onOpen(r.id); }}>{r.name}</a>
+                    <button type="button" className="ad-colhead" onClick={() => onOpen(r.id)}>{r.name}</button>
                     {!settings.roles[r.id] && <span className="ad-colhead__meta">Follows default</span>}
                   </th>
                 ))}
