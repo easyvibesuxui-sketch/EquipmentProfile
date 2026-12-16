@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, ColorDot, Icon, Notification, Switch, TextField } from '@syn/design-system';
+import { Button, ColorDot, Icon, TextField } from '@syn/design-system';
 import { PanelDrawer } from '@sam/shared';
 import { DependenceWidget } from '@ep/overview/widgets';
 import { connectedIdOf, minSizeLabel, type WidgetDef } from '@ep/widgets/registry';
@@ -75,8 +75,6 @@ function StatePicker({ value, onChange, labelledBy }: { value: Visibility; onCha
 
 interface Props {
   open: boolean;
-  /** `manage`: the admin sets each widget's state for the role. `user`: Manage Your Widgets as the role's users get it. */
-  mode: 'manage' | 'user';
   /** The role's name, or "Organization default". */
   name: string;
   view: View;
@@ -88,14 +86,11 @@ interface Props {
 
 /**
  * The profile's "Manage Widgets" drawer (Figma 17386:48732), here for a role: the same 1280px drawer, search, Type
- * filter, groups, rows and live previews. In `manage`, each row sets the role's state instead of a switch: Visible
- * by default, Optional or Unavailable. Submit puts the states into the Edit Mode draft. In `user`, it is the drawer
- * as the role's users see it: switches that start on for Visible by default, off for Optional, and no row for
- * Unavailable; nothing there is saved.
+ * filter, groups, rows and live previews. Each row sets the role's state instead of a switch: Shown, Not shown or
+ * No permission. Submit saves them.
  */
-export function RoleWidgetsDrawer({ open, mode, name, view, org, onChange, onClose }: Props) {
+export function RoleWidgetsDrawer({ open, name, view, org, onChange, onClose }: Props) {
   const [draft, setDraft] = useState(view);
-  const [on, setOn] = useState<Set<string>>(new Set());
   const [query, setQuery] = useState('');
   const [type, setType] = useState<WidgetCategory | 'all'>('all');
   const [collapsed, setCollapsed] = useState<Set<WidgetCategory>>(new Set());
@@ -105,25 +100,21 @@ export function RoleWidgetsDrawer({ open, mode, name, view, org, onChange, onClo
   useEffect(() => {
     if (!open) return;
     setDraft(view); setQuery(''); setType('all'); setPreviews(new Set());
-    setOn(new Set(widgets.filter((w) => stateOf(view, w.id) === 'default').map((w) => w.id)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const user = mode === 'user';
-  const listed = (id: string) => !user || stateOf(view, id) !== 'unavailable';
   const q = query.trim().toLowerCase();
   const groups = useMemo(
     () => categories
       .filter((c) => type === 'all' || c.id === type)
       // Rows keep the order the drawer opened with, so a row never moves under the pointer.
-      .map((c) => ({ ...c, ids: categoryIds(view.layout, c.id).filter((id) => listed(id) && (!q || widgetById.get(id)!.label.toLowerCase().includes(q))) }))
+      .map((c) => ({ ...c, ids: categoryIds(view.layout, c.id).filter((id) => (!q || widgetById.get(id)!.label.toLowerCase().includes(q))) }))
       .filter((g) => g.ids.length > 0),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [view, type, q, user],
+    [view, type, q],
   );
-  const filters = [{ id: 'all' as const, label: 'All', ids: widgets.filter((w) => listed(w.id)) }, ...categories.map((c) => ({ id: c.id, label: typeLabel(c.id, c.label), ids: widgets.filter((w) => w.category === c.id && listed(w.id)) }))];
+  const filters = [{ id: 'all' as const, label: 'All', ids: widgets }, ...categories.map((c) => ({ id: c.id, label: typeLabel(c.id, c.label), ids: widgets.filter((w) => w.category === c.id) }))];
   const counts = countStates(draft);
-  const unavailable = widgets.filter((w) => stateOf(view, w.id) === 'unavailable');
 
   const discard = () => { setDraft(view); onClose(); };
   const submit = () => { onChange?.(draft); onClose(); };
@@ -132,10 +123,10 @@ export function RoleWidgetsDrawer({ open, mode, name, view, org, onChange, onClo
     <PanelDrawer
       open={open}
       onClose={discard}
-      title={user ? 'Manage Your Widgets' : `Manage Widgets: ${name}`}
+      title={`Manage Widgets: ${name}`}
       width={1280}
       className="ep-widgets-drawer ad-widgets-drawer"
-      footer={user ? <Button className="ep-panel-drawer__submit" onClick={onClose}>Close preview</Button> : (
+      footer={(
         <>
           <button type="button" className="ep-widgets-discard" onClick={discard}>Discard</button>
           <Button className="ep-panel-drawer__submit" onClick={submit}>Submit</Button>
@@ -143,11 +134,6 @@ export function RoleWidgetsDrawer({ open, mode, name, view, org, onChange, onClo
       )}
     >
       <div className="ep-widgets-tools">
-        {user ? (
-          <Notification tone="info" title={`Preview: a user with ${name === 'Organization default' ? 'a role that follows the organization default' : `the ${name} role`}`}>
-            {`What they see in Manage Widgets on an equipment profile. Try the switches; nothing here is saved.${unavailable.length ? ` Unavailable for them and not listed: ${unavailable.map((w) => w.label).join(', ')}.` : ''}`}
-          </Notification>
-        ) : (
           <ul className="ad-states-key" aria-label="States">
             {visibilities.map((v) => (
               <li key={v.id}>
@@ -156,7 +142,6 @@ export function RoleWidgetsDrawer({ open, mode, name, view, org, onChange, onClo
               </li>
             ))}
           </ul>
-        )}
         <TextField
           label="Search widgets" hideLabel placeholder="Search" size="sm" iconStart="search"
           value={query} onChange={(e) => setQuery(e.currentTarget.value)} className="ep-widgets-search"
@@ -184,7 +169,7 @@ export function RoleWidgetsDrawer({ open, mode, name, view, org, onChange, onClo
 
       {groups.map((cat) => {
         const isOpen = !collapsed.has(cat.id) || !!q;
-        const panelId = `ad-widgets-${mode}-${cat.id}`;
+        const panelId = `ad-widgets-${cat.id}`;
         return (
           <section key={cat.id} className="ep-widgets-group" aria-label={groupTitle(cat.id, cat.label)}>
             <h3 className="ep-widgets-group__title">
@@ -200,17 +185,16 @@ export function RoleWidgetsDrawer({ open, mode, name, view, org, onChange, onClo
                   const state = stateOf(draft, id);
                   const orgState = org ? stateOf(org, id) : null;
                   const differs = !!orgState && orgState !== state;
-                  const isOn = user ? on.has(id) : state !== 'unavailable';
+                  const isOn = state !== 'unavailable';
                   // Every widget can show its preview here, whatever its state: the admin is choosing.
-                  const canOpen = user ? isOn : true;
-                  const expanded = canOpen && previews.has(id);
-                  const labelId = `ad-w-${mode}-${id}`;
-                  const previewId = `ad-wp-${mode}-${id}`;
+                  const expanded = previews.has(id);
+                  const labelId = `ad-w-${id}`;
+                  const previewId = `ad-wp-${id}`;
                   return (
-                    <li key={id} className={['ep-widgets-row has-preview', canOpen && 'can-open', isOn && 'is-on', expanded && 'is-expanded'].filter(Boolean).join(' ')}>
+                    <li key={id} className={['ep-widgets-row has-preview can-open', isOn && 'is-on', expanded && 'is-expanded'].filter(Boolean).join(' ')}>
                       <div
                         className="ep-widgets-row__line"
-                        onClick={canOpen ? (e) => { if (!(e.target as Element).closest('.syn-switch, button')) setPreviews((p) => toggleIn(p, id, !expanded)); } : undefined}
+                        onClick={(e) => { if (!(e.target as Element).closest('button')) setPreviews((p) => toggleIn(p, id, !expanded)); }}
                       >
                         <span className="ep-widgets-row__label" id={labelId}>
                           {w.label}
@@ -222,21 +206,12 @@ export function RoleWidgetsDrawer({ open, mode, name, view, org, onChange, onClo
                             className="ep-widgets-row__more"
                             aria-expanded={expanded}
                             aria-controls={expanded ? previewId : undefined}
-                            aria-label={canOpen ? `${expanded ? 'Hide' : 'Show'} preview of ${w.label}` : `Switch ${w.label} on to see its preview`}
-                            aria-disabled={!canOpen}
-                            tabIndex={canOpen ? 0 : -1}
-                            onClick={() => { if (canOpen) setPreviews((p) => toggleIn(p, id, !expanded)); }}
+                            aria-label={`${expanded ? 'Hide' : 'Show'} preview of ${w.label}`}
+                            onClick={() => setPreviews((p) => toggleIn(p, id, !expanded))}
                           >
                             <Icon name={expanded ? 'up' : 'down'} size={24} />
                           </button>
-                          {user ? (
-                            <Switch
-                              label={w.label} hideLabel aria-labelledby={labelId} size={24} checked={isOn}
-                              onChange={(e) => { const c = e.currentTarget.checked; setOn((s) => toggleIn(s, id, c)); setPreviews((p) => toggleIn(p, id, c)); }}
-                            />
-                          ) : (
-                            <StatePicker value={state} labelledBy={labelId} onChange={(v) => setDraft((d) => setState(d, id, v))} />
-                          )}
+                          <StatePicker value={state} labelledBy={labelId} onChange={(v) => setDraft((d) => setState(d, id, v))} />
                         </span>
                       </div>
                       {expanded && (

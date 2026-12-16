@@ -10,7 +10,7 @@ const scopeName = (s: Scope) => (s ? roleById.get(s)!.name : 'Organization defau
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 interface Toast { text: string; undo?: () => void }
-type Drawer = { mode: 'manage' | 'user'; scope: Scope; open: boolean };
+type Drawer = { scope: Scope; open: boolean };
 
 /**
  * Settings → Equipment Profile: the Overviews by role (and the widgets by role). Editing a role, or the
@@ -22,7 +22,7 @@ export function EquipmentProfileSettings() {
   const [route, setRoute] = useState<Route>(parseRoute);
   const [drawer, setDrawer] = useState<Drawer | null>(() => {
     const s = linkedScope();
-    return s === undefined ? null : { mode: 'manage', scope: s, open: true };
+    return s === undefined ? null : { scope: s, open: true };
   });
   const [toast, setToast] = useState<Toast | null>(null);
 
@@ -36,7 +36,7 @@ export function EquipmentProfileSettings() {
     const onHash = () => {
       if (!isSectionHash()) return;
       const s = linkedScope();
-      if (s !== undefined) { setDrawer({ mode: 'manage', scope: s, open: true }); window.history.replaceState(null, '', hrefOf(parseRoute())); }
+      if (s !== undefined) { setDrawer({ scope: s, open: true }); window.history.replaceState(null, '', hrefOf(parseRoute())); }
       setRoute(parseRoute());
     };
     window.addEventListener('hashchange', onHash);
@@ -70,7 +70,7 @@ export function EquipmentProfileSettings() {
     `${scopeName(roleId)} uses the organization default now.`,
   );
 
-  const open = (mode: Drawer['mode'], scope: Scope) => setDrawer({ mode, scope, open: true });
+  const open = (scope: Scope) => setDrawer({ scope, open: true });
   const drawerScope = drawer?.scope ?? null;
 
   return (
@@ -78,15 +78,13 @@ export function EquipmentProfileSettings() {
       <RolesList
         settings={saved}
         tab={route.tab}
-        onOpen={(s) => open('manage', s)}
-        onUserPreview={(s) => open('user', s)}
+        onOpen={open}
         onFollow={followNow}
       />
 
       {drawer && (
         <RoleWidgetsDrawer
           open={drawer.open}
-          mode={drawer.mode}
           name={scopeName(drawerScope)}
           view={viewOf(saved, drawerScope)}
           org={drawerScope ? saved.org : null}

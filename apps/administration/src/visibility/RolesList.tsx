@@ -3,10 +3,10 @@ import { Button, ColorDot, Icon, TextField } from '@syn/design-system';
 import '@ep/widgets/ManageWidgets.css';
 import { RowMenu } from '../settings/RowMenu';
 import {
-  changedIds, countStates, layoutDiffers, roles, viewOf, visibilities, type OverviewSettings, type Scope,
+  countStates, roles, viewOf, visibilities, type OverviewSettings, type Scope,
 } from './data';
 import { hrefOf, type ListTab } from './route';
-import { stateColor, SourceValue } from './states';
+import { stateColor } from './states';
 import { WidgetsByRole } from './WidgetsByRole';
 
 interface Props {
@@ -14,12 +14,9 @@ interface Props {
   tab: ListTab;
   /** Opens the Manage Widgets drawer of a role, or of the organization default (null). */
   onOpen: (scope: Scope) => void;
-  onUserPreview: (scope: Scope) => void;
   /** Puts a role back on the organization default (saved at once, with Undo). */
   onFollow: (roleId: string) => void;
 }
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 interface Row { scope: Scope; name: string; description: string; users: number | null }
 
@@ -50,26 +47,15 @@ function ViewSwitcher({ current }: { current: ListTab }) {
  * the end of each row and the Count at the bottom. Each row is one Overview: the organization default first, then
  * every role. A row opens the role's Manage Widgets drawer.
  */
-export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Props) {
+export function RolesList({ settings, tab, onOpen, onFollow }: Props) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const following = roles.filter((r) => !settings.roles[r.id]);
 
   const all: Row[] = [
     { scope: null, name: 'Organization default', description: 'For every role without its own Overview', users: null },
     ...roles.map((r) => ({ scope: r.id, name: r.name, description: r.description, users: r.users })),
   ];
   const rows = all.filter((r) => !q || r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q));
-
-  const overviewOf = (row: Row): { label: string; meta: string; own: boolean } => {
-    if (!row.scope) {
-      return { label: 'Default', meta: following.length ? `Used by ${plural(following.length, 'role')}` : 'No role uses it now', own: false };
-    }
-    if (!settings.roles[row.scope]) return { label: 'Organization default', meta: 'Follows the default', own: false };
-    const n = changedIds(settings, row.scope).length;
-    const meta = [n ? `${plural(n, 'widget')} differ` : 'Same widgets', layoutDiffers(settings, row.scope) && 'own layout'].filter(Boolean).join(' · ');
-    return { label: 'Own Overview', meta, own: true };
-  };
 
   const content: ReactNode = tab === 'widgets' ? <WidgetsByRole settings={settings} onOpen={onOpen} /> : (
     <>
@@ -96,7 +82,6 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
               <tr>
                 <th scope="col">Role</th>
                 <th scope="col">Users</th>
-                <th scope="col">Overview</th>
                 {visibilities.map((v) => (
                   <th key={v.id} scope="col" className="ad-table__num">
                     <span className="ad-value"><ColorDot color={stateColor[v.id]} variant="plain" size={8} />{v.short}</span>
@@ -107,7 +92,6 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
             </thead>
             <tbody>
               {rows.map((row) => {
-                const ov = overviewOf(row);
                 const n = countStates(viewOf(settings, row.scope));
                 const own = !!row.scope && !!settings.roles[row.scope];
                 return (
@@ -122,12 +106,6 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
                       </span>
                     </td>
                     <td className="ad-table__users">{row.users === null ? <span className="ad-muted">All others</span> : row.users}</td>
-                    <td>
-                      <span className="ad-identity__text">
-                        <SourceValue own={ov.own}>{ov.label}</SourceValue>
-                        <span className="ad-identity__meta">{ov.meta}</span>
-                      </span>
-                    </td>
                     {visibilities.map((v) => (
                       <td key={v.id} className="ad-table__num" data-label={v.short}>{n[v.id]}</td>
                     ))}
@@ -136,7 +114,6 @@ export function RolesList({ settings, tab, onOpen, onUserPreview, onFollow }: Pr
                         label={`More actions for ${row.name}`}
                         items={[
                           { label: 'Manage widgets', icon: 'edit', onSelect: () => onOpen(row.scope) },
-                          { label: 'Preview a user’s Manage Widgets', icon: 'person', onSelect: () => onUserPreview(row.scope) },
                           ...(own ? [{ label: 'Use organization default', icon: 'undo' as const, tone: 'danger' as const, onSelect: () => onFollow(row.scope!) }] : []),
                         ]}
                       />

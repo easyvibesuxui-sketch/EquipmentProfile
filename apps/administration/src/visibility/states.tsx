@@ -1,7 +1,7 @@
 import { ColorDot, Icon, Tooltip, type IconName } from '@syn/design-system';
 import { visibilityById, type Visibility } from './data';
 
-/** Each state's colour: Visible by default Mantis green, Optional Dodger Blue, Unavailable grey. */
+/** Each state's colour: Shown Mantis green, Not shown Dodger Blue, No permission grey. */
 export const stateColor: Record<Visibility, string> = {
   default: 'var(--syn-status-success)',
   optional: 'var(--syn-status-info)',

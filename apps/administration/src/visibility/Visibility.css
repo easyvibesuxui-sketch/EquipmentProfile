@@ -79,9 +79,7 @@
   .ad-card--table .ad-table--roles tbody tr { margin-top: 0; border-bottom: 1px solid var(--syn-surface-muted); border-radius: 0; }
   .ad-table--roles tbody td:first-child { grid-column: 1 / 4; }
   .ad-table--roles tbody td.ad-table__more { grid-column: 4; grid-row: 1; }
-  .ad-table--roles tbody td.ad-table__users, .ad-table--roles tbody td:nth-child(3) { grid-column: span 2; }
   .ad-table--roles tbody td.ad-table__users::before { content: 'Users '; color: var(--syn-text-muted); }
-  .ad-table--roles tbody td:nth-child(3) { grid-column: 1 / -1; }
   .ad-table--roles tbody td.ad-table__users { grid-column: 1 / -1; }
   .ad-table--roles tbody td.ad-table__num { width: auto; text-align: left !important; }
   .ad-table--roles tbody td.ad-table__num::before { content: attr(data-label) ' '; color: var(--syn-text-muted); }
