@@ -120,7 +120,15 @@
 .ad-section { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 
 /* The toolbar's switch label at the body size of the toolbar, not the switch's 15px default. */
-.ad-toolbar .syn-switch__label { font: var(--syn-type-text-body-s); }
 /* The profile's filter group is drawn on the drawer's Cultured; on a white settings card its Snow box only shows as a
    faint off-white patch, so here the options sit straight on the card, under their label. */
 .ad-card .ep-widgets-filter { padding-inline: 0; border-color: transparent; background: transparent; }
+
+/* The owner's borders are grey (Cultured), not Silver Chalice: the Equipment Profile pieces shown here (profile
+   photo, device image, Edit Mode cards, handles, remove and add) take Cultured at rest and keep their Eerie Black
+   hover. Scoped to this app; the Equipment Profile app itself is unchanged. */
+.ad-section .ep-header__photo, .ad-section .ep-header__device-media { border-color: var(--syn-border-default); }
+.ad-section .ep-edit-item:not(:hover):not(.is-resizing), .ad-section .ep-edit-add:not(:hover) { border-color: var(--syn-border-default); }
+.ad-section .ep-edit-handle, .ad-section .ep-edit-handle--se, .ad-section .ep-edit-close { border-color: var(--syn-border-default); }
+.ad-section .ep-edit-handle:hover, .ad-section .ep-edit-item.is-resizing .ep-edit-handle,
+.ad-section .ep-edit-close:hover, .ad-section .ep-edit-item:hover .ep-edit-close:hover { border-color: var(--syn-border-strong); }
