@@ -68,8 +68,8 @@
   .ad-widgets-drawer .ep-widgets-row__label { flex: 1 1 calc(100% - 48px); }
   .ad-widgets-drawer .ep-widgets-row__controls { display: contents; }
   .ad-widgets-drawer .ep-widgets-row__more { order: 1; }
-  .ad-widgets-drawer .ad-states { order: 2; flex: 1 1 100%; }
-  .ad-widgets-drawer .ad-states__option { flex: 1 1 0; justify-content: center; padding-inline: var(--syn-space-6); }
+  .ad-widgets-drawer .ad-states { order: 2; flex: 1 1 100%; min-width: 0; }
+  .ad-widgets-drawer .ad-states__option { flex: 1 1 auto; min-width: 0; justify-content: center; gap: var(--syn-space-4); padding-inline: var(--syn-space-4); }
 }
 
 /* Phones: each role row becomes a card with its counts on one line. */

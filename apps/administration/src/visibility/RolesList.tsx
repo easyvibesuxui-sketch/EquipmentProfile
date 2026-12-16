@@ -84,7 +84,7 @@ export function RolesList({ settings, tab, onOpen, onFollow }: Props) {
                 <th scope="col">Users</th>
                 {visibilities.map((v) => (
                   <th key={v.id} scope="col" className="ad-table__num">
-                    <span className="ad-value"><ColorDot color={stateColor[v.id]} variant="plain" size={8} />{v.short}</span>
+                    <span className="ad-value"><ColorDot color={stateColor[v.id]} />{v.short}</span>
                   </th>
                 ))}
                 <th scope="col"><span className="syn-visually-hidden">Actions</span></th>

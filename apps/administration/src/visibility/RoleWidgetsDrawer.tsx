@@ -65,7 +65,7 @@ function StatePicker({ value, onChange, labelledBy }: { value: Visibility; onCha
           onClick={() => onChange(v.id)}
           onKeyDown={(e) => onKey(e, i)}
         >
-          <ColorDot color={stateColor[v.id]} variant="plain" size={8} />
+          <ColorDot color={stateColor[v.id]} />
           {v.short}
         </button>
       ))}
@@ -137,7 +137,7 @@ export function RoleWidgetsDrawer({ open, name, view, org, onChange, onClose }: 
           <ul className="ad-states-key" aria-label="States">
             {visibilities.map((v) => (
               <li key={v.id}>
-                <span className="ad-value"><ColorDot color={stateColor[v.id]} variant="plain" size={8} />{v.label}<span className="ad-states-key__count">{counts[v.id]}</span></span>
+                <span className="ad-value"><ColorDot color={stateColor[v.id]} />{v.label}<span className="ad-states-key__count">{counts[v.id]}</span></span>
                 <span className="ad-states-key__meaning">{v.meaning}</span>
               </li>
             ))}
