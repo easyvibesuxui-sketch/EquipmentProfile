@@ -39,6 +39,17 @@ export function DiffMark({ orgDefault }: { orgDefault: Visibility }) {
   );
 }
 
+/** A role with no Overview of its own: an info icon in its column head; its tooltip says it follows the default. */
+export function FollowsDefaultMark({ role }: { role: string }) {
+  return (
+    <Tooltip content={<>Follows the organization default<br />{role} has no Overview of its own</>} className="ad-diffmark ad-infomark">
+      <span className="ad-infomark__icon" tabIndex={0} role="img" aria-label={`${role} follows the organization default`}>
+        <Icon name="info-circle" size={16} />
+      </span>
+    </Tooltip>
+  );
+}
+
 /** Where a role's Overview comes from, as an icon and a word: the default layout, or the role's own edited one. */
 export function SourceValue({ own, children }: { own: boolean; children: string }) {
   return (

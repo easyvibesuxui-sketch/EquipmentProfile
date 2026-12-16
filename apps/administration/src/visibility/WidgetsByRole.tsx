@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button, TextField } from '@syn/design-system';
 import '@ep/widgets/ManageWidgets.css';
 import { categories, categoryById, roles, stateOf, viewOf, widgets, type OverviewSettings, type Scope, type WidgetCategory } from './data';
-import { DiffMark, IconBadge, StateValue } from './states';
+import { DiffMark, FollowsDefaultMark, IconBadge, StateValue } from './states';
 
 /** Type filter labels, as in Manage Widgets. */
 const typeLabel = (id: WidgetCategory, label: string) => (id === 'connected' ? 'Connected Entities' : label);
@@ -57,8 +57,10 @@ export function WidgetsByRole({ settings, onOpen }: { settings: OverviewSettings
                 <th scope="col"><button type="button" className="ad-colhead" onClick={() => onOpen(null)}>Organization default</button></th>
                 {roles.map((r) => (
                   <th key={r.id} scope="col">
-                    <button type="button" className="ad-colhead" onClick={() => onOpen(r.id)}>{r.name}</button>
-                    {!settings.roles[r.id] && <span className="ad-colhead__meta">Follows default</span>}
+                    <span className="ad-colhead__line">
+                      <button type="button" className="ad-colhead" onClick={() => onOpen(r.id)}>{r.name}</button>
+                      {!settings.roles[r.id] && <FollowsDefaultMark role={r.name} />}
+                    </span>
                   </th>
                 ))}
               </tr>
