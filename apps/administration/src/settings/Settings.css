@@ -164,8 +164,6 @@ button.ad-identity__name { padding: 0; border: 0; background: none; text-align: 
 .ad-value { display: inline-flex; align-items: center; gap: var(--syn-space-6); white-space: nowrap; }
 .ad-muted { color: var(--syn-text-muted); }
 
-.ad-list__empty { display: flex; flex-direction: column; align-items: center; gap: var(--syn-space-12); padding: var(--syn-space-40) var(--syn-space-16); text-align: center; }
-.ad-list__empty-title { margin: 0; color: var(--syn-text-primary); font: var(--syn-type-titles-title-4); }
 
 /* "Count N" at the foot of the list. */
 .ad-count { display: flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-8) var(--syn-space-24); min-height: 48px; margin: 0; padding: var(--syn-space-8) var(--syn-space-16); border-top: 1px solid var(--syn-border-default); color: var(--syn-text-muted); font: var(--syn-type-text-body-xs-2); }
@@ -219,3 +217,16 @@ button.ad-identity__name { padding: 0; border: 0; background: none; text-align: 
 @media (max-width: 640px) {
   .ad-section--b .ad-page { padding: var(--syn-space-8); }
 }
+
+/* Empty and error state of a list (Figma 7966:17423): icon, title and line 20px apart, centred. */
+.ad-liststate { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--syn-space-20); min-height: 280px; padding: var(--syn-space-40) var(--syn-space-16); text-align: center; }
+.ad-liststate__icon { color: var(--syn-text-muted); }
+.ad-liststate--error .ad-liststate__icon { color: var(--syn-text-error); }
+.ad-liststate__title { margin: 0; color: var(--syn-text-secondary); font: var(--syn-type-titles-title-4); }
+.ad-liststate__text { max-width: 360px; margin: 0; color: var(--syn-text-muted); font: var(--syn-type-text-body-s); }
+
+/* Loading: grey bars in the rows' places, pulsing unless motion is reduced. */
+.ad-skeleton { display: block; height: 12px; border-radius: var(--syn-radius-xs); background: var(--syn-surface-muted); animation: ad-pulse 1.2s ease-in-out infinite; }
+.ad-skeleton--avatar { width: 40px; height: 40px; border-radius: var(--syn-radius-element); }
+@keyframes ad-pulse { 50% { opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .ad-skeleton { animation: none; } }

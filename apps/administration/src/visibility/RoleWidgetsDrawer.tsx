@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, ColorDot, Icon, TextField } from '@syn/design-system';
+import { Button, ColorDot, Icon, Notification, TextField } from '@syn/design-system';
 import { PanelDrawer } from '@sam/shared';
 import { DependenceWidget } from '@ep/overview/widgets';
 import { connectedIdOf, minSizeLabel, type WidgetDef } from '@ep/widgets/registry';
@@ -80,7 +80,8 @@ interface Props {
   view: View;
   /** The organization default, to mark a role's differences; null on the organization default itself. */
   org: View | null;
-  onChange?: (view: View) => void;
+  /** Saves the role's states; returning false means the save failed and the drawer stays open. */
+  onChange?: (view: View) => boolean | void;
   onClose: () => void;
 }
 
@@ -99,7 +100,7 @@ export function RoleWidgetsDrawer({ open, name, view, org, onChange, onClose }: 
 
   useEffect(() => {
     if (!open) return;
-    setDraft(view); setQuery(''); setType('all'); setPreviews(new Set());
+    setDraft(view); setQuery(''); setType('all'); setPreviews(new Set()); setFailed(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
@@ -117,7 +118,9 @@ export function RoleWidgetsDrawer({ open, name, view, org, onChange, onClose }: 
   const counts = countStates(draft);
 
   const discard = () => { setDraft(view); onClose(); };
-  const submit = () => { onChange?.(draft); onClose(); };
+  const [failed, setFailed] = useState(false);
+  // A failed save keeps the drawer open with the user's choices and says so at the top.
+  const submit = () => { if (onChange?.(draft) === false) { setFailed(true); return; } onClose(); };
 
   return (
     <PanelDrawer
@@ -133,6 +136,11 @@ export function RoleWidgetsDrawer({ open, name, view, org, onChange, onClose }: 
         </>
       )}
     >
+      {failed && (
+        <Notification tone="error" title="Couldn’t save the changes" className="ad-drawer-error">
+          Your choices are still here. Check your connection and select Submit again.
+        </Notification>
+      )}
       <div className="ep-widgets-tools">
           <ul className="ad-states-key" aria-label="States">
             {visibilities.map((v) => (

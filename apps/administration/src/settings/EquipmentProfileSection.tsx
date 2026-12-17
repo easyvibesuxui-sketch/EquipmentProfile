@@ -9,7 +9,7 @@ export function EquipmentProfileSection() {
   return (
     <div className="ad-section ad-section--a">
       <div className="ad-tabs ad-tabs--label">
-        <h1 className="ad-tabs__label syn-title-text">Equipment Profile</h1>
+        <h1 className="ad-tabs__label syn-title-text">Equipment profile overview (widget visibility)</h1>
       </div>
       <EquipmentProfileSettings />
     </div>

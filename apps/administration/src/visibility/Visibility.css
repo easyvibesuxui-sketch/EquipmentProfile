@@ -77,3 +77,7 @@
 /* The profile's filter group is drawn on the drawer's Cultured; on a white settings card its Snow box only shows as a
    faint off-white patch, so here the options sit straight on the card, under their label. */
 .ad-card .ep-widgets-filter { padding-inline: 0; border-color: transparent; background: transparent; }
+
+/* A failed Submit: the error sits above the drawer's tools, the choices kept under it. */
+.ad-drawer-error { width: auto; margin: var(--syn-space-16) var(--syn-space-16) 0 var(--syn-grid-margin); }
+@media (max-width: 767px) { .ad-drawer-error { margin-left: var(--syn-space-16); } }

@@ -9,7 +9,13 @@ import './Visibility.css';
 const scopeName = (s: Scope) => (s ? roleById.get(s)!.name : 'Organization default');
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-interface Toast { text: string; undo?: () => void }
+interface Toast { text: string; undo?: () => void; tone?: 'success' | 'error'; title?: string }
+
+/**
+ * Prototype only: `?state=loading | error | empty | save-error` in the page address shows a state that the sample data
+ * never reaches (the list loading, the list failing to load, an organization without roles, every save failing).
+ */
+const demo = new URLSearchParams(window.location.search).get('state');
 type Drawer = { scope: Scope; open: boolean };
 
 /**
@@ -24,6 +30,9 @@ export function EquipmentProfileSettings() {
     return s === undefined ? null : { scope: s, open: true };
   });
   const [toast, setToast] = useState<Toast | null>(null);
+  const [status, setStatus] = useState<'ready' | 'loading' | 'error'>(demo === 'loading' ? 'loading' : demo === 'error' ? 'error' : 'ready');
+  const failSaves = demo === 'save-error';
+  const retry = () => { setStatus('loading'); window.setTimeout(() => setStatus('ready'), 900); };
 
   // An older link (a role's page, or the removed Widgets by role view) opens the list; a role's link opened its drawer above.
   useEffect(() => {
@@ -59,15 +68,20 @@ export function EquipmentProfileSettings() {
   /** Submit in the drawer: the role's states (a role that followed the default gets its own copy, unless nothing changed). */
   const submit = (scope: Scope, view: View) => {
     const current = viewOf(saved, scope);
-    if (same(view, current)) return;
+    if (same(view, current)) return true;
+    if (failSaves) return false;
     const next = scope ? { ...saved, roles: { ...saved.roles, [scope]: view } } : { ...saved, org: view };
     commit(next, `${scopeName(scope)} saved. Equipment profiles show it the next time they open.`);
+    return true;
   };
 
-  const followNow = (roleId: string) => commit(
-    { ...saved, roles: { ...saved.roles, [roleId]: null } },
-    `${scopeName(roleId)} uses the organization default now.`,
-  );
+  const followNow = (roleId: string) => {
+    if (failSaves) {
+      setToast({ tone: 'error', title: 'Couldn’t change the Overview', text: `${scopeName(roleId)} still has its own Overview. Check your connection and try again.` });
+      return;
+    }
+    commit({ ...saved, roles: { ...saved.roles, [roleId]: null } }, `${scopeName(roleId)} uses the organization default now.`);
+  };
 
   const open = (scope: Scope) => setDrawer({ scope, open: true });
   const drawerScope = drawer?.scope ?? null;
@@ -78,6 +92,9 @@ export function EquipmentProfileSettings() {
         settings={saved}
         onOpen={open}
         onFollow={followNow}
+        status={status}
+        onRetry={retry}
+        roleList={demo === 'empty' ? [] : undefined}
       />
 
       {drawer && (
@@ -94,7 +111,7 @@ export function EquipmentProfileSettings() {
 
       {toast && (
         <div className="ad-toast">
-          <Notification variant="toast" tone="success" title="Equipment Overview saved" onClose={() => setToast(null)}>
+          <Notification variant="toast" tone={toast.tone ?? 'success'} title={toast.title ?? 'Equipment Overview saved'} onClose={() => setToast(null)}>
             {toast.text}
             {toast.undo && <> <Button variant="text" size="sm" onClick={toast.undo}>Undo</Button></>}
           </Notification>
