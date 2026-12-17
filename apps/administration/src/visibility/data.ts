@@ -4,8 +4,8 @@
  * show, in what order, how wide and how high) plus the widgets the role may not use at all.
  *
  * Three states per widget, read from the view:
- * - `default`      Shown: on the Overview; a user can hide it from their own layout.
- * - `optional`     Not shown: not on the Overview, but listed in the user's Manage Widgets to add.
+ * - `default`      Show: the role sees it on the equipment Overview.
+ * - `optional`     Don’t show: the role doesn’t see it on the Overview.
  * - `unavailable`  No permission: the role may not see it, so it is never shown and not listed in Manage Widgets.
  */
 import type { IconName } from '@syn/design-system';
@@ -19,9 +19,9 @@ export const categoryById = new Map(categories.map((c) => [c.id, c]));
 export type Visibility = 'default' | 'optional' | 'unavailable';
 
 export const visibilities: Array<{ id: Visibility; label: string; short: string; icon: IconName; meaning: string }> = [
-  { id: 'default', label: 'Shown', short: 'Shown', icon: 'eye', meaning: 'Shown on the Overview. Users can hide it from their own layout.' },
-  { id: 'optional', label: 'Not shown', short: 'Not shown', icon: 'plus-in-circle', meaning: 'Not on the Overview; users can add it themselves in Manage Widgets.' },
-  { id: 'unavailable', label: 'No permission', short: 'No permission', icon: 'stop-in-circle', meaning: 'The role has no permission for it: it can’t be shown and isn’t listed in Manage Widgets.' },
+  { id: 'default', label: 'Show', short: 'Show', icon: 'eye', meaning: 'The role sees this widget on the equipment Overview.' },
+  { id: 'optional', label: 'Don’t show', short: 'Don’t show', icon: 'plus-in-circle', meaning: 'The role doesn’t see this widget on the equipment Overview.' },
+  { id: 'unavailable', label: 'No permission', short: 'No permission', icon: 'stop-in-circle', meaning: 'Can’t be shown: the role has no permission for this widget.' },
 ];
 export const visibilityById = new Map(visibilities.map((v) => [v.id, v]));
 
@@ -48,8 +48,8 @@ export const stateOf = (view: View, id: string): Visibility =>
   view.unavailable.includes(id) ? 'unavailable' : view.layout.hidden.includes(id) ? 'optional' : 'default';
 
 /**
- * Sets one widget's state. Shown puts it on the Overview (at the end, as Manage Widgets does);
- * Not shown and No permission take it off.
+ * Sets one widget's state. Show puts it on the Overview (at the end, as Manage Widgets does);
+ * Don’t show and No permission take it off.
  */
 export function setState(view: View, id: string, v: Visibility): View {
   const unavailable = v === 'unavailable' ? [...new Set([...view.unavailable, id])] : view.unavailable.filter((x) => x !== id);

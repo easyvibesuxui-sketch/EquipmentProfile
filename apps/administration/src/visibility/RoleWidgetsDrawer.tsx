@@ -86,7 +86,7 @@ interface Props {
 
 /**
  * The profile's "Manage Widgets" drawer (Figma 17386:48732), here for a role: the same 1280px drawer, search, Type
- * filter, groups, rows and live previews. Each row sets the role's state instead of a switch: Shown, Not shown or
+ * filter, groups, rows and live previews. Each row sets the role's state instead of a switch: Show, Don’t show or
  * No permission. Submit saves them.
  */
 export function RoleWidgetsDrawer({ open, name, view, org, onChange, onClose }: Props) {

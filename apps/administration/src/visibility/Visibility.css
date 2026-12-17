@@ -21,29 +21,10 @@
 .ad-table--roles th:first-child { width: 32%; }
 .ad-table__users { white-space: nowrap; }
 
-/* Widgets by role: a column per role; a state that differs from the default gets the edited icon. */
-.ad-table--matrix { min-width: 1080px; }
-.ad-table--matrix tbody th { min-width: 200px; }
-.ad-colhead { padding: 0; border: 0; background: none; color: var(--syn-text-secondary); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
-.ad-colhead:hover { color: var(--syn-text-primary); text-decoration: underline; }
-.ad-colhead:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; border-radius: 2px; }
-.ad-colhead__line { display: inline-flex; align-items: center; gap: var(--syn-space-4); }
-/* "Follows the default" as an info icon; hovering or focusing it shows the tooltip. */
-.ad-infomark__icon { display: inline-flex; color: var(--syn-text-muted); cursor: default; }
-.ad-infomark__icon:hover { color: var(--syn-text-primary); }
-.ad-infomark__icon:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; border-radius: var(--syn-radius-full); }
-.ad-statecell { display: inline-flex; align-items: center; gap: var(--syn-space-6); }
-/* The owner's status chip: 24px pill with the grey (Cultured) border every SAM border uses, a 16px ringed dot, 12px name. */
-.ad-state { display: inline-flex; flex: none; align-items: center; gap: var(--syn-space-4); height: 24px; padding: 0 var(--syn-space-12) 0 var(--syn-space-4); border: 1px solid var(--syn-border-default); border-radius: var(--syn-radius-full); background: var(--syn-surface-default); color: var(--syn-text-primary); font: var(--syn-type-text-body-xs); white-space: nowrap; }
-/* Set differently from the default, and where an Overview comes from: an icon and a word, never colour alone. */
+/* Set differently from the default: an icon and a word, never colour alone. */
 .ad-iconbadge { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--syn-radius-full); background: var(--syn-surface-muted); color: var(--syn-text-primary); }
-/* A badge, not a button: no border and no pressed look; hovering only shows its tooltip, a keyboard focus gets a ring. */
-.ad-iconbadge.is-interactive { cursor: help; }
-.ad-iconbadge.is-interactive:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 1px; }
-.ad-diffmark .syn-tooltip__bubble { width: max-content; max-width: none; white-space: nowrap; }
 .ad-count__key { display: inline-flex; align-items: center; gap: var(--syn-space-6); margin-left: var(--syn-space-16); }
 .ad-diffnote { display: inline-flex; align-items: center; gap: var(--syn-space-6); }
-.ad-source { display: inline-flex; align-items: center; gap: var(--syn-space-8); color: var(--syn-text-primary); }
 
 /* Manage Widgets for a role: the key of the three states over the search, and the state pills in each row. */
 /* Each state is a card: white, the grey (Cultured) border every SAM border uses, 12px padding. */
@@ -91,12 +72,6 @@
   .ad-identity { min-width: 0; }
 }
 
-/* View: Overview by role | Widgets by role, in the switcher of the Type filter; the options are links. */
-.ad-view { align-items: flex-start; padding: var(--syn-space-8) var(--syn-space-16); }
-.ad-view__options { max-width: 100%; flex-wrap: nowrap; }
-.ad-view .ep-widgets-filter__option { white-space: nowrap; }
-.ad-view .ep-widgets-filter__option { text-decoration: none; }
-.ad-view .ep-widgets-filter__option[aria-current='page'] { border-color: var(--syn-surface-inverse); background: var(--syn-surface-inverse); color: var(--syn-color-white-white); }
 .ad-section { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 
 /* The toolbar's switch label at the body size of the toolbar, not the switch's 15px default. */

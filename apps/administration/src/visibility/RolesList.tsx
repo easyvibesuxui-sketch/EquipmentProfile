@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Button, ColorDot, TextField } from '@syn/design-system';
 import { MaskIcon } from '@sam/shared';
 import '@ep/widgets/ManageWidgets.css';
@@ -8,13 +8,10 @@ import { RowMenu } from '../settings/RowMenu';
 import {
   countStates, roles, viewOf, visibilities, type OverviewSettings, type Scope,
 } from './data';
-import { hrefOf, type ListTab } from './route';
 import { stateColor } from './states';
-import { WidgetsByRole } from './WidgetsByRole';
 
 interface Props {
   settings: OverviewSettings;
-  tab: ListTab;
   /** Opens the Manage Widgets drawer of a role, or of the organization default (null). */
   onOpen: (scope: Scope) => void;
   /** Puts a role back on the organization default (saved at once, with Undo). */
@@ -24,33 +21,12 @@ interface Props {
 interface Row { scope: Scope; name: string; description: string; users: number | null }
 
 /**
- * The two views of Equipment Profile, as the switcher of Manage Widgets' "Type" filter (label above, Light Smoke
- * track, white options, the chosen one Eerie Black). Each view has its own address, so the options are links.
- */
-const views: Array<{ id: ListTab; label: string }> = [
-  { id: 'roles', label: 'Overview by role' },
-  { id: 'widgets', label: 'Widgets by role' },
-];
-function ViewSwitcher({ current }: { current: ListTab }) {
-  return (
-    <div className="ep-widgets-type ad-view ad-card">
-      <span className="ep-widgets-type__label" id="ad-view-label">View</span>
-      <nav className="ep-widgets-filter ad-view__options" aria-labelledby="ad-view-label">
-        {views.map((v) => (
-          <a key={v.id} className="ep-widgets-filter__option" href={hrefOf({ tab: v.id })} aria-current={v.id === current ? 'page' : undefined}>{v.label}</a>
-        ))}
-      </nav>
-    </div>
-  );
-}
-
-/**
  * Settings → Equipment Profile, built as Figma's Settings lists ("Roles and permisions", 18676:62143):
- * the View switcher, a search with the page action at the right, a header row and a white card per row on the Light Smoke list, "…" at
+ * a search, a header row and a white card per row on the Light Smoke list, "…" at
  * the end of each row and the Count at the bottom. Each row is one Overview: the organization default first, then
  * every role. A row opens the role's Manage Widgets drawer.
  */
-export function RolesList({ settings, tab, onOpen, onFollow }: Props) {
+export function RolesList({ settings, onOpen, onFollow }: Props) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
 
@@ -60,16 +36,14 @@ export function RolesList({ settings, tab, onOpen, onFollow }: Props) {
   ];
   const rows = all.filter((r) => !q || r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q));
 
-  const content: ReactNode = tab === 'widgets' ? <WidgetsByRole settings={settings} onOpen={onOpen} /> : (
-    <>
+  return (
+    <div className="ad-listpage">
+      <div className="ad-card ad-card--table">
       <div className="ad-toolbar">
         <TextField
           label="Search roles" hideLabel placeholder="Search" size="sm" iconStart="search"
           value={query} onChange={(e) => setQuery(e.currentTarget.value)} className="ad-toolbar__search"
         />
-        <div className="ad-toolbar__actions">
-          <Button size="sm" iconStart="edit" onClick={() => onOpen(null)}>Edit default Overview</Button>
-        </div>
       </div>
 
       <div className="ad-list" role="region" aria-label="Overviews by role">
@@ -129,13 +103,7 @@ export function RolesList({ settings, tab, onOpen, onFollow }: Props) {
         )}
       </div>
       <p className="ad-count">Count <span>{rows.length}</span></p>
-    </>
-  );
-
-  return (
-    <div className="ad-listpage">
-      <ViewSwitcher current={tab} />
-      <div className="ad-card ad-card--table">{content}</div>
+      </div>
     </div>
   );
 }

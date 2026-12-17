@@ -3,7 +3,7 @@ import { Button, Notification } from '@syn/design-system';
 import { loadSettings, roleById, saveSettings, viewOf, type OverviewSettings, type Scope, type View } from './data';
 import { RolesList } from './RolesList';
 import { RoleWidgetsDrawer } from './RoleWidgetsDrawer';
-import { hrefOf, isSectionHash, linkedScope, parseRoute, type Route } from './route';
+import { isOlderLink, isSectionHash, LIST_HREF, linkedScope } from './route';
 import './Visibility.css';
 
 const scopeName = (s: Scope) => (s ? roleById.get(s)!.name : 'Organization default');
@@ -13,31 +13,30 @@ interface Toast { text: string; undo?: () => void }
 type Drawer = { scope: Scope; open: boolean };
 
 /**
- * Settings → Equipment Profile: the Overviews by role (and the widgets by role). Editing a role, or the
+ * Settings → Equipment Profile: the Overviews by role. Editing a role, or the
  * organization default, opens the Manage Widgets drawer over the list; Submit saves it at once, with Undo in the
  * message. There is no equipment profile preview page.
  */
 export function EquipmentProfileSettings() {
   const [saved, setSaved] = useState<OverviewSettings>(loadSettings);
-  const [route, setRoute] = useState<Route>(parseRoute);
   const [drawer, setDrawer] = useState<Drawer | null>(() => {
     const s = linkedScope();
     return s === undefined ? null : { scope: s, open: true };
   });
   const [toast, setToast] = useState<Toast | null>(null);
 
-  // An older link to a role's page opened its drawer above; the address goes back to the list.
+  // An older link (a role's page, or the removed Widgets by role view) opens the list; a role's link opened its drawer above.
   useEffect(() => {
-    if (linkedScope() !== undefined) window.history.replaceState(null, '', hrefOf(parseRoute()));
+    if (isOlderLink()) window.history.replaceState(null, '', LIST_HREF);
   }, []);
 
-  // Back, Forward and links move between the two views.
+  // The same for an older link followed while the page is open.
   useEffect(() => {
     const onHash = () => {
-      if (!isSectionHash()) return;
+      if (!isSectionHash() || !isOlderLink()) return;
       const s = linkedScope();
-      if (s !== undefined) { setDrawer({ scope: s, open: true }); window.history.replaceState(null, '', hrefOf(parseRoute())); }
-      setRoute(parseRoute());
+      if (s !== undefined) setDrawer({ scope: s, open: true });
+      window.history.replaceState(null, '', LIST_HREF);
     };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
@@ -77,7 +76,6 @@ export function EquipmentProfileSettings() {
     <div className="ad-page">
       <RolesList
         settings={saved}
-        tab={route.tab}
         onOpen={open}
         onFollow={followNow}
       />
