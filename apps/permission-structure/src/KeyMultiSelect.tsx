@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
-import { Icon } from '@syn/design-system';
+import { Icon } from './ui';
 import { KeyLabel } from './KeyLabel';
 
 interface Props {
@@ -13,8 +13,8 @@ interface Props {
 }
 
 /**
- * A dropdown that takes several keys: Syn's Select (same field, chevron and list) with a check per chosen option and
- * the list left open while choosing. App-level, as Syn has no multi-select yet (it could move to Syn later).
+ * A dropdown that takes several keys: the super admin field with a list that stays open while choosing and a check
+ * per chosen key.
  */
 export function KeyMultiSelect({ label, options, value, onChange, placeholder = 'None', hint }: Props) {
   const baseId = `ps-multi-${useId()}`;
@@ -50,13 +50,14 @@ export function KeyMultiSelect({ label, options, value, onChange, placeholder = 
 
   const shown = value.length ? value.join(', ') : placeholder;
   return (
-    <div ref={root} className={['syn-field', 'syn-select', 'syn-field--lg', 'syn-select--label', 'has-value', open && 'is-open', 'ps-multi'].filter(Boolean).join(' ')}>
-      <div className="syn-select__anchor">
+    <div ref={root} className={['sa-field', 'ps-multi', open && 'is-open'].filter(Boolean).join(' ')}>
+      <span id={`${baseId}-label`} className="sa-field__label">{label}</span>
+      <div className="ps-multi__anchor">
         <button
           id={baseId}
           type="button"
           role="combobox"
-          className="syn-field__box syn-select__trigger"
+          className="sa-input ps-multi__trigger"
           aria-labelledby={`${baseId}-label ${baseId}`}
           aria-haspopup="listbox"
           aria-expanded={open}
@@ -66,16 +67,13 @@ export function KeyMultiSelect({ label, options, value, onChange, placeholder = 
           onClick={() => setOpen(!open)}
           onKeyDown={onKeyDown}
         >
-          <span className="syn-field__stack">
-            <span id={`${baseId}-label`} className="syn-field__label">{label}</span>
-            <span className={['syn-select__value', !value.length && 'is-placeholder'].filter(Boolean).join(' ')}>
+          <span className={['ps-multi__value', !value.length && 'is-placeholder'].filter(Boolean).join(' ')}>
               {value.length > 1 ? `${value.length} keys: ${shown}` : shown}
-            </span>
           </span>
-          <span className="syn-select__chevron" aria-hidden><Icon name="chevron-down" size={16} /></span>
+          <Icon name="down" size={16} className="ps-multi__chevron" />
         </button>
         {open && (
-          <ul ref={listRef} id={`${baseId}-list`} role="listbox" aria-multiselectable="true" aria-labelledby={`${baseId}-label`} className="syn-select__list">
+          <ul ref={listRef} id={`${baseId}-list`} role="listbox" aria-multiselectable="true" aria-labelledby={`${baseId}-label`} className="ps-multi__list">
             {options.length === 0 && <li className="ps-multi__empty">No keys to choose from</li>}
             {options.map((key, i) => (
               <li
@@ -83,7 +81,7 @@ export function KeyMultiSelect({ label, options, value, onChange, placeholder = 
                 id={`${baseId}-opt-${i}`}
                 role="option"
                 aria-selected={value.includes(key)}
-                className={['syn-select__option', i === active && 'is-active'].filter(Boolean).join(' ')}
+                className={['ps-multi__option', i === active && 'is-active'].filter(Boolean).join(' ')}
                 onMouseEnter={() => setActive(i)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => toggle(key)}
@@ -95,7 +93,7 @@ export function KeyMultiSelect({ label, options, value, onChange, placeholder = 
           </ul>
         )}
       </div>
-      {hint && <p id={`${baseId}-hint`} className="ps-field-hint">{hint}</p>}
+      {hint && <p id={`${baseId}-hint`} className="sa-field__hint">{hint}</p>}
     </div>
   );
 }

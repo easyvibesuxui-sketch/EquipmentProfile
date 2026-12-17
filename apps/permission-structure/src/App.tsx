@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
-import { Button, Dialog, Icon, IconButton, Notification, Tabs, TextField } from '@syn/design-system';
-import { AppShell } from '@sam/shared';
+import { Button, Dialog, Icon, IconButton, Shell, TextField, Toast } from './ui';
 import {
   ORGS, countIn, deleteGroup, findKey, groupById, load, moveGroup, pathOf, persist, place, subGroups, topGroups, unplace,
   type Group, type Permission, type Structure,
@@ -8,6 +7,7 @@ import {
 import { KeyLabel } from './KeyLabel';
 import { GroupDrawer, PermissionDrawer, type DrawerState } from './Drawers';
 import { AccessPage } from './AccessPage';
+import { loadOrg } from './access';
 import './PermissionStructure.css';
 
 type Drag = { type: 'perm'; key: string } | { type: 'group'; id: string } | null;
@@ -35,18 +35,14 @@ export function App() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
-  const go = (id: string) => { window.location.hash = id; };
 
   return (
     <div className="ps-app">
-      <AppShell module="Super Admin" current="settings">
-        <div className="ps-pages">
-          <Tabs items={PAGES} value={page} onChange={go} size="md" label="Super admin pages" className="ps-nav" />
-          {page === 'structure' && <PermissionStructure />}
-          {page === 'organizations' && <AccessPage key="org" mode="org" />}
-          {page === 'plans' && <AccessPage key="plans" mode="plans" />}
-        </div>
-      </AppShell>
+      <Shell current={page} crumb={PAGES.find((p) => p.id === page)!.label} org={page === 'organizations' ? loadOrg().name : undefined}>
+        {page === 'structure' && <PermissionStructure />}
+        {page === 'organizations' && <AccessPage key="org" mode="org" />}
+        {page === 'plans' && <AccessPage key="plans" mode="plans" />}
+      </Shell>
     </div>
   );
 }
@@ -217,7 +213,7 @@ function PermissionStructure() {
   return (
     <div className="ps-page">
       <header className="ps-page__head">
-        <h1 className="ps-page__title syn-title-text">Permission Structure</h1>
+        <h1 className="ps-page__title">Permission Structure</h1>
         <p className="ps-page__lead">One structure for all {ORGS} organizations. Every change is saved at once.</p>
       </header>
 
@@ -281,7 +277,7 @@ function PermissionStructure() {
           }}
         >
           <div className="ps-unsorted__head">
-            <h2 id="ps-unsorted-title" className="ps-unsorted__title syn-title-text">Unsorted <span className="ps-unsorted__count">{s.unsorted.length}</span></h2>
+            <h2 id="ps-unsorted-title" className="ps-unsorted__title">Unsorted <span className="ps-unsorted__count">{s.unsorted.length}</span></h2>
             <p className="ps-unsorted__note">New keys have a default place in Administration until you move them.</p>
           </div>
           {s.unsorted.length === 0 ? <p className="ps-unsorted__empty">Every key has a place.</p> : (
@@ -309,10 +305,7 @@ function PermissionStructure() {
 
       <div className="ps-toast" role="status" aria-live="polite">
         {toast && (
-          <Notification variant="toast" tone="success" title={toast.undo ? 'Saved' : undefined} onClose={() => setToast(null)}>
-            <span className="ps-toast__text">{toast.text}</span>
-            {toast.undo && <span className="ps-toast__undo"><Button variant="text" size="sm" iconStart="undo" onClick={undo}>Undo</Button></span>}
-          </Notification>
+          <Toast text={toast.undo ? `${toast.text} Saved.` : toast.text} action={toast.undo ? { label: 'Undo', onClick: undo } : undefined} onClose={() => setToast(null)} />
         )}
       </div>
 
@@ -340,8 +333,8 @@ function PermissionStructure() {
           : `Its ${countIn(s, confirm.id)} permissions and its keys go back to Unsorted.`)}
         actions={confirm && (
           <>
-            <Button variant="secondary" autoFocus onClick={() => setConfirm(null)}>Cancel</Button>
-            <Button variant="brand" iconStart="trash-bin" onClick={() => {
+            <Button variant="secondary" size="sm" autoFocus onClick={() => setConfirm(null)}>Cancel</Button>
+            <Button variant="danger" size="sm" onClick={() => {
               commit(deleteGroup(s, confirm.id), `Deleted ${confirm.parent ? 'sub-group' : 'group'} ${confirm.en}.`);
               setConfirm(null); setDrawer(null);
             }}>{confirm.parent ? 'Delete sub-group' : 'Delete group'}</Button>

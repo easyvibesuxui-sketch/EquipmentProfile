@@ -5,6 +5,8 @@ One structure of permission groups for all organizations. Super admins sort the 
 
 Live: https://easyvibesuxui-sketch.github.io/EquipmentProfile/permission-structure/ (`?reset` restores the demo data)
 
+Look: the super admin look (syniotec dark menu, Roboto, indigo `#3f51b5` actions), not Syn.
+
 ## What is on the page
 
 - **Groups**: each has a drag handle, a chevron, its name (a click opens its drawer), the count and its own key.
@@ -42,8 +44,10 @@ Administration) and a checkbox column per role.
 
 - `src/model.ts`: the structure, the demo data and every change (place, unplace, move, save and delete a group).
 - `src/App.tsx`: the page; `src/Drawers.tsx`: the group and permission drawers.
-- `src/KeyMultiSelect.tsx`: the multi-select dropdown, built on Syn's Select styles. Syn has no multi-select yet, so
-  it lives here; it could move to Syn later.
+- `src/KeyMultiSelect.tsx`: the multi-select dropdown for keys.
+- `src/AccessPage.tsx`, `src/access.ts`: Organizations and Plans (roles, visibility, plans).
+- `src/ui/`: the super admin kit: shell (dark menu, top bar, organization tabs), buttons, fields, drawer, dialog,
+  toast, icons and the `--sa-*` tokens in `ui.css`. Super admin is a separate surface: it does not use Syn.
 
 ```bash
 npm run dev -w @sam/permission-structure    # :5176

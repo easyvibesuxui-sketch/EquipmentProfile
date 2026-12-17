@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Select, TextField } from '@syn/design-system';
-import { PanelDrawer } from '@sam/shared';
+import { Button, Drawer, Select, TextField } from './ui';
 import { KeyMultiSelect } from './KeyMultiSelect';
 import { KeyLabel } from './KeyLabel';
 import {
@@ -59,7 +58,7 @@ export function GroupDrawer({ state, s, onClose, onSave, onDelete }: {
   };
 
   return (
-    <PanelDrawer
+    <Drawer
       open={!!state}
       onClose={onClose}
       title={title}
@@ -67,10 +66,10 @@ export function GroupDrawer({ state, s, onClose, onSave, onDelete }: {
       className="ps-drawer"
       footer={(
         <div className="ps-drawer__footer">
-          {existing && <Button variant="text" size="md" iconStart="trash-bin" className="ps-danger" onClick={() => onDelete(existing)}>{`Delete ${kind.toLowerCase()}`}</Button>}
+          {existing && <Button variant="text" size="sm" iconStart="trash-bin" className="ps-danger" onClick={() => onDelete(existing)}>{`Delete ${kind.toLowerCase()}`}</Button>}
           <span className="ps-drawer__spacer" />
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={submit}>{existing ? 'Done' : 'Create'}</Button>
+          <Button variant="secondary" size="sm" onClick={onClose}>Cancel</Button>
+          <Button size="sm" onClick={submit}>{existing ? 'Done' : 'Create'}</Button>
         </div>
       )}
     >
@@ -97,7 +96,7 @@ export function GroupDrawer({ state, s, onClose, onSave, onDelete }: {
           <button type="submit" hidden />
         </form>
       )}
-    </PanelDrawer>
+    </Drawer>
   );
 }
 
@@ -147,7 +146,7 @@ export function PermissionDrawer({ state, s, onClose, onSave }: {
   };
 
   return (
-    <PanelDrawer
+    <Drawer
       open={!!state}
       onClose={onClose}
       title={perm ? perm.en : state?.key ?? ''}
@@ -156,8 +155,8 @@ export function PermissionDrawer({ state, s, onClose, onSave }: {
       footer={(
         <div className="ps-drawer__footer">
           <span className="ps-drawer__spacer" />
-          <Button variant="secondary" onClick={onClose}>Cancel</Button>
-          <Button onClick={submit}>{found ? 'Done' : 'Add'}</Button>
+          <Button variant="secondary" size="sm" onClick={onClose}>Cancel</Button>
+          <Button size="sm" onClick={submit}>{found ? 'Done' : 'Add'}</Button>
         </div>
       )}
     >
@@ -174,6 +173,6 @@ export function PermissionDrawer({ state, s, onClose, onSave }: {
           <button type="submit" hidden />
         </form>
       )}
-    </PanelDrawer>
+    </Drawer>
   );
 }
