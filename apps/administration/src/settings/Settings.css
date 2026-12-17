@@ -193,3 +193,29 @@ button.ad-identity__name { padding: 0; border: 0; background: none; text-align: 
 .ad-menu__item:hover, .ad-menu__item:focus-visible { outline: none; background: var(--syn-surface-subtle); }
 .ad-menu__item:focus-visible { box-shadow: inset 0 0 0 1px var(--syn-border-strong); }
 .ad-menu__item.is-danger { color: var(--syn-text-error); }
+
+/*
+ * The two general layouts of an Administration page (Figma "Settings templates"). App-level; they could move to Syn.
+ * A (7966:17387) is for a page whose list is its only content: the label or tab row, the toolbar, the header row, the
+ * rows and the Count footer all sit straight on the white content, each part divided from the next by a Cultured line.
+ * B (7966:19001) is for a page with a card above the list (a view switcher, a summary): under the tab row the page is
+ * a Cultured frame, 12px in, with a 2px white border, and each part is a white card on it, 16px apart.
+ */
+.ad-section--a > .ad-tabs { border-bottom: 1px solid var(--syn-border-default); }
+/* "Label Container": 44 high with its line, the page label centred in it, 16px in. */
+.ad-section--a > .ad-tabs--label { box-sizing: border-box; height: 44px; align-items: center; padding-block: 0; }
+.ad-section--a > .ad-tabs--label .ad-tabs__label { height: auto; }
+.ad-section--a .ad-card--table { border-radius: 0 0 var(--syn-radius-widget) 0; }
+/* "Table Header": 40 high, labels 24px into each column in Eerie Black; the rows keep the same 24px so they line up. */
+.ad-section--a .ad-card--table > .ad-list { padding-top: 0; }
+.ad-section--a .ad-table { border-spacing: 0; }
+.ad-section--a .ad-table thead th { padding-inline: var(--syn-space-24); color: var(--syn-text-primary); }
+.ad-section--a .ad-table tbody th, .ad-section--a .ad-table tbody td { padding-inline: var(--syn-space-24); }
+/* "Footer": 48 high, 8px in, "Count" and its number both Silver Chalice; only the bottom-right corner is rounded. */
+.ad-section--a .ad-card--table > .ad-count { padding: 0 var(--syn-space-8); border-radius: 0 0 var(--syn-radius-widget) 0; }
+.ad-section--a .ad-count > span:first-child { color: inherit; }
+
+.ad-section--b .ad-page { padding: var(--syn-space-12); border: 2px solid var(--syn-surface-default); border-radius: 0 0 var(--syn-radius-widget) 0; background: var(--syn-surface-muted); }
+@media (max-width: 640px) {
+  .ad-section--b .ad-page { padding: var(--syn-space-8); }
+}

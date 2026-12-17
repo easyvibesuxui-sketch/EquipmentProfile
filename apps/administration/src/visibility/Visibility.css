@@ -3,10 +3,6 @@
  * Profile itself (its header, tabs, Overview, Edit Mode and Manage Widgets). This file only fits them into Settings.
  */
 .ad-page { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; }
-/* Figma "Settings templates" (7966:19001): under the white tab row the page is a cultured frame, 12px in, and each
-   section is a white card on it (8px corners for a summary card, 12px for the table card), 16px apart. */
-/* The frame itself carries a 2px white border and only its bottom-right corner is rounded (12px), as in Figma. */
-.ad-section .ad-page { padding: 12px; border: 2px solid var(--syn-surface-default); border-radius: 0 0 12px 0; background: var(--syn-surface-muted); }
 .ad-card { border-radius: var(--syn-radius-element); background: var(--syn-surface-default); }
 .ad-card--table { display: flex; flex: 1; flex-direction: column; min-width: 0; border-radius: 12px; }
 .ad-card--table > .ad-toolbar { min-height: 52px; border-bottom: 1px solid var(--syn-surface-muted); }
@@ -55,19 +51,22 @@
 
 /* Phones: each role row becomes a card with its counts on one line. */
 @media (max-width: 640px) {
-  .ad-section .ad-page { padding: var(--syn-space-8); }
   .ad-list { padding-inline: var(--syn-space-8); }
   .ad-table--roles thead { display: none; }
   .ad-table--roles, .ad-table--roles tbody { display: block; }
-  .ad-table--roles tbody tr { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: var(--syn-space-8); margin-top: var(--syn-space-8); padding: var(--syn-space-12); border-radius: var(--syn-radius-element); background: var(--syn-surface-default); }
+  .ad-table--roles tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--syn-space-8) var(--syn-space-16); margin-top: var(--syn-space-8); padding: var(--syn-space-12); border-radius: var(--syn-radius-element); background: var(--syn-surface-default); }
   .ad-table--roles tbody td, .ad-card--table .ad-table--roles tbody td { display: block; height: auto; padding: 0; border: 0; border-radius: 0 !important; background: none !important; }
   /* Inside the white table card a phone row is divided by a cultured line, not boxed. */
   .ad-card--table .ad-table--roles tbody tr { margin-top: 0; border-bottom: 1px solid var(--syn-surface-muted); border-radius: 0; }
-  .ad-table--roles tbody td:first-child { grid-column: 1 / 4; }
-  .ad-table--roles tbody td.ad-table__more { grid-column: 4; grid-row: 1; }
+  /* Layout A: the rows run edge to edge, their content 16px in like the label row and the search. */
+  .ad-section--a .ad-card--table > .ad-list { padding-inline: 0; }
+  .ad-section--a .ad-card--table .ad-table--roles tbody tr { padding-inline: var(--syn-space-16); }
+  /* The name and "…" on the first line, the users on the next, then the three counts, each kept whole. */
+  .ad-table--roles tbody td:first-child { flex: 1 1 0; min-width: 0; }
+  .ad-table--roles tbody td.ad-table__more { order: 1; flex: none; width: auto; }
   .ad-table--roles tbody td.ad-table__users::before { content: 'Users '; color: var(--syn-text-muted); }
-  .ad-table--roles tbody td.ad-table__users { grid-column: 1 / -1; }
-  .ad-table--roles tbody td.ad-table__num { width: auto; text-align: left !important; }
+  .ad-table--roles tbody td.ad-table__users { order: 2; flex: 1 1 100%; }
+  .ad-table--roles tbody td.ad-table__num { order: 3; flex: none; width: auto; text-align: left !important; white-space: nowrap; }
   .ad-table--roles tbody td.ad-table__num::before { content: attr(data-label) ' '; color: var(--syn-text-muted); }
   .ad-identity { min-width: 0; }
 }

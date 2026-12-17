@@ -46,7 +46,7 @@ export function RolesList({ settings, onOpen, onFollow }: Props) {
         />
       </div>
 
-      <div className="ad-list" role="region" aria-label="Overviews by role">
+      <div className="ad-list ad-list--scroll" role="region" aria-label="Overviews by role" tabIndex={0}>
         {rows.length === 0 ? (
           <div className="ad-list__empty" role="status">
             <p className="ad-list__empty-title">No role matches “{query.trim()}”</p>
