@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Checkbox, TextField } from '@syn/design-system';
-import { initiallyOpen, isGroup, permissionTree, roles as sampleRoles, usersOfRole, type PermLeaf, type PermNode } from './permissions';
-import infoIcon from './assets/info.svg';
+import { initiallyOpen, isGroup, permissionTree, roles as sampleRoles, type PermLeaf, type PermNode } from './permissions';
 import moreIcon from './assets/more.svg';
 import chevronOpenIcon from './assets/chevronOpen.svg';
 import chevronClosedIcon from './assets/chevronClosed.svg';
@@ -28,7 +27,6 @@ const allLeaves = permissionTree.flatMap(leavesOf);
 const startRoles: Role[] = sampleRoles.map((r, i) => ({ ...r, sample: i }));
 const initialGrants = (): Grants =>
   Object.fromEntries(allLeaves.map((l) => [l.key, Object.fromEntries(startRoles.map((r) => [r.id, l.grants[r.sample] === '1']))]));
-const rowsOfFour = <T,>(xs: T[]): T[][] => Array.from({ length: Math.ceil(xs.length / 4) }, (_, i) => xs.slice(i * 4, i * 4 + 4));
 const branchOf = { mid: branchMiddle, last: branchLast, pass: branchPass } as const;
 
 /** Figma "Secondary navigation" of the Administration module (texts as in the frame). */
@@ -239,25 +237,10 @@ export function RolesPermissions() {
           <div className="rp-matrix" role="table" aria-label="Permissions by role" style={{ '--rp-cols': roles.length } as React.CSSProperties}>
             <div className="rp-row rp-row--head" role="row">
               <div className="rp-head rp-head--perm syn-title-text" role="columnheader">Permissions</div>
-              {roles.map((role, r) => (
+              {roles.map((role) => (
                 <div key={role.id} className="rp-head" role="columnheader">
                   <span className="rp-head__text">
                     <span className="rp-head__name syn-title-text">{role.name}</span>
-                    <span className="rp-users">
-                      <button type="button" className="rp-users__trigger" aria-describedby={role.users ? `rp-users-${role.id}` : undefined}>
-                        <img src={infoIcon} width={12} height={12} alt="" />
-                        {role.users} users
-                      </button>
-                      {role.users > 0 && (
-                        <span role="tooltip" id={`rp-users-${role.id}`} className={`rp-users__pop${r >= roles.length - 2 ? ' is-end' : ''}`}>
-                          {rowsOfFour(usersOfRole(role.sample, role.users)).map((line) => (
-                            <span key={line[0]} className="rp-users__line">
-                              {line.map((person) => <span key={person} className="rp-users__chip">{person}</span>)}
-                            </span>
-                          ))}
-                        </span>
-                      )}
-                    </span>
                   </span>
                   <span className="rp-more-wrap">
                     <button

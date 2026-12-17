@@ -160,28 +160,6 @@
   color: var(--syn-text-muted); font: 500 14px/1.4 var(--syn-font-family-body);
 }
 
-/* Users hover (Figma "Hover" 10890:102116): Jet panel, Smoke chips with a Silver border, four to a row. */
-.rp-users { position: relative; display: inline-flex; min-height: 14px; align-items: center; }
-.rp-users__trigger img { display: block; flex: none; }
-.rp-users__trigger {
-  display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: none;
-  color: var(--syn-text-muted); font: 500 10px/12px var(--syn-font-family-body); white-space: nowrap; cursor: default;
-}
-.rp-users__trigger:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
-.rp-users__pop {
-  position: absolute; top: calc(100% + 8px); left: -8px; z-index: 5; display: none; flex-direction: column; gap: var(--syn-space-8);
-  padding: var(--syn-space-8); border-radius: 8px; background: var(--syn-color-secondary-jet);
-}
-.rp-users__pop.is-end { right: -8px; left: auto; }
-/* An invisible bridge over the gap, so the pointer can move onto the panel. */
-.rp-users__pop::before { content: ''; position: absolute; right: 0; bottom: 100%; left: 0; height: 8px; }
-.rp-users:hover .rp-users__pop, .rp-users:focus-within .rp-users__pop { display: flex; }
-.rp-users__line { display: flex; gap: var(--syn-space-8); }
-.rp-users__chip {
-  padding: var(--syn-space-4) var(--syn-space-8); border: 1px solid var(--syn-text-muted); border-radius: 12px;
-  background: var(--syn-color-light-smoke); color: var(--syn-text-primary); font: 500 12px/1.4 var(--syn-font-family-body); white-space: nowrap;
-}
-
 @media (max-width: 1000px) {
   .rp-page { grid-template-columns: minmax(0, 1fr); }
   .rp-subnav { display: none; }
@@ -191,8 +169,6 @@
   .ep-shell__main:has(> .rp-page) { padding: var(--syn-space-8); }
   .rp-row { grid-template-columns: 240px repeat(var(--rp-cols), 120px); }
   .rp-matrix { min-width: 0; width: max-content; }
-  .rp-users__line { flex-wrap: wrap; }
-  .rp-users__pop { max-width: 80vw; }
 }
 
 /* Add / Edit Role (Figma 10662:57228) on Syn's Dialog: a 4px frame with a Cultured hairline around a 588px white card. */
