@@ -178,6 +178,7 @@ export function RolesPermissions() {
                 <span className="rp-tree__seg" style={{ backgroundImage: `url("${branchOf[last ? 'last' : 'mid']}")` }} />
               </span>
             )}
+            {!group && depth === 0 && <span className="rp-chevron-space" aria-hidden />}
             {group && (
               <button
                 type="button"

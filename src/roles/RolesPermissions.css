@@ -136,6 +136,8 @@
 
 .rp-chevron { display: inline-flex; flex: none; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 .rp-chevron img { display: block; }
+/* A module without children (Planner, Invoicing) keeps its label in line with the others. */
+.rp-chevron-space { flex: none; width: 24px; height: 24px; }
 
 /* Three-state checkbox on Syn's Checkbox: 20px, 1.5px border, 2px corners. */
 .rp-check .syn-choice__row { gap: 0; }
