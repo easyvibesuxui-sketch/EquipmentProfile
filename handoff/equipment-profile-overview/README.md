@@ -101,9 +101,9 @@ Page frame around it (not part of this page): Settings navigation 320 px, 2 px g
 | `--syn-surface-muted` / `--syn-border-default` | `#F1F1F1` Cultured | Page background, every divider line, avatar fill, skeleton bars |
 | `--syn-surface-subtle` | `#FBFBFB` Light Smoke | Row hover |
 | `--syn-surface-raised` | `#FFFCFC` Snow | Track of the state pills in the drawer |
-| `--syn-text-primary` | `#151515` Eerie Black | Page label, header labels, role names, numbers |
+| `--syn-text-primary` | `#151515` Eerie Black | Page label ("Equipment profile overview"), header labels, role names, numbers |
 | `--syn-text-secondary` | `#343434` Jet | Empty and error state titles |
-| `--syn-text-muted` | `#A7B0B3` Silver Chalice | Role description, "All others", Count footer, state explanations, empty-state icon |
+| `--syn-text-muted` | `#A7B0B3` Silver Chalice | "(widget visibility)" after the page label, role description, "All others", Count footer, state explanations, empty-state icon |
 | `--syn-text-error` / `--syn-status-error` | `#EC0808` Vermilion | Error icon, error notification edge, "Use organization default" (destructive menu item) |
 | `--syn-status-success` | `#71C562` Mantis | ColorDot **Show** |
 | `--syn-status-info` | `#459AF7` Dodger Blue | ColorDot **Don’t show** |
