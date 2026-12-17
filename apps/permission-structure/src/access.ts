@@ -47,21 +47,29 @@ export const keysOf = (n: Node): string[] => [...(n.key ? [n.key] : []), ...n.ki
 export const idsOf = (n: Node): string[] => [n.id, ...n.kids.flatMap(idsOf)];
 
 const R = (id: string, name: string): Role => ({ id, name });
+const crud = (o: string) => [`view_${o}`, `add_${o}`, `edit_${o}`, `delete_${o}`];
 const ALL = [
-  'equipment_tab', 'view_equipment', 'add_equipment', 'edit_equipment', 'delete_equipment', 'live_map_tab', 'view_live_map',
-  'contract_tab', 'view_contract', 'add_contract', 'edit_contract', 'view_booking', 'add_booking',
-  'invoice_tab', 'view_invoice', 'export_invoice',
+  'planner_tab', ...['product', 'price_list', 'equipment', 'person', 'inventory', 'contract'].flatMap(crud),
+  'add_booking', 'edit_booking', 'delete_booking', ...crud('client'), ...crud('site'),
+  'invoice_tab', 'administration_tab', 'manage_webhooks', 'manage_templates', 'manage_users',
+  'app_tab', 'app_equipment_management', 'app_tasks', 'app_handover', 'app_tech_check', 'app_iot_configurator',
 ];
-const DRIVER = ['equipment_tab', 'view_equipment', 'contract_tab', 'view_contract', 'view_booking'];
-const DISPATCH = [...DRIVER, 'live_map_tab', 'view_live_map', 'add_contract', 'edit_contract', 'add_booking'];
-const WORKSHOP = ['equipment_tab', 'view_equipment', 'edit_equipment', 'live_map_tab', 'view_live_map'];
-const ACCOUNTING = ['contract_tab', 'view_contract', 'invoice_tab', 'view_invoice', 'export_invoice'];
+const DRIVER = ['planner_tab', 'view_equipment', 'view_contract', 'view_site', 'app_tab', 'app_tasks', 'app_handover', 'app_tech_check'];
+const DISPATCH = [
+  ...DRIVER, 'view_product', 'view_person', 'view_inventory', 'view_client', 'add_contract', 'edit_contract',
+  'add_booking', 'edit_booking', 'delete_booking', 'app_equipment_management',
+];
+const WORKSHOP = [
+  'planner_tab', 'view_equipment', 'edit_equipment', 'view_inventory', 'edit_inventory',
+  'app_tab', 'app_equipment_management', 'app_tech_check', 'app_iot_configurator',
+];
+const ACCOUNTING = ['planner_tab', 'view_product', 'view_price_list', 'view_contract', 'view_client', 'invoice_tab'];
 
 export const seedPlans: Record<PlanId, Access> = {
-  basic: { roles: [R('admin', 'Administrator'), R('driver', 'Driver')], grants: { admin: ALL, driver: DRIVER }, hidden: ['eq-map', 'in'] },
+  basic: { roles: [R('admin', 'Administrator'), R('driver', 'Driver')], grants: { admin: ALL, driver: DRIVER }, hidden: ['invoicing', 'k:app_iot_configurator'] },
   pro: {
     roles: [R('admin', 'Administrator'), R('dispatcher', 'Dispatcher'), R('driver', 'Driver'), R('workshop', 'Workshop')],
-    grants: { admin: ALL, dispatcher: DISPATCH, driver: DRIVER, workshop: WORKSHOP }, hidden: ['in'],
+    grants: { admin: ALL, dispatcher: DISPATCH, driver: DRIVER, workshop: WORKSHOP }, hidden: ['invoicing'],
   },
   enterprise: {
     roles: [R('admin', 'Administrator'), R('dispatcher', 'Dispatcher'), R('driver', 'Driver'), R('workshop', 'Workshop'), R('accounting', 'Accounting')],
@@ -101,8 +109,8 @@ export function applyPlan(o: Org, id: PlanId, all: Record<PlanId, Access>, tree:
   return { org: { ...o, plan: id, roles, grants, hidden }, text: `${o.name} is on ${planName(id)}. ${what}${keep}.` };
 }
 
-const PLANS = 'sam-plans-v1';
-const ORG = 'sam-org-v1';
+const PLANS = 'sam-plans-v2';
+const ORG = 'sam-org-v2';
 // `?reset` starts the demo again (the structure's own reset strips the parameter when it loads).
 if (new URLSearchParams(window.location.search).has('reset')) [PLANS, ORG].forEach((k) => localStorage.removeItem(k));
 function read<T>(key: string, fallback: T): T {

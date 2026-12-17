@@ -31,35 +31,42 @@ export const ORGS = 214;
 
 const P = (key: string, en: string, de: string): Permission => ({ key, en, de });
 
+const CRUD_DE: Record<string, string> = { View: 'Ansehen', Add: 'Anlegen', Edit: 'Bearbeiten', Delete: 'Löschen' };
+/** A Planner sub-group: its permissions are View, Add, Edit, Delete on one object (`view_product` …). */
+const crud = (id: string, en: string, de: string, object: string, verbs = ['View', 'Add', 'Edit', 'Delete']): Group => ({
+  id, parent: 'planner', en, de, key: '',
+  items: verbs.map((v) => P(`${v.toLowerCase()}_${object}`, v, CRUD_DE[v])),
+});
+
+/** The final listing from the owner (2026-12-17). Keys follow the backend style `verb_object`; replace them with the
+ * real backend keys where they differ. */
 export const seed: Structure = {
   groups: [
-    { id: 'eq', parent: null, en: 'Equipment', de: 'Geräte', key: 'equipment_tab', items: [
-      P('view_equipment', 'See equipment', 'Geräte ansehen'),
-      P('add_equipment', 'Add equipment', 'Geräte anlegen'),
-      P('edit_equipment', 'Change equipment', 'Geräte bearbeiten'),
-      P('delete_equipment', 'Delete equipment', 'Geräte löschen'),
+    { id: 'planner', parent: null, en: 'Planner', de: 'Planer', key: 'planner_tab', items: [] },
+    crud('pl-products', 'Products', 'Produkte', 'product'),
+    crud('pl-price-lists', 'Price lists', 'Preislisten', 'price_list'),
+    crud('pl-equipment', 'Equipment', 'Geräte', 'equipment'),
+    crud('pl-persons', 'Persons', 'Personen', 'person'),
+    crud('pl-inventory', 'Inventory', 'Inventar', 'inventory'),
+    crud('pl-contracts', 'Contracts', 'Verträge', 'contract'),
+    crud('pl-bookings', 'Bookings', 'Buchungen', 'booking', ['Add', 'Edit', 'Delete']),
+    crud('pl-client', 'Client', 'Kunde', 'client'),
+    crud('pl-sites', 'Sites', 'Baustellen', 'site'),
+    { id: 'invoicing', parent: null, en: 'Invoicing', de: 'Rechnungen', key: 'invoice_tab', items: [] },
+    { id: 'administration', parent: null, en: 'Administration', de: 'Administration', key: 'administration_tab', items: [
+      P('manage_webhooks', 'Webhooks', 'Webhooks'),
+      P('manage_templates', 'Templates', 'Vorlagen'),
+      P('manage_users', 'Users', 'Benutzer'),
     ] },
-    { id: 'eq-map', parent: 'eq', en: 'Live map', de: 'Live-Karte', key: 'live_map_tab', items: [
-      P('view_live_map', 'See the live map', 'Live-Karte ansehen'),
-    ] },
-    { id: 're', parent: null, en: 'Rental', de: 'Vermietung', key: 'contract_tab', items: [
-      P('view_contract', 'See contracts', 'Verträge ansehen'),
-      P('add_contract', 'Create contracts', 'Verträge anlegen'),
-      P('edit_contract', 'Change contracts', 'Verträge bearbeiten'),
-    ] },
-    { id: 're-bk', parent: 're', en: 'Bookings', de: 'Buchungen', key: '', items: [
-      P('view_booking', 'See bookings', 'Buchungen ansehen'),
-      P('add_booking', 'Create bookings', 'Buchungen anlegen'),
-    ] },
-    { id: 'in', parent: null, en: 'Invoicing', de: 'Rechnungen', key: 'invoice_tab', items: [
-      P('view_invoice', 'See invoices', 'Rechnungen ansehen'),
-      P('export_invoice', 'Export invoices', 'Rechnungen exportieren'),
+    { id: 'app', parent: null, en: 'App', de: 'App', key: 'app_tab', items: [
+      P('app_equipment_management', 'Equipment management', 'Geräteverwaltung'),
+      P('app_tasks', 'Tasks', 'Aufgaben'),
+      P('app_handover', 'Handover', 'Übergabe'),
+      P('app_tech_check', 'Tech Check', 'Tech-Check'),
+      P('app_iot_configurator', 'IoT Configurator', 'IoT-Konfigurator'),
     ] },
   ],
-  unsorted: [
-    'view_geofence', 'add_geofence', 'export_contract', 'delete_contract', 'delete_booking', 'view_trackers',
-    'import_price_list', 'view_audit_log', 'manage_api_tokens', 'use_map_tab',
-  ],
+  unsorted: ['export_invoice', 'view_audit_log', 'manage_api_tokens', 'view_trackers'],
 };
 
 const VERB: Record<string, string> = { view: 'See', add: 'Add', edit: 'Change', delete: 'Delete', export: 'Export', import: 'Import', manage: 'Manage', use: 'Use' };
@@ -223,7 +230,7 @@ export function deleteGroup(s: Structure, id: string): Structure {
 export const countIn = (s: Structure, id: string) =>
   s.groups.filter((g) => g.id === id || g.parent === id).reduce((n, g) => n + g.items.length, 0);
 
-const STORE = 'sam-permission-structure-v1';
+const STORE = 'sam-permission-structure-v2';
 export function load(): Structure {
   if (new URLSearchParams(window.location.search).has('reset')) {
     localStorage.removeItem(STORE);

@@ -48,6 +48,11 @@ Demo URL parameters (reference app only, not product behaviour):
 ### The table
 
 - **Rows** are the shared Permission Structure: group → its permissions → its sub-groups → their permissions.
+  Current listing: **Planner** (`planner_tab`) with sub-groups Products, Price lists, Equipment, Persons, Inventory,
+  Contracts, Client, Sites (each View · Add · Edit · Delete) and Bookings (Add · Edit · Delete); **Invoicing**
+  (`invoice_tab`, no children); **Administration** (`administration_tab`: Webhooks, Templates, Users); **App**
+  (`app_tab`: Equipment management, Tasks, Handover, Tech Check, IoT Configurator). Permission names are the
+  action only (View, Add …); the key says what it acts on (`view_product`).
   Groups and sub-groups are medium weight on a light row (`surface-subtle`); permissions regular on white.
   Indent 28px per level; rows 40px, 1px `#f1f1f5` between rows.
 - Each row: chevron (`right` icon, turned 90° when open; only rows with children) · name · **key** in a grey
@@ -86,7 +91,7 @@ Default plans (reference data, the backend owns the real ones):
 
 | Plan | Roles | Hidden at start |
 |---|---|---|
-| Basic | Administrator (all keys), Driver | Live map, Invoicing |
+| Basic | Administrator (all keys), Driver | Invoicing, App › IoT Configurator |
 | Pro | Administrator, Dispatcher, Driver, Workshop | Invoicing |
 | Enterprise | Pro roles + Accounting | nothing |
 
@@ -99,9 +104,9 @@ Every toast ends with **Saved.** and has the action **Undo**.
 
 | Action | Toast |
 |---|---|
-| Hide / show a row | `Equipment is hidden for Neue Bau GmbH. Saved.` / `… is visible for …` |
+| Hide / show a row | `Administration is hidden for Neue Bau GmbH. Saved.` / `… is visible for …` |
 | Tick / untick one permission | `Driver can now use view_contract in Neue Bau GmbH. Saved.` / `Driver no longer has …` |
-| Tick a group | `Driver can now use all 7 permissions in Equipment in Neue Bau GmbH. Saved.` |
+| Tick a group | `Driver can now use all 4 permissions in Products in Neue Bau GmbH. Saved.` |
 | Create role | `Created role Auditor in Neue Bau GmbH. Saved.` (focus moves to the new role chip) |
 | Rename role | `Renamed role Auditor to Auditor EU. Saved.` |
 | Delete role | `Deleted role Workshop from Neue Bau GmbH. Saved.` (focus moves to Add Role) |
