@@ -1,35 +1,33 @@
 import { roleById, type Scope } from './data';
 
 /**
- * Where Settings → Resources → Equipment Profile is, in the address. Back and Forward move between these:
- * - `#resources/equipment-profile`               Overview by role
- * - `#resources/equipment-profile/widgets`       Widgets by role
- * - `#resources/equipment-profile/<role>`        the role's equipment profile, as its users see it
- * - `#resources/equipment-profile/<role>/edit`   the same page in Edit Mode
- * `organization` stands for the organization default.
+ * Where Settings → Equipment Profile is, in the address. Back and Forward move between its two views:
+ * - `#equipment-profile`           Overview by role
+ * - `#equipment-profile/widgets`   Widgets by role
+ * A role is edited in the Manage Widgets drawer over the list, so it has no page of its own. An older link to a
+ * role (`#equipment-profile/<role>`, `…/<role>/edit`, `organization` for the default) opens the list with that
+ * role's drawer.
  */
 export type ListTab = 'roles' | 'widgets';
-export type Route =
-  | { page: 'list'; tab: ListTab }
-  | { page: 'role'; scope: Scope; edit: boolean };
+export interface Route { tab: ListTab }
 
-export const SECTION = 'resources/equipment-profile';
+export const SECTION = 'equipment-profile';
 const ORG = 'organization';
 
-export const listRoute: Route = { page: 'list', tab: 'roles' };
-
 export function parseRoute(hash = window.location.hash): Route {
-  const [area, section, id, mode] = hash.replace(/^#/, '').split('/');
-  if (`${area}/${section}` !== SECTION || !id) return listRoute;
-  if (id === 'widgets') return { page: 'list', tab: 'widgets' };
-  if (id !== ORG && !roleById.has(id)) return listRoute;
-  return { page: 'role', scope: id === ORG ? null : id, edit: mode === 'edit' };
+  const [section, id] = hash.replace(/^#/, '').split('/');
+  return { tab: section === SECTION && id === 'widgets' ? 'widgets' : 'roles' };
 }
 
-export function hrefOf(r: Route) {
-  if (r.page === 'list') return r.tab === 'widgets' ? `#${SECTION}/widgets` : `#${SECTION}`;
-  return `#${SECTION}/${r.scope ?? ORG}${r.edit ? '/edit' : ''}`;
+/** The role an older link points at, if any: `undefined` for none, `null` for the organization default. */
+export function linkedScope(hash = window.location.hash): Scope | undefined {
+  const [section, id] = hash.replace(/^#/, '').split('/');
+  if (section !== SECTION || !id || id === 'widgets') return undefined;
+  if (id === ORG) return null;
+  return roleById.has(id) ? id : undefined;
 }
 
-/** The address is this section's (its list, a role's page or Edit Mode). */
+export const hrefOf = (r: Route) => (r.tab === 'widgets' ? `#${SECTION}/widgets` : `#${SECTION}`);
+
+/** The address is this section's. */
 export const isSectionHash = (hash = window.location.hash) => hash === `#${SECTION}` || hash.startsWith(`#${SECTION}/`);
