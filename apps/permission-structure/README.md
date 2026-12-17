@@ -20,6 +20,17 @@ Live: https://easyvibesuxui-sketch.github.io/EquipmentProfile/permission-structu
 - **Saving**: every action saves at once (here to `localStorage`); a message says what changed and offers Undo.
   There is no Save bar, no Edit/Preview switch and no EN/DE switch.
 
+## Organizations and Plans
+
+Two more tabs, one table: rows are the structure above, an eye per row (shown or hidden in the organization's
+Administration) and a checkbox column per role.
+
+- **Organizations** (`#organizations`): one organization's Roles & Permissions. **Select plan** (Basic, Pro,
+  Enterprise) adds the plan's default roles, eyes and checkboxes; changing plan later adds what is missing and keeps
+  hand edits. Handoff with every state, icons and screenshots: [`handoff/roles-and-permissions`](handoff/roles-and-permissions/README.md).
+- **Plans** (`#plans`): edit each plan's defaults. Edits apply only to organizations that choose the plan afterwards.
+- `?reset` starts again; `?fail=load` / `?fail=save` show the error states once.
+
 ## Rules from the owner (keep them)
 
 - Click on an item and a drawer is the main flow. Rows carry no extra words (no "New", no hints); everything else

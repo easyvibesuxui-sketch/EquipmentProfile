@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent } from 'react';
-import { Button, Dialog, Icon, IconButton, Notification, TextField } from '@syn/design-system';
+import { Button, Dialog, Icon, IconButton, Notification, Tabs, TextField } from '@syn/design-system';
 import { AppShell } from '@sam/shared';
 import {
   ORGS, countIn, deleteGroup, findKey, groupById, load, moveGroup, pathOf, persist, place, subGroups, topGroups, unplace,
@@ -7,6 +7,7 @@ import {
 } from './model';
 import { KeyLabel } from './KeyLabel';
 import { GroupDrawer, PermissionDrawer, type DrawerState } from './Drawers';
+import { AccessPage } from './AccessPage';
 import './PermissionStructure.css';
 
 type Drag = { type: 'perm'; key: string } | { type: 'group'; id: string } | null;
@@ -15,11 +16,36 @@ interface Toast { text: string; undo: Structure | null }
 /** Rows are matched by name and key; a group matches by its names and own key. */
 const hit = (q: string, ...texts: string[]) => texts.some((t) => t.toLowerCase().includes(q));
 
+type Page = 'structure' | 'organizations' | 'plans';
+const PAGES: Array<{ id: Page; label: string }> = [
+  { id: 'structure', label: 'Permission Structure' },
+  { id: 'organizations', label: 'Organizations' },
+  { id: 'plans', label: 'Plans' },
+];
+const pageOf = (hash: string): Page => PAGES.find((p) => `#${p.id}` === hash)?.id ?? 'structure';
+
+/**
+ * Three super admin pages on one route each: the structure every organization shares, an organization's roles
+ * and permissions, and the plans that seed them. The hash keeps the page on reload and Back.
+ */
 export function App() {
+  const [page, setPage] = useState<Page>(() => pageOf(window.location.hash));
+  useEffect(() => {
+    const onHash = () => setPage(pageOf(window.location.hash));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const go = (id: string) => { window.location.hash = id; };
+
   return (
     <div className="ps-app">
       <AppShell module="Super Admin" current="settings">
-        <PermissionStructure />
+        <div className="ps-pages">
+          <Tabs items={PAGES} value={page} onChange={go} size="md" label="Super admin pages" className="ps-nav" />
+          {page === 'structure' && <PermissionStructure />}
+          {page === 'organizations' && <AccessPage key="org" mode="org" />}
+          {page === 'plans' && <AccessPage key="plans" mode="plans" />}
+        </div>
       </AppShell>
     </div>
   );

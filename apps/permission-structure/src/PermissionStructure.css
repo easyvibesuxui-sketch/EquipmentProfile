@@ -159,3 +159,5 @@
 .ps-multi__empty { padding: var(--syn-space-10) var(--syn-space-8); color: var(--syn-text-muted); font: var(--syn-type-text-body-s-2); }
 
 @media (prefers-reduced-motion: reduce) { .ps-app * { transition: none !important; animation: none !important; } }
+
+.ps-pages { display: flex; flex: 1; flex-direction: column; gap: var(--syn-space-16); min-width: 0; }

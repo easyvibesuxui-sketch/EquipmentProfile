@@ -1,0 +1,118 @@
+/* Organizations → Roles & Permissions, and Plans. Syn tokens only; spacing on Syn's 4/8 scale. */
+/* The plan switch reuses Syn's switcher look without its component (a radio group, not tabs), so load its styles. */
+@import '../../../vendor/syn-design-system/src/components/Segmented.css';
+
+.ps-nav { flex: none; }
+
+.ac-crumb { margin: 0 0 var(--syn-space-4); color: var(--syn-text-muted); font: var(--syn-type-text-body-xs-2); }
+.ac-crumb__org { color: var(--syn-text-primary); }
+
+.ac-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--syn-space-16); }
+.ac-plan { display: flex; flex-direction: column; gap: var(--syn-space-8); }
+.ac-plan__label { color: var(--syn-text-primary); font: var(--syn-type-text-body-s-2); }
+/* Syn's switcher look; this one is a radio group, so the current pill is marked by aria-checked. */
+.ac-plans .syn-segmented__option[aria-checked='true'] { background: var(--syn-surface-inverse); color: var(--syn-color-white-white); }
+
+.ac-scroll {
+  overflow: auto;
+  max-height: calc(100vh - 320px);
+  border: 1px solid var(--syn-border-default);
+  border-radius: var(--syn-radius-widget);
+}
+.ac-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.ac-th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 48px;
+  padding: 0 var(--syn-space-8);
+  border-bottom: 1px solid var(--syn-border-default);
+  background: var(--syn-surface-muted);
+  color: var(--syn-text-muted);
+  font: var(--syn-type-text-body-xs-2);
+  text-align: left;
+  white-space: nowrap;
+}
+.ac-th--name { min-width: 360px; padding-left: var(--syn-space-16); }
+.ac-th--eye { width: 1%; text-align: center; }
+.ac-th--role { width: 1%; min-width: 128px; }
+
+.ac-role { display: inline-flex; align-items: center; gap: var(--syn-space-4); max-width: 176px; }
+.ac-role__name {
+  overflow: hidden;
+  margin: 0;
+  padding: var(--syn-space-4);
+  border: 0;
+  border-radius: var(--syn-radius-xs);
+  background: none;
+  color: var(--syn-text-primary);
+  font: var(--syn-type-text-body-s-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ac-role__name:hover { text-decoration: underline; }
+.ac-role__name:focus-visible { outline: 1px solid var(--syn-border-strong); outline-offset: 2px; }
+
+.ac-cell { height: 48px; padding: 0 var(--syn-space-8); border-bottom: 1px solid var(--syn-border-muted); background: var(--syn-surface-default); }
+.ac-row:last-child .ac-cell { border-bottom: 0; }
+.ac-row:hover .ac-cell { background: var(--syn-surface-subtle); }
+.ac-cell--name { font-weight: inherit; text-align: left; }
+.ac-cell--eye, .ac-cell--grant { text-align: center; }
+.ac-cell--grant .syn-choice { vertical-align: middle; }
+
+.ac-name { display: inline-flex; align-items: center; gap: var(--syn-space-8); min-width: 0; }
+.ac-name__text { color: var(--syn-text-primary); font: var(--syn-type-text-body-s-2); }
+.ac-row--group .ac-name__text { font: var(--syn-type-titles-title-8); }
+.ac-row.is-off .ac-name__text { color: var(--syn-text-muted); }
+.ac-chev .syn-icon, .ac-chev svg { transform: rotate(-90deg); transition: transform var(--syn-duration-fast); }
+.ac-chev.is-open .syn-icon, .ac-chev.is-open svg { transform: none; }
+.ac-chev-space { display: inline-block; flex: none; width: 32px; }
+.ac-eye.is-hidden { color: var(--syn-text-muted); }
+.ac-blocked { color: var(--syn-text-muted); font: var(--syn-type-text-body-xs-2); white-space: nowrap; }
+
+/* The role/row name stays for screen readers only. */
+.ac-grant .syn-choice__label,
+.ac-sr {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* Some, not all, permissions of a group: Syn's checked box with a dash. Could move to Syn's Checkbox later. */
+.ac-grant .syn-choice__input:indeterminate + .syn-choice__box--check { border-color: var(--syn-color-black-eerie-black); background: var(--syn-action-selected); }
+.ac-grant .syn-choice__input:indeterminate + .syn-choice__box--check::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 2px;
+  background: currentColor;
+  content: '';
+  transform: translate(-50%, -50%);
+}
+.ac-grant .syn-choice__box--check { position: relative; }
+
+.ac-empty { padding: var(--syn-space-24); color: var(--syn-text-muted); font: var(--syn-type-text-body-s-2); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ac-chev .syn-icon, .ac-chev svg { transition: none; }
+}
+
+/* Empty and error states: Syn's empty-state / no-connection icon, a title, one sentence, at most one action. */
+.ac-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--syn-space-8);
+  padding: var(--syn-space-48) var(--syn-space-24);
+  border: 1px solid var(--syn-border-default);
+  border-radius: var(--syn-radius-widget);
+  text-align: center;
+}
+.ac-state--inline { padding: var(--syn-space-24); border-style: dashed; }
+.ac-state__icon { color: var(--syn-text-muted); }
+.ac-state__title { margin: 0; color: var(--syn-text-primary); font: var(--syn-type-titles-title-3); }
+.ac-state__text { max-width: 60ch; margin: 0 0 var(--syn-space-4); color: var(--syn-text-muted); font: var(--syn-type-text-body-s-2); }
